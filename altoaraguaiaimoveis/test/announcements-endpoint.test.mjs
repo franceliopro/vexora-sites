@@ -6,27 +6,16 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-
 const form = read("src/components/ContactForm.astro");
 const page = read("src/pages/anuncie-seu-imovel.astro");
 
-test("a página de anúncio usa um endpoint opcional do Worker", () => {
-  assert.ok(page.includes("PUBLIC_ANNOUNCEMENTS_ENDPOINT"));
-  assert.ok(page.includes("endpoint={announcementEndpoint}"));
-  assert.ok(form.includes("endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? \"\""));
-  assert.ok(form.includes("data-endpoint={endpoint}"));
-  assert.ok(form.includes("if (endpoint)"));
-});
-
-test("sem endpoint o formulário continua no WhatsApp e não promete envio", () => {
-  assert.ok(form.includes("Sem endpoint configurado, abrimos o WhatsApp"));
-  assert.ok(form.includes("Confirme o envio lá"));
-  assert.ok(form.includes("Canal de atendimento em configuração"));
+test("contato e anúncio registram lead na API do próprio site", () => {
+  assert.ok(page.includes('PUBLIC_ANNOUNCEMENTS_ENDPOINT || "/api/leads/"'));
+  assert.ok(form.includes('PUBLIC_CONTACT_ENDPOINT || "/api/leads/"'));
+  assert.ok(form.includes('data-kind={variant === "announce" ? "anuncio" : "contato"}'));
 });
 
 test("resposta de sucesso do anúncio diz recebido, não publicado", () => {
-  assert.ok(form.includes("data-success-message={successMessage}"));
   assert.ok(form.includes("Recebemos sua submissão. A equipe irá analisá-la"));
-  assert.ok(form.includes("form.dataset.successMessage"));
   assert.ok(!form.includes("Anúncio publicado"));
 });

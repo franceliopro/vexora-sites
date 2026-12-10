@@ -1,0 +1,42 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../lib/server/auth";
+import { dashboardStats, databaseReady } from "../../lib/server/db";
+import { getEnv } from "../../lib/server/env";
+import { site } from "../../data/site.config";
+import { hasPermission } from "../../lib/server/permissions";
+
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+const canLeads = await hasPermission(user, "leads", "view");
+const canFields = await hasPermission(user, "custom_fields", "manage");
+const ready = await databaseReady();
+const stats = ready ? await dashboardStats(user) : {};
+const env = await getEnv();
+const ruralPlaceholder = site.channels.some((channel) => channel.whatsapp.includes("999990000"));
+---
+
+<AdminLayout title="Início" user={user}>
+  <h1>Olá, {user.name.split(" ")[0]}</h1>
+  <p class="admin-lead">Aqui você controla os imóveis do site sem mexer em código.</p>
+  {!ready && <div class="admin-alert error">O banco D1 não respondeu. Verifique o binding e as migrations.</div>}
+  {!env.MEDIA && <div class="admin-alert warn"><strong>Imagens em modo temporário:</strong> o R2 ainda não está habilitado nesta conta Cloudflare. Uploads de até 1,8 MB ficam no D1; habilite o R2 para fotos maiores e armazenamento definitivo.</div>}
+  {ruralPlaceholder && <div class="admin-alert warn"><strong>Telefone rural para conferir:</strong> o número atual parece provisório. Atualize o canal rural quando tiver o número correto.</div>}
+  <div class="admin-grid">
+    <div class="admin-stat"><strong>{stats.properties || 0}</strong><span>{user.role === "editor" ? "Meus imóveis" : "Imóveis cadastrados"}</span></div>
+    <div class="admin-stat"><strong>{stats.published || 0}</strong><span>Publicados no site</span></div>
+    <div class="admin-stat"><strong>{stats.drafts || 0}</strong><span>Rascunhos</span></div>
+    {canLeads && <div class="admin-stat"><strong>{stats.new_leads || 0}</strong><span>Mensagens novas</span></div>}
+    <div class="admin-stat"><strong>{stats.custom_fields || 0}</strong><span>Campos personalizados ativos</span></div>
+    <div class="admin-stat"><strong>{stats.media || 0}</strong><span>Imagens cadastradas</span></div>
+  </div>
+  <div class="admin-card">
+    <h2>Comece por aqui</h2>
+    <div class="admin-actions">
+      <a class="admin-button" href="/admin/imoveis/novo/">Cadastrar imóvel</a>
+      {canFields && <a class="admin-button-secondary" href="/admin/campos/">Criar campos do cadastro</a>}
+      {canLeads && <a class="admin-button-secondary" href="/admin/leads/">Ver mensagens</a>}
+    </div>
+    <p class="admin-muted">Os imóveis migrados do site antigo estão marcados para confirmação. Revise preço, fotos e disponibilidade antes de considerar cada anúncio definitivo.</p>
+  </div>
+</AdminLayout>

@@ -1,0 +1,47 @@
+name = "alto-araguaia-imoveis"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Astro's Cloudflare adapter supplies the Worker entrypoint and static-assets
+# binding during `astro build` / `wrangler deploy`.
+[observability]
+enabled = true
+
+[vars]
+PUBLIC_SITE_URL = "https://altoaraguaiaimoveis.com.br"
+
+# 1) Create the database:
+#    npx wrangler d1 create alto-araguaia-imoveis
+# 2) Replace the placeholder below with the returned database_id.
+# 3) Apply migrations + seed:
+#    npx wrangler d1 migrations apply alto-araguaia-imoveis --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "alto-araguaia-imoveis"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# R2 is the preferred image store, but it must first be enabled in the
+# Cloudflare Dashboard for this account (API currently returns 403 / 10042).
+# After enabling it, create the bucket and uncomment this block:
+#    npx wrangler r2 bucket create alto-araguaia-imoveis-media
+#
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "alto-araguaia-imoveis-media"
+#
+# Until then, uploads up to 1.8 MB are stored in D1 as a temporary fallback.
+
+# First-admin setup secret (never commit the real value):
+#    npx wrangler secret put ADMIN_SETUP_TOKEN
+# Use a long random value, open /admin/setup/, create the first admin, then
+# remove/rotate the secret.
+
+# Attach the production domain only after D1, migrations, seed and the first
+# admin are ready. Uncommenting these routes makes the Worker answer for the
+# apex and www hostnames:
+# routes = [
+#   { pattern = "altoaraguaiaimoveis.com.br", custom_domain = true },
+#   { pattern = "www.altoaraguaiaimoveis.com.br", custom_domain = true },
+# ]

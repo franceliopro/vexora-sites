@@ -1,10 +1,12 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import PropertyList from "../../components/PropertyList.astro";
 
-const properties = await getCollection("properties");
+import { parsePropertyFilters } from "../../lib/property-model";
+import { publicProperties, searchFacets } from "../../lib/server/fallback";
+const filters = parsePropertyFilters(Astro.url.searchParams, "");
+const [{ properties }, facets] = await Promise.all([publicProperties(filters), searchFacets()]);
 ---
 
 <BaseLayout
@@ -25,7 +27,12 @@ const properties = await getCollection("properties");
       <PropertyList
         properties={properties}
         title="Todos os imóveis"
-        description="Dados migrados do site público em 24/11/2026. Confirme disponibilidade e valores com a equipe."
+        description="Confirme disponibilidade e valores com a equipe. Imóveis marcados como migrados ainda estão em revisão."
+        cities={facets.cities}
+        types={facets.types}
+        neighborhoods={facets.neighborhoods}
+        customFields={facets.customFields}
+        params={Astro.url.searchParams}
       />
     </div>
   </section>

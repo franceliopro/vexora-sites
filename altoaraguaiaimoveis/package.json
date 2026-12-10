@@ -1,27 +1,36 @@
 {
-  "name": "@vexorasuite/site-alto-araguaia-imoveis",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "description": "Template Astro para sites públicos Véxora: estático, rápido, SEO-first e pronto para Cloudflare Pages.",
-  "scripts": {
-    "dev": "astro dev --port 3200",
-    "build": "astro build",
-    "preview": "astro preview --port 3200",
-    "check": "astro check",
-    "audit": "node scripts/audit-links.mjs dist",
-    "verify": "astro check && astro build && node scripts/audit-links.mjs dist"
-  },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
     "astro": "^7.4.0"
   },
+  "description": "Alto Araguaia Imóveis dinâmico: Astro SSR em Cloudflare Workers, D1, imagens em R2 (fallback D1) e painel administrativo.",
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@cloudflare/workers-types": "^5.20261208.1",
     "@tailwindcss/vite": "4.3.5",
     "tailwindcss": "4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.172.1"
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "name": "@vexorasuite/site-alto-araguaia-imoveis",
+  "packageManager": "pnpm@10.34.9",
+  "private": true,
+  "scripts": {
+    "audit": "node scripts/audit-links.mjs dist/client",
+    "build": "astro build",
+    "check": "astro check",
+    "db:migrate:local": "wrangler d1 migrations apply alto-araguaia-imoveis --local",
+    "db:migrate:remote": "wrangler d1 migrations apply alto-araguaia-imoveis --remote",
+    "deploy": "astro build && wrangler deploy",
+    "dev": "astro dev --port 3200",
+    "preview": "astro preview --port 3200",
+    "seed:generate": "node scripts/generate-seed.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node --test test/*.test.mjs && astro check && astro build && node scripts/audit-links.mjs dist/client"
+  },
+  "type": "module",
+  "version": "2.0.0"
 }

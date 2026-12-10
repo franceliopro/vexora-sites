@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import Section from "../components/Section.astro";
@@ -14,17 +13,28 @@ import AnnounceCta from "../components/AnnounceCta.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { site } from "../data/site.config";
 
-const properties = await getCollection("properties");
-const featured = [...properties]
-  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
-  .slice(0, 8);
+import { publicFeatured, searchFacets } from "../lib/server/fallback";
+import { getAppearance } from "../lib/server/settings";
+const [featured, facets, appearance] = await Promise.all([publicFeatured(8), searchFacets(), getAppearance()]);
+const order = appearance.homeSectionsOrder.split(",").map((item) => item.trim());
+const orderOf = (key: string) => { const index = order.indexOf(key); return index < 0 ? 99 : index; };
 ---
 
 <BaseLayout>
-  <Hero>
-    <SearchPanel variant="hero" />
+  <style>#conteudo{display:flex;flex-direction:column}#conteudo>*{order:50}</style>
+  <Hero title={appearance.heroTitle} description={appearance.heroDescription}>
+    <SearchPanel variant="hero" cities={facets.cities} types={facets.types} neighborhoods={facets.neighborhoods} customFields={facets.customFields} />
   </Hero>
 
+  {appearance.bannerTitle && (
+    <section class="container" style="margin-top:28px">
+      <a href={appearance.bannerHref || "#"} style="display:block;border-radius:18px;overflow:hidden;background:var(--navy);color:#fff;padding:28px;text-decoration:none">
+        {appearance.bannerImageUrl && <img src={appearance.bannerImageUrl} alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px" />}
+        <h2>{appearance.bannerTitle}</h2><p>{appearance.bannerText}</p>
+      </a>
+    </section>
+  )}
+  {appearance.showCategories && <div style={`order:${orderOf("categorias")}`}>
   <Section
     id="tipos"
     eyebrow="O que você procura?"
@@ -32,9 +42,9 @@ const featured = [...properties]
     description="Casas, apartamentos, imóveis comerciais e propriedades no campo."
   >
     <CategoryGrid />
-  </Section>
+  </Section></div>}
 
-  <Section
+  {appearance.showFeatured && <div style={`order:${orderOf("destaques")}`}><Section
     id="destaques"
     tone="soft"
     eyebrow="Imóveis em destaque"
@@ -47,13 +57,11 @@ const featured = [...properties]
     <div class="section-actions">
       <a class="btn btn-navy" href="/imoveis/">Ver todos os imóveis <span aria-hidden="true">→</span></a>
     </div>
-  </Section>
+  </Section></div>}
 
-  <RuralBanner />
+  {appearance.showRuralBanner && <div style={`order:${orderOf("rural")}`}><RuralBanner /></div>}
 
-  <Section id="beneficios" tone="soft">
-    <Benefits />
-  </Section>
+  {appearance.showBenefits && <div style={`order:${orderOf("beneficios")}`}><Section id="beneficios" tone="soft"><Benefits /></Section></div>}
 
   <Section
     id="diferenciais"
@@ -67,13 +75,9 @@ const featured = [...properties]
     </div>
   </Section>
 
-  <Section id="depoimentos" tone="soft" eyebrow="Quem confiou na gente" title="Histórias que começaram aqui">
-    <div id="vozes">
-      <Testimonials />
-    </div>
-  </Section>
+  {appearance.showTestimonials && <div style={`order:${orderOf("depoimentos")}`}><Section id="depoimentos" tone="soft" eyebrow="Quem confiou na gente" title="Histórias que começaram aqui"><div id="vozes"><Testimonials /></div></Section></div>}
 
-  <AnnounceCta />
+  {appearance.showAnnounce && <div style={`order:${orderOf("anuncie")}`}><AnnounceCta /></div>}
 
   <CtaBand
     title="Encontrou algo que gostou?"

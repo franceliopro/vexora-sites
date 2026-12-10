@@ -1,0 +1,105 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+import { hasPermission } from "../../../lib/server/permissions";
+import { getAppearance } from "../../../lib/server/settings";
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+if (!(await hasPermission(user, "appearance", "view"))) return Astro.redirect("/admin/imoveis/");
+const a = await getAppearance();
+const canEdit = await hasPermission(user, "appearance", "edit");
+const canBackup = await hasPermission(user, "backup", "export");
+const sectionOptions = [
+  ["showCategories","Categorias",a.showCategories],["showFeatured","Destaques",a.showFeatured],
+  ["showRuralBanner","Banner rural",a.showRuralBanner],["showBenefits","Benefícios",a.showBenefits],
+  ["showTestimonials","Depoimentos",a.showTestimonials],["showAnnounce","Anuncie seu imóvel",a.showAnnounce],
+] as const;
+---
+<AdminLayout title="Aparência do site" user={user}>
+  <h1>Aparência do site</h1>
+  <p class="admin-lead">Altere logo, cores, fontes, textos, banner, contatos e seções da home sem mexer em código. A prévia muda enquanto você digita.</p>
+  {!canEdit && <div class="admin-alert warn">Você pode ver, mas somente quem tem permissão de aparência pode salvar.</div>}
+  <div class="admin-form-grid">
+    <form class="admin-form admin-card" data-appearance-form>
+      <h2>Identidade</h2>
+      <label class="admin-field">Logo (endereço da imagem)<input name="logoUrl" value={a.logoUrl} /></label>
+      <div class="admin-form-grid">
+        <label class="admin-field">Cor principal<input name="primaryColor" type="color" value={a.primaryColor} /></label>
+        <label class="admin-field">Cor de destaque<input name="accentColor" type="color" value={a.accentColor} /></label>
+        <label class="admin-field">Cor do texto<input name="textColor" type="color" value={a.textColor} /></label>
+        <label class="admin-field">Fonte do texto<input name="fontFamily" value={a.fontFamily} /></label>
+        <label class="admin-field">Fonte dos títulos<input name="displayFont" value={a.displayFont} /></label>
+      </div>
+      <h2>Cabeçalho e rodapé</h2>
+      <label class="admin-field">Botão do cabeçalho<input name="headerCtaLabel" value={a.headerCtaLabel} /></label>
+      <label class="admin-field">Link do botão<input name="headerCtaHref" value={a.headerCtaHref} /></label>
+      <label class="admin-field">Texto do rodapé<textarea name="footerText">{a.footerText}</textarea></label>
+      <h2>Home e banner</h2>
+      <label class="admin-field">Título principal<input name="heroTitle" value={a.heroTitle} /></label>
+      <label class="admin-field">Texto principal<textarea name="heroDescription">{a.heroDescription}</textarea></label>
+      <label class="admin-field">Banner — título<input name="bannerTitle" value={a.bannerTitle} /></label>
+      <label class="admin-field">Banner — texto<textarea name="bannerText">{a.bannerText}</textarea></label>
+      <label class="admin-field">Banner — imagem<input name="bannerImageUrl" value={a.bannerImageUrl} /></label>
+      <label class="admin-field">Banner — link<input name="bannerHref" value={a.bannerHref} /></label>
+      <label class="admin-field">Ordem das seções<small>Use: categorias,destaques,rural,beneficios,depoimentos,anuncie</small><input name="homeSectionsOrder" value={a.homeSectionsOrder} /></label>
+      <div class="admin-form-grid">
+        {sectionOptions.map(([name,label,checked]) =>
+          <label class="admin-check"><input type="checkbox" name={name} checked={checked} /><span>Mostrar {label}</span></label>)}
+      </div>
+      <h2>Contatos</h2>
+      <div class="admin-form-grid">
+        <label class="admin-field">Telefone<input name="phone" value={a.phone} /></label>
+        <label class="admin-field">WhatsApp<input name="whatsapp" value={a.whatsapp} /></label>
+        <label class="admin-field">E-mail<input name="email" value={a.email} /></label>
+        <label class="admin-field">Endereço<input name="address" value={a.address} /></label>
+        <label class="admin-field">Horário<input name="hours" value={a.hours} /></label>
+        <label class="admin-field">CRECI (vazio = oculto)<input name="creci" value={a.creci} /></label>
+      </div>
+      <button class="admin-button" type="submit" disabled={!canEdit}>Salvar aparência</button>
+      <p class="admin-status" data-status role="status"></p>
+      {canBackup && <p><a class="admin-button-secondary" href="/api/admin/backup/">Baixar backup JSON</a> <a class="admin-button-secondary" href="/api/admin/backup/?media=1">Backup com imagens do D1</a></p>}
+    </form>
+    <section class="admin-card" aria-label="Prévia">
+      <h2>Prévia</h2>
+      <div data-preview style={`--preview-primary:${a.primaryColor};--preview-accent:${a.accentColor};--preview-text:${a.textColor};font-family:${a.fontFamily};color:var(--preview-text);border:1px solid #dce7f1;border-radius:18px;overflow:hidden`}>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;background:#fff">
+          <img data-preview-logo src={a.logoUrl} alt="Logo" style="max-height:42px;max-width:190px" />
+          <span data-preview-cta style="background:var(--preview-primary);color:#fff;padding:9px 14px;border-radius:999px">{a.headerCtaLabel}</span>
+        </div>
+        <div style="background:var(--preview-primary);color:#fff;padding:34px 22px">
+          <h2 data-preview-hero style={`font-family:${a.displayFont};font-size:34px;margin:0 0 10px`}>{a.heroTitle}</h2>
+          <p data-preview-hero-text>{a.heroDescription}</p>
+          <span style="background:var(--preview-accent);color:#051e39;padding:8px 13px;border-radius:999px;font-weight:700">Buscar imóveis</span>
+        </div>
+        <div style="padding:20px"><strong data-preview-banner>{a.bannerTitle || "Banner opcional"}</strong><p data-preview-footer>{a.footerText}</p><p data-preview-contact>{a.phone} · {a.address}</p></div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const form = document.querySelector<HTMLFormElement>("[data-appearance-form]");
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+    const status = form?.querySelector("[data-status]");
+    const preview = document.querySelector<HTMLElement>("[data-preview]");
+    const sync = () => {
+      if (!form || !preview) return;
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string,string>;
+      preview.style.setProperty("--preview-primary", data.primaryColor || "#082d54");
+      preview.style.setProperty("--preview-accent", data.accentColor || "#fefd04");
+      preview.style.setProperty("--preview-text", data.textColor || "#183b5e");
+      preview.style.fontFamily = data.fontFamily || "DM Sans";
+      const set = (selector: string, value: string) => { const el = preview.querySelector(selector); if (el) el.textContent = value; };
+      set("[data-preview-cta]", data.headerCtaLabel || ""); set("[data-preview-hero]", data.heroTitle || "");
+      set("[data-preview-hero-text]", data.heroDescription || ""); set("[data-preview-banner]", data.bannerTitle || "Banner opcional");
+      set("[data-preview-footer]", data.footerText || ""); set("[data-preview-contact]", `${data.phone || ""} · ${data.address || ""}`);
+      const logo = preview.querySelector<HTMLImageElement>("[data-preview-logo]"); if (logo && data.logoUrl) logo.src = data.logoUrl;
+    };
+    form?.addEventListener("input", sync);
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault(); if (!form) return;
+      const payload: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
+      form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((c) => payload[c.name] = c.checked);
+      const response = await fetch("/api/admin/appearance/", { method: "PUT", headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(payload) });
+      if (status) status.textContent = response.ok ? "Aparência salva. Recarregue o site para ver." : (await response.json().catch(() => ({}))).error || "Não foi possível salvar.";
+    });
+  </script>
+</AdminLayout>

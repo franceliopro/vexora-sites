@@ -2,7 +2,9 @@
 import { site } from "../data/site.config";
 import { whatsappHref } from "../lib/config";
 
-const href = whatsappHref(site.whatsapp, site.whatsappMessage);
+interface Props { appearance?: any }
+const { appearance } = Astro.props;
+const href = whatsappHref(appearance?.whatsapp || site.whatsapp, site.whatsappMessage);
 ---
 
 {

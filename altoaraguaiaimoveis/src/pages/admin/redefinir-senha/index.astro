@@ -1,0 +1,22 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Definir senha">
+  <h1>Definir nova senha</h1>
+  <p class="admin-lead">Este link é único e expira em 24 horas.</p>
+  <form class="admin-form admin-card" data-reset-form>
+    <label class="admin-field">Nova senha<input name="password" type="password" minlength="12" required autocomplete="new-password" /><small>Mínimo de 12 caracteres.</small></label>
+    <button class="admin-button" type="submit">Salvar senha</button>
+    <p class="admin-status" data-status role="status"></p>
+  </form>
+  <script>
+    const form=document.querySelector<HTMLFormElement>("[data-reset-form]");const status=form?.querySelector("[data-status]");
+    form?.addEventListener("submit",async(event)=>{event.preventDefault();
+      const token=new URLSearchParams(window.location.search).get("token")||"";
+      const password=new FormData(form).get("password");
+      const response=await fetch("/api/admin/reset-password/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password})});
+      if(response.ok){if(status)status.textContent="Senha definida. Redirecionando para o login...";setTimeout(()=>window.location.href="/admin/login/",1200);}
+      else if(status)status.textContent=(await response.json().catch(()=>({}))).error||"Não foi possível definir a senha.";
+    });
+  </script>
+</AdminLayout>

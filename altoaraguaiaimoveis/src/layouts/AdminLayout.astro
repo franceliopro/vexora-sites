@@ -1,0 +1,63 @@
+---
+import "../styles/global.css";
+import "../styles/admin.css";
+import { csrfToken, type AdminUser } from "../lib/server/auth";
+import { hasPermission } from "../lib/server/permissions";
+
+interface Props { title: string; user?: AdminUser | null }
+const { title, user } = Astro.props;
+const csrf = csrfToken(Astro.request);
+const path = Astro.url.pathname;
+const nav: [string,string][] = [
+  ["/admin/", "Início"], ["/admin/imoveis/", "Imóveis"], ["/admin/imoveis/novo/", "Cadastrar imóvel"],
+];
+if (user && await hasPermission(user, "custom_fields", "manage")) nav.push(["/admin/campos/", "Campos do imóvel"]);
+if (user && await hasPermission(user, "catalog", "view")) nav.push(["/admin/catalogo/", "Cadastros"]);
+if (user && await hasPermission(user, "leads", "view")) nav.push(["/admin/leads/", "Mensagens"]);
+if (user && await hasPermission(user, "appearance", "view")) nav.push(["/admin/aparencia/", "Aparência"]);
+if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usuarios/", "Usuários e permissões"]);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="csrf-token" content={csrf} />
+    <title>{title} | Painel Alto Araguaia Imóveis</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="admin-body">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <a class="admin-brand" href="/admin/"><img src="/logo.svg" alt="Alto Araguaia Imóveis" /></a>
+        <p class="admin-brand-note">Painel do site</p>
+        {user && (
+          <>
+            <nav aria-label="Painel">
+              {nav.map(([href, label]) => (
+                <a href={href} aria-current={path === href || (href !== "/admin/" && path.startsWith(href)) ? "page" : undefined}>{label}</a>
+              ))}
+              <a href="/" target="_blank" rel="noopener">Ver o site ↗</a>
+            </nav>
+            <div class="admin-user">
+              <strong>{user.name}</strong><span>{user.email} · {user.role === "super_admin" ? "Super administrador" : user.role === "admin" ? "Administrador" : "Usuário"}</span>
+              <button type="button" data-logout>Sair</button>
+            </div>
+          </>
+        )}
+      </aside>
+      <main class="admin-main">
+        <slot />
+      </main>
+    </div>
+    <script>
+      const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+      document.querySelector("[data-logout]")?.addEventListener("click", async () => {
+        await fetch("/api/admin/logout/", { method: "POST", headers: { "x-csrf-token": csrf } });
+        window.location.href = "/admin/login/";
+      });
+    </script>
+  </body>
+</html>

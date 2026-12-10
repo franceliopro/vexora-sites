@@ -1,25 +1,11 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
-import type { GetStaticPaths } from "astro";
 import PropertyDetail from "../../components/PropertyDetail.astro";
+import { publicProperty, publicRelated } from "../../lib/server/fallback";
 
-/**
- * Compatibilidade com as URLs antigas. O conteúdo é o mesmo de /imovel/<slug>/,
- * mas a canonical aponta para a rota definitiva e a página é noindex.
- */
-export const getStaticPaths = (async () => {
-  const properties = await getCollection("properties");
-  return properties.map((property) => ({
-    params: { slug: property.id },
-    props: { property },
-  }));
-}) satisfies GetStaticPaths;
-
-interface Props {
-  property: CollectionEntry<"properties">;
-}
-
-const { property } = Astro.props;
+const slug = Astro.params.slug || "";
+const property = await publicProperty(slug);
+if (!property) return Astro.redirect("/404.html");
+const related = await publicRelated(property);
 ---
 
-<PropertyDetail property={property} legacy={true} />
+<PropertyDetail property={property} related={related} legacy={true} />

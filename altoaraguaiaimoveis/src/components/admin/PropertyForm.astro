@@ -1,0 +1,323 @@
+---
+import type { CustomFieldDTO, PropertyDTO } from "../../lib/property-model";
+
+interface Props {
+  property?: PropertyDTO | null;
+  fields: CustomFieldDTO[];
+  types: any[];
+  locations: any[];
+  departments?: any[]; teams?: any[]; categories?: any[]; purposes?: any[];
+}
+const { property, fields, types, locations, departments = [], teams = [], categories = [], purposes = [] } = Astro.props;
+const p: any = property || {};
+const customValue = (key: string) => property?.customValues.find((item) => item.field.key === key)?.value;
+const cities = [...new Map(locations.map((item) => [`${item.city}|${item.state}`, item])).values()];
+---
+
+<form class="admin-form" data-property-form data-property-id={property?.id || ""}>
+  <section class="admin-card">
+    <h2>Informações principais</h2>
+    <div class="admin-form-grid">
+      <label class="admin-field">Título do anúncio *<input name="title" required value={p.title || ""} placeholder="Ex.: Casa com varanda no Centro" /></label>
+      <label class="admin-field">Código *<input name="code" required value={p.code || ""} placeholder="Ex.: AA-1040" /></label>
+      <label class="admin-field">Categoria *
+        <select name="category"><option value="urbano" selected={p.category !== "rural"}>Urbano</option><option value="rural" selected={p.category === "rural"}>Rural</option></select>
+      </label>
+      <label class="admin-field">Departamento / setor
+        <select name="departmentId"><option value="">Selecione</option>{departments.filter((i:any)=>i.active).map((i:any)=><option value={i.id} selected={p.departmentId===i.id}>{i.name}</option>)}</select>
+      </label>
+      <label class="admin-field">Equipe de atendimento
+        <select name="teamId"><option value="">Selecione</option>{teams.filter((i:any)=>i.active).map((i:any)=><option value={i.id} selected={p.teamId===i.id}>{i.name}</option>)}</select>
+      </label>
+      <label class="admin-field">Categoria cadastrada
+        <select name="categoryId"><option value="">Selecione</option>{categories.filter((i:any)=>i.active).map((i:any)=><option value={i.id} selected={p.categoryId===i.id}>{i.name}</option>)}</select>
+      </label>
+      <label class="admin-field">Finalidade cadastrada
+        <select name="purposeId"><option value="">Selecione</option>{purposes.filter((i:any)=>i.active).map((i:any)=><option value={i.id} selected={p.purposeId===i.id}>{i.name}</option>)}</select>
+      </label>
+      <label class="admin-field">Tipo de imóvel *
+        <input name="type" required list="property-types" value={p.type || ""} placeholder="Casa, apartamento, fazenda..." />
+        <datalist id="property-types">{types.filter((item) => item.active).map((item) => <option value={item.name} />)}</datalist>
+      </label>
+      <label class="admin-field">Pretensão *
+        <select name="operation">
+          <option value="venda" selected={p.operation === "venda"}>Venda</option>
+          <option value="aluguel" selected={p.operation === "aluguel"}>Aluguel</option>
+          <option value="venda_e_aluguel" selected={p.operation === "venda_e_aluguel"}>Venda e aluguel</option>
+        </select>
+      </label>
+      <label class="admin-field">Status
+        <select name="status">
+          <option value="rascunho" selected={!p.status || p.status === "rascunho"}>Rascunho (não aparece no site)</option>
+          <option value="publicado" selected={p.status === "publicado"}>Publicado</option>
+          <option value="arquivado" selected={p.status === "arquivado"}>Arquivado</option>
+          <option value="vendido" selected={p.status === "vendido"}>Vendido</option>
+          <option value="alugado" selected={p.status === "alugado"}>Alugado</option>
+        </select>
+      </label>
+    </div>
+    <label class="admin-field">Resumo curto<textarea name="summary" maxlength="500" placeholder="Uma frase que resume o imóvel">{p.summary || ""}</textarea></label>
+    <label class="admin-field">Descrição completa<textarea class="large" name="description" placeholder="Conte os detalhes. Separe parágrafos com uma linha em branco.">{p.description || ""}</textarea></label>
+    <div class="admin-form-grid">
+      <label class="admin-check"><input type="checkbox" name="featured" checked={p.featured} /><span>Destaque na página inicial<small>Aparece entre os primeiros imóveis.</small></span></label>
+      <label class="admin-check"><input type="checkbox" name="sample" checked={p.sample} /><span>Dados ainda em conferência<small>Mostra aviso para confirmar disponibilidade e valores.</small></span></label>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Valores e medidas</h2>
+    <div class="admin-form-grid">
+      <label class="admin-field">Valor de venda<input name="price" inputmode="decimal" value={p.price ?? ""} placeholder="Ex.: 650000 ou 650.000,00" /></label>
+      <label class="admin-field">Valor do aluguel / mês<input name="rentPrice" inputmode="decimal" value={p.rentPrice ?? ""} /></label>
+      <label class="admin-field">Condomínio / mês<input name="condoFee" inputmode="decimal" value={p.condoFee ?? ""} /></label>
+      <label class="admin-field">IPTU<input name="iptu" inputmode="decimal" value={p.iptu ?? ""} /></label>
+      <label class="admin-field">Área principal<input name="area" type="number" step="any" min="0" value={p.area ?? ""} /></label>
+      <label class="admin-field">Unidade da área<select name="areaUnit"><option value="m²" selected={p.areaUnit !== "ha"}>m²</option><option value="ha" selected={p.areaUnit === "ha"}>hectares (ha)</option></select></label>
+      <label class="admin-field">Área construída (m²)<input name="builtArea" type="number" step="any" min="0" value={p.builtArea ?? ""} /></label>
+      <label class="admin-field">Área do terreno<input name="landArea" type="number" step="any" min="0" value={p.landArea ?? ""} /></label>
+      <label class="admin-field">Quartos<input name="bedrooms" type="number" min="0" value={p.bedrooms ?? 0} /></label>
+      <label class="admin-field">Suítes<input name="suites" type="number" min="0" value={p.suites ?? 0} /></label>
+      <label class="admin-field">Banheiros<input name="bathrooms" type="number" min="0" value={p.bathrooms ?? 0} /></label>
+      <label class="admin-field">Vagas<input name="garage" type="number" min="0" value={p.garage ?? 0} /></label>
+    </div>
+    <label class="admin-field">Características (uma em cada linha)<textarea name="features" placeholder={"Varanda\nÁrea de lazer\nNascente"}>{(p.features || []).join("\n")}</textarea></label>
+  </section>
+
+  <section class="admin-card">
+    <h2>Localização e contato</h2>
+    <div class="admin-form-grid">
+      <label class="admin-field">Cidade *<input name="city" required list="cities" value={p.city || "Alto Araguaia"} /><datalist id="cities">{cities.map((item) => <option value={item.city} />)}</datalist></label>
+      <label class="admin-field">UF *<input name="state" required maxlength="2" value={p.state || "MT"} /></label>
+      <label class="admin-field">Bairro<input name="neighborhood" value={p.neighborhood || ""} /></label>
+      <label class="admin-field">Endereço<input name="address" value={p.address || ""} /></label>
+      <label class="admin-field">CEP<input name="zipCode" value={p.zipCode || ""} /></label>
+      <label class="admin-field">Condomínio<input name="condominium" value={p.condominium || ""} /></label>
+      <label class="admin-field">Região<input name="region" value={p.region || ""} /></label>
+      <label class="admin-field">Telefone deste imóvel<input name="contactPhone" value={p.contactPhone || ""} placeholder="Deixe vazio para usar o telefone do site" /></label>
+      <label class="admin-field">WhatsApp deste imóvel<input name="contactWhatsapp" value={p.contactWhatsapp || ""} placeholder="Somente números com DDD" /></label>
+      <label class="admin-field">Link do vídeo<input name="videoUrl" type="url" value={p.videoUrl || ""} /></label>
+      <label class="admin-field">Link do tour virtual<input name="virtualTourUrl" type="url" value={p.virtualTourUrl || ""} /></label>
+    </div>
+    <details>
+      <summary>Opções avançadas (mapa e Google)</summary>
+      <div class="admin-form-grid" style="margin-top:16px">
+        <label class="admin-field">Latitude<input name="latitude" type="number" step="any" value={p.latitude ?? ""} /></label>
+        <label class="admin-field">Longitude<input name="longitude" type="number" step="any" value={p.longitude ?? ""} /></label>
+        <label class="admin-field">Título para o Google<input name="seoTitle" value={p.seoTitle || ""} /></label>
+        <label class="admin-field">Descrição para o Google<input name="seoDescription" value={p.seoDescription || ""} /></label>
+        <label class="admin-field">Endereço da página (slug)<input name="slug" value={p.slug || ""} placeholder="Deixe vazio para criar pelo título" /></label>
+      </div>
+    </details>
+  </section>
+
+  {fields.length > 0 && (
+    <section class="admin-card">
+      <h2>Campos criados por você</h2>
+      <p class="admin-muted">Estes campos foram criados pelo administrador.</p>
+      <div class="admin-form-grid">
+        {fields.map((field) => {
+          const current = customValue(field.key);
+          const name = `custom:${field.key}`;
+          return (
+            <div class="admin-field">
+              <span>{field.label}{field.required ? " *" : ""}</span>
+              {field.type === "textarea" ? (
+                <textarea name={name} required={field.required} placeholder={field.placeholder}>{typeof current === "string" ? current : ""}</textarea>
+              ) : field.type === "boolean" ? (
+                <label class="admin-check"><input type="checkbox" name={name} checked={current === true} /><span>Sim</span></label>
+              ) : field.type === "select" ? (
+                <select name={name} required={field.required}><option value="">Selecione</option>{field.options.map((option) => <option value={option} selected={current === option}>{option}</option>)}</select>
+              ) : field.type === "multiselect" ? (
+                <select name={name} multiple size={Math.min(6, Math.max(3, field.options.length))}>
+                  {field.options.map((option) => <option value={option} selected={Array.isArray(current) && current.includes(option)}>{option}</option>)}
+                </select>
+              ) : field.type === "image" || field.type === "gallery" ? (
+                <>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple={field.type === "gallery"} data-custom-upload={field.key} />
+                  <textarea name={name} required={field.required} placeholder="Endereço(s) da imagem, um em cada linha" data-custom-urls={field.key}>{Array.isArray(current) ? current.join("\n") : current || ""}</textarea>
+                  <small>Envie a foto ou cole um endereço de imagem já publicado.</small>
+                </>
+              ) : (
+                <input
+                  name={name}
+                  required={field.required}
+                  placeholder={field.placeholder}
+                  type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
+                  step={field.type === "number" ? "any" : undefined}
+                  inputmode={field.type === "currency" ? "decimal" : undefined}
+                  value={current === undefined || current === null ? "" : String(current)}
+                />
+              )}
+              {field.helpText && <small>{field.helpText}</small>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <section class="admin-card">
+    <h2>Fotos do imóvel</h2>
+    <p class="admin-muted">A primeira foto marcada como capa aparece nos cards e na busca. JPG, PNG, WebP, GIF ou AVIF.</p>
+    {property?.images?.length ? (
+      <div class="admin-media-grid" data-media-grid>
+        {property.images.map((image, index) => (
+          <article class="admin-media" data-media-id={image.id}>
+            <img src={image.url} alt={image.alt || property.title} />
+            <div class="admin-media-body">
+              {image.isCover && <span class="admin-badge ok">Foto de capa</span>}
+              <input value={image.alt} placeholder="Descrição da foto" data-media-alt aria-label="Descrição da foto" />
+              <div class="admin-media-actions">
+                <button type="button" data-media-cover>Usar como capa</button>
+                <button type="button" data-media-up disabled={index === 0}>↑</button>
+                <button type="button" data-media-down disabled={index === property.images.length - 1}>↓</button>
+                <button type="button" data-media-delete>Excluir</button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : <p>Nenhuma foto cadastrada ainda.</p>}
+    <label class="admin-field" style="margin-top:18px">Adicionar fotos
+      <input type="file" name="newImages" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple />
+      <small>As fotos são enviadas ao salvar o imóvel.</small>
+    </label>
+  </section>
+
+  <div class="admin-actions">
+    <button class="admin-button" type="submit">{property ? "Salvar alterações" : "Cadastrar imóvel"}</button>
+    <a class="admin-button-secondary" href="/admin/imoveis/">Voltar</a>
+    {property && <button class="admin-danger" type="button" data-delete-property>Excluir imóvel</button>}
+  </div>
+  <p class="admin-status" data-status role="status"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-property-form]");
+  const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+  const status = form?.querySelector<HTMLElement>("[data-status]");
+  const setStatus = (message: string) => { if (status) status.textContent = message; };
+
+  async function api(url: string, options: RequestInit = {}) {
+    const response = await fetch(url, {
+      ...options,
+      headers: { "x-csrf-token": csrf, ...(options.headers || {}) },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Erro ${response.status}`);
+    return result;
+  }
+
+  form?.querySelectorAll<HTMLInputElement>("[data-custom-upload]").forEach((input) => {
+    input.addEventListener("change", async () => {
+      if (!input.files?.length) return;
+      setStatus("Enviando imagem do campo personalizado...");
+      const data = new FormData();
+      [...input.files].forEach((file) => data.append("images", file));
+      try {
+        const result = await api("/api/admin/media/upload/", { method: "POST", body: data });
+        const target = form.querySelector<HTMLTextAreaElement>(`[data-custom-urls="${input.dataset.customUpload}"]`);
+        if (target) {
+          const urls = result.uploaded.map((item: any) => item.url);
+          target.value = [target.value, ...urls].filter(Boolean).join("\n");
+        }
+        setStatus(result.errors?.join(" ") || "Imagem enviada. Salve o imóvel para guardar.");
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "Não foi possível enviar a imagem.");
+      }
+    });
+  });
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const payload: Record<string, unknown> = { custom: {} };
+    const custom = payload.custom as Record<string, unknown>;
+    for (const [name, value] of data.entries()) {
+      if (name === "newImages") continue;
+      if (name.startsWith("custom:")) {
+        const key = name.slice(7);
+        const field = form.querySelector(`[name="${CSS.escape(name)}"]`);
+        if (field instanceof HTMLSelectElement && field.multiple) {
+          custom[key] = [...field.selectedOptions].map((option) => option.value);
+        } else if (field instanceof HTMLTextAreaElement && field.dataset.customUrls) {
+          const urls = String(value).split("\n").map((item) => item.trim()).filter(Boolean);
+          custom[key] = urls.length <= 1 ? urls[0] || "" : urls;
+        } else {
+          custom[key] = value;
+        }
+      } else {
+        payload[name] = value;
+      }
+    }
+    form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((checkbox) => {
+      if (checkbox.name.startsWith("custom:")) custom[checkbox.name.slice(7)] = checkbox.checked;
+      else payload[checkbox.name] = checkbox.checked;
+    });
+
+    const existingId = form.dataset.propertyId;
+    setStatus("Salvando imóvel...");
+    try {
+      const result = await api(existingId ? `/api/admin/properties/${existingId}/` : "/api/admin/properties/", {
+        method: existingId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const propertyId = result.id || existingId;
+      const imageInput = form.querySelector<HTMLInputElement>('input[name="newImages"]');
+      if (imageInput?.files?.length) {
+        setStatus("Imóvel salvo. Enviando fotos...");
+        const upload = new FormData();
+        [...imageInput.files].forEach((file) => upload.append("images", file));
+        const uploaded = await api(`/api/admin/properties/${propertyId}/media/`, { method: "POST", body: upload });
+        if (uploaded.errors?.length) {
+          setStatus(`Imóvel salvo, mas algumas fotos falharam: ${uploaded.errors.join(" ")}`);
+          window.setTimeout(() => { window.location.href = `/admin/imoveis/${propertyId}/`; }, 2500);
+          return;
+        }
+      }
+      window.location.href = `/admin/imoveis/${propertyId}/?salvo=1`;
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Não foi possível salvar.");
+    }
+  });
+
+  const propertyId = form?.dataset.propertyId;
+  if (form && propertyId) {
+    const mediaUrl = `/api/admin/properties/${propertyId}/media/`;
+    form.querySelectorAll<HTMLElement>("[data-media-id]").forEach((card) => {
+      const mediaId = card.dataset.mediaId || "";
+      card.querySelector("[data-media-cover]")?.addEventListener("click", async () => {
+        await api(mediaUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ coverId: mediaId }) });
+        window.location.reload();
+      });
+      card.querySelector("[data-media-delete]")?.addEventListener("click", async () => {
+        if (!window.confirm("Excluir esta foto?")) return;
+        await api(`/api/admin/media/${mediaId}/`, { method: "DELETE" });
+        window.location.reload();
+      });
+      card.querySelector<HTMLInputElement>("[data-media-alt]")?.addEventListener("change", async (event) => {
+        await api(mediaUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mediaId, alt: (event.target as HTMLInputElement).value }) });
+        setStatus("Descrição da foto salva.");
+      });
+      const move = async (direction: number) => {
+        const grid = form.querySelector("[data-media-grid]");
+        const cards = [...form.querySelectorAll<HTMLElement>("[data-media-id]")];
+        const index = cards.indexOf(card);
+        const other = cards[index + direction];
+        if (!grid || !other) return;
+        if (direction < 0) grid.insertBefore(card, other); else grid.insertBefore(other, card);
+        const order = [...form.querySelectorAll<HTMLElement>("[data-media-id]")].map((item) => item.dataset.mediaId);
+        await api(mediaUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order }) });
+        window.location.reload();
+      };
+      card.querySelector("[data-media-up]")?.addEventListener("click", () => move(-1));
+      card.querySelector("[data-media-down]")?.addEventListener("click", () => move(1));
+    });
+    form.querySelector("[data-delete-property]")?.addEventListener("click", async () => {
+      if (!window.confirm("Excluir este imóvel e suas fotos? Esta ação não pode ser desfeita.")) return;
+      await api(`/api/admin/properties/${propertyId}/`, { method: "DELETE" });
+      window.location.href = "/admin/imoveis/";
+    });
+  }
+</script>

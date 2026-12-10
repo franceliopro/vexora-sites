@@ -41,5 +41,6 @@ export function renderSitemap(base: string, entries: SitemapEntry[]): string {
 
 export function renderRobots(base: string): string {
   const sitemap = `${safeBaseUrl(base)}/sitemap.xml`;
-  return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${sitemap}\n`;
+  return `User-agent: *\nAllow: /\nDisallow: /api/
+Disallow: /admin/\n\nSitemap: ${sitemap}\n`;
 }

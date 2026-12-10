@@ -1,0 +1,44 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+import { listAdminProperties } from "../../../lib/server/db";
+import { formatBRL } from "../../../lib/format";
+import { statusLabel } from "../../../lib/property-model";
+
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+const q = Astro.url.searchParams.get("q") || "";
+const status = Astro.url.searchParams.get("status") || "";
+const properties = await listAdminProperties(user, q, status);
+---
+
+<AdminLayout title="Imóveis" user={user}>
+  <h1>Imóveis</h1>
+  <p class="admin-lead">Edite, publique, arquive ou cadastre novos imóveis.</p>
+  <div class="admin-actions"><a class="admin-button" href="/admin/imoveis/novo/">+ Cadastrar imóvel</a></div>
+  <form class="admin-card admin-search" method="get">
+    <input name="q" value={q} placeholder="Buscar por título, código ou cidade" />
+    <select name="status">
+      <option value="">Todos os status</option>
+      {["rascunho","publicado","arquivado","vendido","alugado"].map((item) => <option value={item} selected={status === item}>{statusLabel(item as any)}</option>)}
+    </select>
+    <button class="admin-button-secondary" type="submit">Buscar</button>
+  </form>
+  <div class="admin-card" style="overflow:auto">
+    <table class="admin-table">
+      <thead><tr><th>Imóvel</th><th>Código</th><th>Cidade</th><th>Valor</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {properties.map((property) => (
+          <tr>
+            <td><strong>{property.title}</strong>{property.sample && <><br /><span class="admin-badge warn">Migrado — conferir</span></>}<br /><span class="admin-muted">{property.type} · {property.category}</span></td>
+            <td>{property.code}</td><td>{property.city} - {property.state}</td>
+            <td>{formatBRL(property.price ?? property.rentPrice ?? 0)}</td>
+            <td><span class:list={["admin-badge", { ok: property.status === "publicado" }]}>{statusLabel(property.status)}</span></td>
+            <td><a class="admin-button-secondary" href={`/admin/imoveis/${property.id}/`}>Editar</a></td>
+          </tr>
+        ))}
+        {!properties.length && <tr><td colspan="6">Nenhum imóvel encontrado.</td></tr>}
+      </tbody>
+    </table>
+  </div>
+</AdminLayout>
