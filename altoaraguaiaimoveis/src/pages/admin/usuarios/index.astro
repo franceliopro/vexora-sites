@@ -1,0 +1,120 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+import { hasPermission } from "../../../lib/server/permissions";
+import { listCatalog } from "../../../lib/server/db";
+import { requireDb } from "../../../lib/server/env";
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+if (!(await hasPermission(user, "users", "manage"))) return Astro.redirect("/admin/imoveis/");
+const db = await requireDb();
+const [{ results: users }, { results: permissions }, { results: scopes }, catalog] = await Promise.all([
+  db.prepare(`SELECT u.id,u.name,u.email,u.role,u.active,
+    (SELECT COUNT(*) FROM properties p WHERE p.owner_user_id=u.id) AS properties_count
+   FROM admin_users u ORDER BY u.role,u.name`).all<any>(),
+  db.prepare("SELECT user_id,module,action FROM user_permissions").all<any>(),
+  db.prepare("SELECT user_id,scope_type,scope_value FROM user_scopes").all<any>(),
+  listCatalog(),
+]);
+const grantsFor = (id: string) => permissions.filter((p:any)=>p.user_id===id).map((p:any)=>`${p.module}:${p.action}`);
+const scopesFor = (id: string) => scopes.filter((p:any)=>p.user_id===id).map((p:any)=>`${p.scope_type}:${p.scope_value}`);
+const moduleOptions = [
+  ["properties:manage","Gerenciar imóveis de outros no setor atribuído"],
+  ["properties:publish","Publicar imóveis"],["custom_fields:manage","Campos personalizados"],
+  ["catalog:manage","Cadastros (departamentos/cidades/categorias/equipes/finalidades)"],
+  ["leads:view","Ver mensagens/leads"],["leads:edit","Responder/alterar leads"],
+  ["appearance:view","Ver aparência"],["appearance:edit","Editar aparência"],
+  ["users:manage","Gerenciar usuários"],["backup:export","Exportar backup"],
+] as const;
+const scopeOptions = [
+  ...catalog.departments.map((i:any)=>[`department:${i.id}`,`Departamento: ${i.name}`]),
+  ...catalog.teams.map((i:any)=>[`team:${i.id}`,`Equipe: ${i.name}`]),
+  ...catalog.categories.map((i:any)=>[`category:${i.id}`,`Categoria: ${i.name}`]),
+  ...catalog.purposes.map((i:any)=>[`purpose:${i.id}`,`Finalidade: ${i.name}`]),
+  ...[...new Map(catalog.locations.map((i:any)=>[i.city.toLowerCase(),i])).values()].map((i:any)=>[`city:${i.city.toLowerCase()}`,`Cidade: ${i.city} - ${i.state}`]),
+];
+const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role==="admin"?"Administrador":"Usuário comum";
+---
+<AdminLayout title="Usuários e permissões" user={user}>
+  <h1>Usuários e permissões</h1>
+  <p class="admin-lead">O super administrador concede módulos e setores. Usuário comum só edita/exclui os próprios imóveis, salvo permissão explícita de gestão no escopo atribuído. Administrador e super administrador gerenciam todos.</p>
+  <section class="admin-card">
+    <h2>Adicionar usuário</h2>
+    <form class="admin-form" data-user-form>
+      <div class="admin-form-grid">
+        <label class="admin-field">Nome<input name="name" required /></label>
+        <label class="admin-field">E-mail<input name="email" type="email" required /></label>
+        <label class="admin-field">Senha temporária<input name="password" type="password" minlength="12" required autocomplete="new-password" /></label>
+        <label class="admin-field">Permissão base<select name="role">
+          <option value="editor">Usuário comum — só os próprios imóveis</option>
+          <option value="admin">Administrador — todos os imóveis</option>
+          {user.role === "super_admin" && <option value="super_admin">Super administrador</option>}
+        </select></label>
+      </div>
+      {user.role === "super_admin" && <>
+        <h3>Módulos concedidos</h3>
+        <div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="permissions" value={value} /><span>{label}</span></label>)}</div>
+        <h3>Setores / escopos</h3>
+        <p class="admin-muted">Sem escopo = sem restrição de setor. Com escopo, o usuário só cadastra/gerencia imóveis que combinem com os setores marcados.</p>
+        <div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="scopes" value={value} /><span>{label}</span></label>)}</div>
+      </>}
+      <button class="admin-button" type="submit">Adicionar usuário</button>
+      <p class="admin-status" data-status role="status"></p>
+    </form>
+  </section>
+  <section class="admin-card"><h2>Usuários cadastrados</h2><div class="admin-field-list">
+    {users.map((item:any)=>(
+      <article class="admin-card" data-user-card={item.id}>
+        <strong>{item.name}</strong> <span class="admin-badge">{roleLabel(item.role)}</span>
+        {item.active ? <span class="admin-badge ok">Ativo</span> : <span class="admin-badge warn">Desativado</span>}
+        <p class="admin-muted">{item.email} · {item.properties_count} imóvel(is) próprios</p>
+        <div class="admin-actions">
+          <select data-role disabled={item.id===user.id}>
+            <option value="editor" selected={item.role==="editor"}>Usuário comum</option>
+            <option value="admin" selected={item.role==="admin"}>Administrador</option>
+            {user.role==="super_admin" && <option value="super_admin" selected={item.role==="super_admin"}>Super administrador</option>}
+          </select>
+          <button class="admin-button-secondary" type="button" data-save-user disabled={item.id===user.id}>Salvar acesso</button>
+          <button class="admin-button-secondary" type="button" data-reset-link>Gerar link de senha</button>
+          <button class="admin-button-secondary" type="button" data-toggle-user data-active={item.active?"0":"1"} disabled={item.id===user.id}>{item.active?"Desativar":"Ativar"}</button>
+        </div>
+        {user.role==="super_admin" && item.id!==user.id && <>
+          <h3>Módulos</h3><div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-permission value={value} checked={grantsFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
+          <h3>Setores</h3><div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-scope value={value} checked={scopesFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
+        </>}
+      </article>
+    ))}
+  </div></section>
+  <script>
+    const csrf=document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content||"";
+    const status=document.querySelector("[data-status]");
+    const send=async(method:string,body:unknown)=>fetch("/api/admin/users/",{method,headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});
+    document.querySelector<HTMLFormElement>("[data-user-form]")?.addEventListener("submit",async(event)=>{
+      event.preventDefault();const form=event.currentTarget as HTMLFormElement;const data=new FormData(form);
+      const payload={...Object.fromEntries(data.entries()),permissions:data.getAll("permissions"),scopes:data.getAll("scopes")};
+      const response=await send("POST",payload);
+      if(response.ok)window.location.reload();else if(status)status.textContent=(await response.json().catch(()=>({}))).error||"Não foi possível adicionar.";
+    });
+    document.querySelectorAll<HTMLElement>("[data-user-card]").forEach((card)=>{
+      const id=card.dataset.userCard||"";
+      card.querySelector("[data-save-user]")?.addEventListener("click",async()=>{
+        const role=card.querySelector<HTMLSelectElement>("[data-role]")?.value;
+        const permissions=[...card.querySelectorAll<HTMLInputElement>("[data-permission]:checked")].map((i)=>i.value);
+        const scopes=[...card.querySelectorAll<HTMLInputElement>("[data-scope]:checked")].map((i)=>i.value);
+        const response=await send("PUT",{id,role,permissions,scopes});
+        if(response.ok)window.location.reload();else alert((await response.json().catch(()=>({}))).error||"Não foi possível salvar.");
+      });
+      card.querySelector("[data-reset-link]")?.addEventListener("click",async()=>{
+        const response=await fetch("/api/admin/users/reset-link/",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({id})});
+        const result=await response.json().catch(()=>({}));
+        if(response.ok)prompt("Copie o link único (válido por 24h) e entregue por canal seguro:",window.location.origin+result.path);
+        else alert(result.error||"Não foi possível gerar o link.");
+      });
+      card.querySelector("[data-toggle-user]")?.addEventListener("click",async(event)=>{
+        const button=event.currentTarget as HTMLButtonElement;
+        const response=await send("PUT",{id,active:button.dataset.active==="1"});
+        if(response.ok)window.location.reload();else alert((await response.json().catch(()=>({}))).error||"Não foi possível alterar.");
+      });
+    });
+  </script>
+</AdminLayout>

@@ -59,10 +59,12 @@ const channels = site.channels.map((channel) => ({
           <span class="info-label">Atendimento</span>
           <strong>{site.hours}</strong>
         </div>
-        <div class="info-row">
-          <span class="info-label">CRECI</span>
-          <strong>{site.creci}</strong>
-        </div>
+        {site.creci && (
+          <div class="info-row">
+            <span class="info-label">CRECI</span>
+            <strong>{site.creci}</strong>
+          </div>
+        )}
       </aside>
     </div>
   </section>

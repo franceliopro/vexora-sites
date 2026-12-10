@@ -1,0 +1,88 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../lib/server/auth";
+import { hasPermission } from "../../lib/server/permissions";
+import { listCatalog } from "../../lib/server/db";
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+if (!(await hasPermission(user, "catalog", "view"))) return Astro.redirect("/admin/imoveis/");
+const catalog = await listCatalog();
+const sections = [
+  ["department", "Departamentos / setores", catalog.departments],
+  ["team", "Equipes de atendimento", catalog.teams],
+  ["category", "Categorias", catalog.categories],
+  ["purpose", "Finalidades / pretensões", catalog.purposes],
+  ["type", "Tipos de imóvel", catalog.types],
+  ["location", "Cidades e bairros", catalog.locations],
+] as const;
+const label = (kind: string, item: any) => kind === "location" ? `${item.city} - ${item.state}${item.neighborhood ? ` · ${item.neighborhood}` : ""}` : item.name;
+---
+<AdminLayout title="Cadastros do site" user={user}>
+  <h1>Cadastros do site</h1>
+  <p class="admin-lead">Departamentos, equipes, categorias, finalidades, tipos e cidades são cadastros editáveis — não listas fixas no código.</p>
+  <div class="admin-form-grid">
+    {sections.map(([kind, title, items]) => (
+      <section class="admin-card">
+        <h2>{title}</h2>
+        <form class="admin-form" data-catalog-form data-kind={kind}>
+          <input type="hidden" name="id" />
+          {kind === "location" ? <>
+            <label class="admin-field">Cidade<input name="city" required /></label>
+            <label class="admin-field">UF<input name="state" required maxlength="2" /></label>
+            <label class="admin-field">Bairro (opcional)<input name="neighborhood" /></label>
+          </> : <>
+            <label class="admin-field">Nome<input name="name" required /></label>
+            {(kind === "department" || kind === "team") && <>
+              <label class="admin-field">Telefone<input name="phone" /></label>
+              <label class="admin-field">WhatsApp<input name="whatsapp" /></label>
+              <label class="admin-field">E-mail<input name="email" type="email" /></label>
+            </>}
+            {kind === "team" && <label class="admin-field">Departamento<select name="departmentId"><option value="">Sem departamento</option>{catalog.departments.map((d:any)=><option value={d.id}>{d.name}</option>)}</select></label>}
+            {kind === "type" && <label class="admin-field">Serve para<select name="category"><option value="ambos">Urbano e rural</option><option value="urbano">Urbano</option><option value="rural">Rural</option></select></label>}
+            {(kind === "category" || kind === "purpose") && <label class="admin-field">Descrição<input name="description" /></label>}
+          </>}
+          <label class="admin-field">Ordem<input name="sortOrder" type="number" value="0" /></label>
+          <label class="admin-check"><input type="checkbox" name="active" checked /><span>Ativo</span></label>
+          <button class="admin-button" type="submit">Salvar</button>
+        </form>
+        <ul>
+          {items.map((item:any) => <li>{label(kind,item)} {item.active ? "" : "(desativado)"}
+            <button type="button" data-edit-kind={kind} data-edit={JSON.stringify(item)}>Editar</button>
+            <button type="button" data-delete-kind={kind} data-delete-id={item.id}>Desativar</button>
+          </li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <p class="admin-status" data-status role="status"></p>
+  <script>
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+    const status = document.querySelector("[data-status]");
+    document.querySelectorAll<HTMLFormElement>("[data-catalog-form]").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const payload: Record<string, unknown> = { kind: form.dataset.kind, ...Object.fromEntries(data.entries()) };
+        payload.active = form.querySelector<HTMLInputElement>('input[name="active"]')?.checked;
+        if (!payload.id) delete payload.id;
+        const response = await fetch("/api/admin/catalog/", { method: "POST", headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(payload) });
+        if (response.ok) window.location.reload();
+        else if (status) status.textContent = (await response.json().catch(() => ({}))).error || "Não foi possível salvar.";
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-edit]").forEach((button) => button.addEventListener("click", () => {
+      const item = JSON.parse(button.dataset.edit || "{}");
+      const form = document.querySelector<HTMLFormElement>(`[data-catalog-form][data-kind="${button.dataset.editKind}"]`);
+      if (!form) return;
+      for (const [key, value] of Object.entries(item)) {
+        const field = form.elements.namedItem(key === "sort_order" ? "sortOrder" : key === "department_id" ? "departmentId" : key) as HTMLInputElement | null;
+        if (field) { if (field.type === "checkbox") field.checked = Boolean(value); else field.value = String(value ?? ""); }
+      }
+      form.scrollIntoView({ behavior: "smooth" });
+    }));
+    document.querySelectorAll<HTMLButtonElement>("[data-delete-id]").forEach((button) => button.addEventListener("click", async () => {
+      const response = await fetch(`/api/admin/catalog/?kind=${button.dataset.deleteKind}&id=${button.dataset.deleteId}`, { method: "DELETE", headers: { "x-csrf-token": csrf } });
+      if (response.ok) window.location.reload(); else alert((await response.json().catch(() => ({}))).error || "Sem permissão.");
+    }));
+  </script>
+</AdminLayout>

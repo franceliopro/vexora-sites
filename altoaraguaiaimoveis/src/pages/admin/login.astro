@@ -1,0 +1,49 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { adminCount, currentAdmin, setupTokenConfigured } from "../../lib/server/auth";
+import { databaseReady } from "../../lib/server/db";
+
+if (await currentAdmin(Astro.request)) return Astro.redirect("/admin/");
+const ready = await databaseReady();
+let hasAdmin = false;
+let setupReady = false;
+if (ready) {
+  try { hasAdmin = await adminCount() > 0; setupReady = await setupTokenConfigured(); } catch {}
+}
+---
+
+<AdminLayout title="Entrar">
+  <div class="admin-login">
+    <h1>Entrar no painel</h1>
+    <p class="admin-lead">Cadastre imóveis, fotos, campos personalizados e veja as mensagens recebidas.</p>
+    {!ready && <div class="admin-alert warn"><strong>Banco de dados ainda não ligado.</strong><br />Configure o D1 e rode as migrations seguindo o README do site.</div>}
+    {ready && !hasAdmin && (
+      <div class="admin-alert warn">
+        <strong>Primeiro acesso ainda não criado.</strong><br />
+        {setupReady ? <a href="/admin/setup/">Criar o primeiro administrador</a> : "Configure o segredo ADMIN_SETUP_TOKEN na Cloudflare para liberar a instalação."}
+      </div>
+    )}
+    <form class="admin-card admin-form" data-login-form>
+      <label class="admin-field">E-mail<input name="email" type="email" autocomplete="username" required /></label>
+      <label class="admin-field">Senha<input name="password" type="password" autocomplete="current-password" required /></label>
+      <button class="admin-button" type="submit">Entrar</button>
+      <p class="admin-status" data-status role="status"></p>
+    </form>
+  </div>
+  <script>
+    const form = document.querySelector<HTMLFormElement>("[data-login-form]");
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = form.querySelector("[data-status]");
+      const data = new FormData(form);
+      if (status) status.textContent = "Entrando...";
+      const response = await fetch("/api/admin/login/", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) { if (status) status.textContent = result.error || "Não foi possível entrar."; return; }
+      window.location.href = "/admin/";
+    });
+  </script>
+</AdminLayout>

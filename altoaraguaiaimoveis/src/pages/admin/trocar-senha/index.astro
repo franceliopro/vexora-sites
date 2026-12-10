@@ -1,0 +1,24 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+---
+<AdminLayout title="Trocar senha" user={user}>
+  <h1>Troque sua senha temporária</h1>
+  <p class="admin-lead">Por segurança, defina uma senha só sua antes de usar o painel.</p>
+  <form class="admin-form admin-card" data-change-form>
+    <label class="admin-field">Senha temporária atual<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+    <label class="admin-field">Nova senha<input name="newPassword" type="password" minlength="12" required autocomplete="new-password" /><small>Mínimo de 12 caracteres.</small></label>
+    <button class="admin-button" type="submit">Salvar nova senha</button>
+    <p class="admin-status" data-status role="status"></p>
+  </form>
+  <script>
+    const csrf=document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content||"";
+    const form=document.querySelector<HTMLFormElement>("[data-change-form]");const status=form?.querySelector("[data-status]");
+    form?.addEventListener("submit",async(event)=>{event.preventDefault();
+      const response=await fetch("/api/admin/change-password/",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(Object.fromEntries(new FormData(form).entries()))});
+      if(response.ok)window.location.href="/admin/";else if(status)status.textContent=(await response.json().catch(()=>({}))).error||"Não foi possível trocar.";
+    });
+  </script>
+</AdminLayout>

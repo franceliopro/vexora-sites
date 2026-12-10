@@ -1,0 +1,16 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import PropertyForm from "../../../components/admin/PropertyForm.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+import { activeCustomFields, listCatalog } from "../../../lib/server/db";
+
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+const [fields, catalog] = await Promise.all([activeCustomFields(), listCatalog()]);
+---
+
+<AdminLayout title="Cadastrar imóvel" user={user}>
+  <h1>Cadastrar imóvel</h1>
+  <p class="admin-lead">Preencha o básico, adicione fotos e salve como rascunho ou publicado.</p>
+  <PropertyForm fields={fields} types={catalog.types} locations={catalog.locations} departments={catalog.departments} teams={catalog.teams} categories={catalog.categories} purposes={catalog.purposes} />
+</AdminLayout>

@@ -1,6 +1,8 @@
 ---
 import { site } from "../data/site.config";
 
+interface Props { appearance?: any }
+const { appearance } = Astro.props;
 const pathname = Astro.url.pathname;
 const isActive = (href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -9,7 +11,7 @@ const isActive = (href: string) =>
 <header class="site-header">
   <div class="container nav">
     <a class="brand" href="/" aria-label="Alto Araguaia Imóveis — início">
-      <img src="/logo.svg" alt="Alto Araguaia Imóveis" width="180" height="34" />
+      <img src={appearance?.logoUrl || "/logo.svg"} alt="Alto Araguaia Imóveis" width="180" height="34" />
     </a>
 
     <nav class="nav-links" data-nav aria-label="Navegação principal">
@@ -20,11 +22,11 @@ const isActive = (href: string) =>
           </a>
         ))
       }
-      <a href="/anuncie-seu-imovel/">Anuncie seu imóvel</a>
+      <a href={appearance?.headerCtaHref || "/anuncie-seu-imovel/"}>{appearance?.headerCtaLabel || "Anuncie seu imóvel"}</a>
     </nav>
 
     <div class="nav-actions">
-      <a class="btn btn-navy" href="/anuncie-seu-imovel/">Anuncie seu imóvel</a>
+      <a class="btn btn-navy" href={appearance?.headerCtaHref || "/anuncie-seu-imovel/"}>{appearance?.headerCtaLabel || "Anuncie seu imóvel"}</a>
       <button
         class="menu-toggle"
         type="button"

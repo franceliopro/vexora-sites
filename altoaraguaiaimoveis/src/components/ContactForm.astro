@@ -29,7 +29,7 @@ const {
   variant = "contact",
   property,
   hideHeading = false,
-  endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? "",
+  endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || "/api/leads/",
 } = Astro.props;
 const selected = site.channels.find((item) => item.label.includes(channel)) ?? site.channels[0];
 const waHref = whatsappHref(selected?.whatsapp ?? "");
@@ -51,9 +51,7 @@ const submitLabel =
 const note =
   variant === "announce"
     ? "O anúncio será publicado após validação pela equipe."
-    : endpoint
-      ? "Sua mensagem será enviada para o canal oficial deste site."
-      : "Sem endpoint configurado, abrimos o WhatsApp para você confirmar o envio.";
+    : "Sua mensagem será registrada para a equipe. Você também pode chamar no WhatsApp.";
 const subject = property
   ? `Interesse no imóvel ${property.code} — ${property.title}`
   : variant === "announce"
@@ -66,6 +64,7 @@ const subject = property
   <form
     data-contact-form
     data-endpoint={endpoint}
+    data-kind={variant === "announce" ? "anuncio" : "contato"}
     data-success-message={successMessage}
     data-whatsapp={property?.whatsapp || selected?.whatsapp || site.whatsapp}
     data-whatsapp-href={property ? whatsappHref(property.whatsapp) : (waHref ?? "")}
@@ -155,6 +154,7 @@ const subject = property
       const status = form.querySelector<HTMLElement>("[data-form-status]");
       const data = new FormData(form);
       const payload = {
+        kind: form.dataset.kind || "contato",
         website: String(data.get("website") || ""),
         name: String(data.get("name") || "").trim(),
         email: String(data.get("email") || "").trim(),
@@ -214,7 +214,7 @@ const subject = property
           form.reset();
         } catch {
           if (status) {
-            status.textContent = "Não foi possível enviar agora. Tente novamente ou use outro canal.";
+            status.textContent = "Não foi possível registrar agora. Tente novamente ou chame no WhatsApp.";
           }
         }
         return;

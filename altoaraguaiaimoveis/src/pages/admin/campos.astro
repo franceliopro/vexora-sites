@@ -1,0 +1,215 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../lib/server/auth";
+import { hasPermission } from "../../lib/server/permissions";
+import { listCustomFields } from "../../lib/server/db";
+import { customFieldTypeLabel } from "../../lib/property-model";
+
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+if (!(await hasPermission(user, "custom_fields", "manage"))) return Astro.redirect("/admin/imoveis/");
+const fields = await listCustomFields(true);
+const types = [
+  ["text", "Texto curto", "Ex.: nome do condomínio"],
+  ["textarea", "Texto longo", "Ex.: observações detalhadas"],
+  ["number", "Número", "Ex.: quantidade de suítes"],
+  ["currency", "Valor em reais", "Ex.: taxa mensal"],
+  ["boolean", "Sim ou não", "Ex.: aceita financiamento"],
+  ["select", "Escolha uma opção", "Ex.: padrão de acabamento"],
+  ["multiselect", "Escolha várias opções", "Ex.: itens de lazer"],
+  ["date", "Data", "Ex.: disponível a partir de"],
+  ["image", "Uma imagem", "Ex.: planta do imóvel"],
+  ["gallery", "Galeria de imagens", "Ex.: fotos da área comum"],
+] as const;
+---
+
+<AdminLayout title="Campos do imóvel" user={user}>
+  <h1>Campos do imóvel</h1>
+  <p class="admin-lead">Crie campos novos para o cadastro, como no WordPress, sem mexer em código. Você decide se o campo aparece no card, na página do imóvel e nos filtros de busca.</p>
+
+  <section class="admin-card">
+    <h2 id="field-form-title">Criar novo campo</h2>
+    <form class="admin-form" data-field-form>
+      <input type="hidden" name="id" />
+      <div class="admin-form-grid">
+        <label class="admin-field">Nome do campo *
+          <input name="label" required placeholder="Ex.: Aceita financiamento" />
+          <small>É o nome que aparece no cadastro e no site.</small>
+        </label>
+        <label class="admin-field">Tipo de campo *
+          <select name="type" required>
+            {types.map(([value, label, example]) => <option value={value}>{label} — {example}</option>)}
+          </select>
+        </label>
+        <label class="admin-field">Texto de ajuda
+          <input name="helpText" placeholder="Ex.: Marque se o banco aceita financiar" />
+        </label>
+        <label class="admin-field">Exemplo dentro do campo
+          <input name="placeholder" placeholder="Ex.: Sim, pela Caixa" />
+        </label>
+      </div>
+      <label class="admin-field" data-options-wrap hidden>Opções de escolha (uma em cada linha) *
+        <textarea name="options" placeholder={"Simples\nMédio\nAlto padrão"}></textarea>
+      </label>
+      <div class="admin-form-grid">
+        <label class="admin-check"><input type="checkbox" name="required" /><span>Obrigatório<small>Não deixa salvar o imóvel sem preencher.</small></span></label>
+        <label class="admin-check"><input type="checkbox" name="active" checked /><span>Campo ativo<small>Desative para esconder sem apagar valores.</small></span></label>
+        <label class="admin-check"><input type="checkbox" name="showOnCard" /><span>Mostrar no card<small>Aparece na listagem de imóveis.</small></span></label>
+        <label class="admin-check"><input type="checkbox" name="showOnDetail" checked /><span>Mostrar na página do imóvel</span></label>
+        <label class="admin-check"><input type="checkbox" name="filterable" /><span>Usar como filtro de busca<small>Visitantes poderão filtrar por este campo.</small></span></label>
+      </div>
+      <div>
+        <h3>Prévia do formulário</h3>
+        <div class="admin-preview" data-preview></div>
+      </div>
+      <div class="admin-actions">
+        <button class="admin-button" type="submit">Salvar campo</button>
+        <button class="admin-button-secondary" type="button" data-cancel-edit hidden>Cancelar edição</button>
+      </div>
+      <p class="admin-status" data-status role="status"></p>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    <h2>Campos cadastrados</h2>
+    <p class="admin-muted">Use as setas para mudar a ordem no cadastro do imóvel. Excluir aqui apenas retira o campo de uso e preserva os valores já cadastrados; você pode restaurar depois.</p>
+    <div class="admin-field-list" data-field-list>
+      {fields.map((field, index) => (
+        <article class="admin-card admin-field-item" data-field-id={field.id} data-field={JSON.stringify(field)}>
+          <div>
+            <strong>{field.label}</strong>
+            <span class="admin-badge">{customFieldTypeLabel(field.type)}</span>
+            {field.deletedAt ? <span class="admin-badge warn">Excluído</span> : field.active ? <span class="admin-badge ok">Ativo</span> : <span class="admin-badge warn">Desativado</span>}
+            {field.required && <span class="admin-badge">Obrigatório</span>}
+            {field.filterable && <span class="admin-badge">Filtro</span>}
+            {field.showOnCard && <span class="admin-badge">Card</span>}
+            {field.showOnDetail && <span class="admin-badge">Detalhe</span>}
+            <p class="admin-muted">{field.helpText || "Sem texto de ajuda."} · {field.valuesCount || 0} imóvel(is) com valor</p>
+            {field.options.length > 0 && <p class="admin-muted">Opções: {field.options.join(", ")}</p>}
+          </div>
+          <div class="admin-actions" style="margin:0">
+            <button class="admin-button-secondary" type="button" data-move="-1" disabled={index === 0}>↑</button>
+            <button class="admin-button-secondary" type="button" data-move="1" disabled={index === fields.length - 1}>↓</button>
+            <button class="admin-button-secondary" type="button" data-edit>Editar</button>
+            {field.deletedAt ? (
+              <button class="admin-button" type="button" data-state="restored">Restaurar</button>
+            ) : (
+              <>
+                <button class="admin-button-secondary" type="button" data-state={field.active ? "inactive" : "active"}>{field.active ? "Desativar" : "Ativar"}</button>
+                <button class="admin-danger" type="button" data-delete>Excluir</button>
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+      {!fields.length && <p>Nenhum campo personalizado ainda.</p>}
+    </div>
+  </section>
+
+  <script>
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+    const form = document.querySelector<HTMLFormElement>("[data-field-form]");
+    const status = form?.querySelector<HTMLElement>("[data-status]");
+    const preview = form?.querySelector<HTMLElement>("[data-preview]");
+    const setStatus = (message: string) => { if (status) status.textContent = message; };
+    async function api(url: string, options: RequestInit = {}) {
+      const response = await fetch(url, { ...options, headers: { "x-csrf-token": csrf, ...(options.headers || {}) } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || `Erro ${response.status}`);
+      return result;
+    }
+    function renderPreview() {
+      if (!form || !preview) return;
+      const data = new FormData(form);
+      const label = String(data.get("label") || "Nome do campo");
+      const type = String(data.get("type") || "text");
+      const help = String(data.get("helpText") || "");
+      const placeholder = String(data.get("placeholder") || "");
+      const options = String(data.get("options") || "").split("\n").map((item) => item.trim()).filter(Boolean);
+      const optionsWrap = form.querySelector<HTMLElement>("[data-options-wrap]");
+      if (optionsWrap) optionsWrap.hidden = !["select", "multiselect"].includes(type);
+      let control = `<input placeholder="${placeholder.replaceAll('"', "&quot;")}" />`;
+      if (type === "textarea") control = `<textarea placeholder="${placeholder.replaceAll('"', "&quot;")}"></textarea>`;
+      if (type === "boolean") control = `<label class="admin-check"><input type="checkbox" /><span>Sim</span></label>`;
+      if (type === "select" || type === "multiselect") control = `<select ${type === "multiselect" ? "multiple" : ""}>${options.map((option) => `<option>${option}</option>`).join("") || "<option>Opção</option>"}</select>`;
+      if (type === "date") control = `<input type="date" />`;
+      if (type === "number") control = `<input type="number" placeholder="${placeholder.replaceAll('"', "&quot;")}" />`;
+      if (type === "currency") control = `<input inputmode="decimal" placeholder="R$ 0,00" />`;
+      if (type === "image" || type === "gallery") control = `<input type="file" accept="image/*" ${type === "gallery" ? "multiple" : ""} />`;
+      preview.innerHTML = `<label class="admin-field"><span></span>${control}${help ? "<small></small>" : ""}</label>`;
+      const labelEl = preview.querySelector("span");
+      if (labelEl) labelEl.textContent = label + (data.get("required") ? " *" : "");
+      const helpEl = preview.querySelector("small");
+      if (helpEl) helpEl.textContent = help;
+    }
+    form?.addEventListener("input", renderPreview);
+    form?.addEventListener("change", renderPreview);
+    renderPreview();
+
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const id = String(data.get("id") || "");
+      const payload = {
+        label: data.get("label"), type: data.get("type"), helpText: data.get("helpText"),
+        placeholder: data.get("placeholder"), options: data.get("options"),
+        required: Boolean(data.get("required")), active: Boolean(data.get("active")),
+        showOnCard: Boolean(data.get("showOnCard")), showOnDetail: Boolean(data.get("showOnDetail")),
+        filterable: Boolean(data.get("filterable")),
+      };
+      try {
+        await api(id ? `/api/admin/custom-fields/${id}/` : "/api/admin/custom-fields/", {
+          method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+        });
+        window.location.reload();
+      } catch (error) { setStatus(error instanceof Error ? error.message : "Não foi possível salvar."); }
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-field-id]").forEach((card) => {
+      const id = card.dataset.fieldId || "";
+      card.querySelector("[data-edit]")?.addEventListener("click", () => {
+        const field = JSON.parse(card.dataset.field || "{}");
+        if (!form) return;
+        const set = (name: string, value: unknown) => {
+          const input = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+          if (!input) return;
+          if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(value);
+          else input.value = String(value ?? "");
+        };
+        set("id", field.id); set("label", field.label); set("type", field.type);
+        set("helpText", field.helpText); set("placeholder", field.placeholder);
+        set("options", (field.options || []).join("\n")); set("required", field.required);
+        set("active", field.active); set("showOnCard", field.showOnCard);
+        set("showOnDetail", field.showOnDetail); set("filterable", field.filterable);
+        document.querySelector("#field-form-title")!.textContent = `Editar campo: ${field.label}`;
+        form.querySelector("[data-cancel-edit]")?.removeAttribute("hidden");
+        renderPreview();
+        form.scrollIntoView({ behavior: "smooth" });
+      });
+      card.querySelector("[data-state]")?.addEventListener("click", async (event) => {
+        const state = (event.currentTarget as HTMLElement).dataset.state;
+        await api(`/api/admin/custom-fields/${id}/`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state }) });
+        window.location.reload();
+      });
+      card.querySelector("[data-delete]")?.addEventListener("click", async () => {
+        if (!window.confirm("Excluir este campo do cadastro? Os valores já salvos serão preservados e o campo poderá ser restaurado.")) return;
+        await api(`/api/admin/custom-fields/${id}/`, { method: "DELETE" });
+        window.location.reload();
+      });
+      card.querySelectorAll<HTMLButtonElement>("[data-move]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const list = document.querySelector("[data-field-list]");
+          const cards = [...document.querySelectorAll<HTMLElement>("[data-field-id]")];
+          const index = cards.indexOf(card);
+          const other = cards[index + Number(button.dataset.move)];
+          if (!list || !other) return;
+          if (Number(button.dataset.move) < 0) list.insertBefore(card, other); else list.insertBefore(other, card);
+          const order = [...document.querySelectorAll<HTMLElement>("[data-field-id]")].map((item) => item.dataset.fieldId);
+          await api("/api/admin/custom-fields/", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order }) });
+          window.location.reload();
+        });
+      });
+    });
+    form?.querySelector("[data-cancel-edit]")?.addEventListener("click", () => window.location.reload());
+  </script>
+</AdminLayout>

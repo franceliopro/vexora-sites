@@ -1,0 +1,41 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { adminCount, setupTokenConfigured } from "../../lib/server/auth";
+import { databaseReady } from "../../lib/server/db";
+
+const ready = await databaseReady();
+let hasAdmin = false;
+let setupReady = false;
+if (ready) { try { hasAdmin = await adminCount() > 0; setupReady = await setupTokenConfigured(); } catch {} }
+if (hasAdmin) return Astro.redirect("/admin/login/");
+---
+
+<AdminLayout title="Primeiro acesso">
+  <div class="admin-login">
+    <h1>Criar primeiro administrador</h1>
+    <p class="admin-lead">Use o código de instalação configurado como segredo na Cloudflare. A senha fica guardada com hash no banco; ela não passa pelo chat.</p>
+    {!ready && <div class="admin-alert warn">Banco D1 ainda não configurado ou migrations não aplicadas.</div>}
+    {ready && !setupReady && <div class="admin-alert warn">Configure o segredo <code>ADMIN_SETUP_TOKEN</code> na Cloudflare antes de continuar.</div>}
+    <form class="admin-card admin-form" data-setup-form>
+      <label class="admin-field">Seu nome<input name="name" required autocomplete="name" /></label>
+      <label class="admin-field">E-mail<input name="email" type="email" required autocomplete="username" /></label>
+      <label class="admin-field">Senha (mínimo 12 caracteres)<input name="password" type="password" minlength="12" required autocomplete="new-password" /></label>
+      <label class="admin-field">Código de instalação<input name="setupToken" type="password" required autocomplete="off" /></label>
+      <button class="admin-button" type="submit">Criar administrador e entrar</button>
+      <p class="admin-status" data-status role="status"></p>
+    </form>
+  </div>
+  <script>
+    const form = document.querySelector<HTMLFormElement>("[data-setup-form]");
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = form.querySelector("[data-status]");
+      const data = Object.fromEntries(new FormData(form).entries());
+      if (status) status.textContent = "Criando...";
+      const response = await fetch("/api/admin/setup/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) { if (status) status.textContent = result.error || "Não foi possível concluir."; return; }
+      window.location.href = "/admin/";
+    });
+  </script>
+</AdminLayout>

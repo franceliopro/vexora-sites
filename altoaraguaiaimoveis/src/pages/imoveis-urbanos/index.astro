@@ -1,12 +1,12 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import PropertyList from "../../components/PropertyList.astro";
 
-const properties = (await getCollection("properties")).filter(
-  (item) => item.data.category === "urbano",
-);
+import { parsePropertyFilters } from "../../lib/property-model";
+import { publicProperties, searchFacets } from "../../lib/server/fallback";
+const filters = parsePropertyFilters(Astro.url.searchParams, "urbano");
+const [{ properties }, facets] = await Promise.all([publicProperties(filters), searchFacets()]);
 ---
 
 <BaseLayout
@@ -29,6 +29,11 @@ const properties = (await getCollection("properties")).filter(
         category="urbano"
         title="Imóveis urbanos"
         description="Disponibilidade e condições comerciais devem ser confirmadas com a equipe."
+        cities={facets.cities}
+        types={facets.types}
+        neighborhoods={facets.neighborhoods}
+        customFields={facets.customFields}
+        params={Astro.url.searchParams}
       />
     </div>
   </section>

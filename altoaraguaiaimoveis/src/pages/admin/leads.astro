@@ -1,0 +1,48 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../lib/server/auth";
+import { hasPermission } from "../../lib/server/permissions";
+import { listLeads } from "../../lib/server/db";
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+if (!(await hasPermission(user, "leads", "view"))) return Astro.redirect("/admin/imoveis/");
+const status = Astro.url.searchParams.get("status") || "";
+const leads = await listLeads(status);
+const labels: Record<string,string> = { novo: "Novo", em_atendimento: "Em atendimento", concluido: "Concluído", arquivado: "Arquivado" };
+---
+<AdminLayout title="Mensagens" user={user}>
+  <h1>Mensagens e leads</h1>
+  <p class="admin-lead">Contatos do site e pedidos para anunciar imóvel.</p>
+  <form class="admin-card admin-search" method="get">
+    <select name="status"><option value="">Todos</option>{Object.entries(labels).map(([value,label]) => <option value={value} selected={status === value}>{label}</option>)}</select>
+    <button class="admin-button-secondary" type="submit">Filtrar</button>
+  </form>
+  <div class="admin-field-list">
+    {leads.map((lead) => (
+      <article class="admin-card">
+        <strong>{lead.name}</strong> <span class="admin-badge">{lead.kind === "anuncio" ? "Anúncio" : "Contato"}</span>
+        <span class="admin-badge">{labels[lead.status]}</span>
+        <p class="admin-muted">{new Date(lead.created_at + "Z").toLocaleString("pt-BR")} · {lead.email} {lead.phone && `· ${lead.phone}`}</p>
+        {lead.property_code && <p><strong>Imóvel:</strong> {lead.property_code} — {lead.property_title}</p>}
+        {lead.property_type && <p><strong>Tipo:</strong> {lead.property_type} {lead.city && `· ${lead.city}`}</p>}
+        <p>{lead.message}</p>
+        <div class="admin-actions">
+          {lead.phone && <a class="admin-button-secondary" target="_blank" rel="noopener" href={`https://wa.me/${String(lead.phone).replace(/\D/g, "")}`}>WhatsApp</a>}
+          {lead.email && <a class="admin-button-secondary" href={`mailto:${lead.email}`}>E-mail</a>}
+          <select data-lead-status={lead.id}>
+            {Object.entries(labels).map(([value,label]) => <option value={value} selected={lead.status === value}>{label}</option>)}
+          </select>
+        </div>
+      </article>
+    ))}
+    {!leads.length && <div class="admin-card">Nenhuma mensagem encontrada.</div>}
+  </div>
+  <script>
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+    document.querySelectorAll<HTMLSelectElement>("[data-lead-status]").forEach((select) => {
+      select.addEventListener("change", async () => {
+        await fetch("/api/admin/leads/", { method: "PUT", headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify({ id: select.dataset.leadStatus, status: select.value }) });
+      });
+    });
+  </script>
+</AdminLayout>

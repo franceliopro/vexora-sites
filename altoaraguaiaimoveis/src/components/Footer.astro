@@ -2,6 +2,8 @@
 import { site } from "../data/site.config";
 import { whatsappHref } from "../lib/config";
 
+interface Props { appearance?: any }
+const { appearance } = Astro.props;
 const year = new Date().getFullYear();
 const channels = site.channels.map((channel) => ({
   ...channel,
@@ -13,12 +15,9 @@ const channels = site.channels.map((channel) => ({
   <div class="container footer-grid">
     <div class="footer-brand">
       <a href="/" aria-label="Alto Araguaia Imóveis — início">
-        <img src="/logo.svg" alt="Alto Araguaia Imóveis" width="180" height="38" />
+        <img src={appearance?.logoUrl || "/logo.svg"} alt="Alto Araguaia Imóveis" width="180" height="38" />
       </a>
-      <p>
-        Seu próximo capítulo começa aqui. Compra, locação e imóveis rurais com
-        atendimento próximo.
-      </p>
+<p>{appearance?.footerText || "Seu próximo capítulo começa aqui."}</p>
     </div>
 
     <div>
@@ -44,10 +43,10 @@ const channels = site.channels.map((channel) => ({
       <a href="/contato/">Enviar mensagem</a>
       <div class="footer-hours">
         <strong>Atendimento</strong>
-        <span>{site.address}</span>
-        <span>{site.hours}</span>
-        <span>{site.phone}</span>
-        {site.creci && <span>CRECI: {site.creci}</span>}
+        <span>{appearance?.address || site.address}</span>
+        <span>{appearance?.hours || site.hours}</span>
+        <span>{appearance?.phone || site.phone}</span>
+        {appearance?.creci && <span>CRECI: {appearance.creci}</span>}
       </div>
     </div>
   </div>

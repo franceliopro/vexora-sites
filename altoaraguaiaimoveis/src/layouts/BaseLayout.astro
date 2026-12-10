@@ -5,6 +5,8 @@ import Seo from "../components/Seo.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
+import { getAppearance } from "../lib/server/settings";
+const appearance = await getAppearance();
 
 interface Props {
   title?: string;
@@ -21,23 +23,23 @@ interface Props {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={site.themeColor} />
+    <meta name="theme-color" content={appearance.primaryColor} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Inter:wght@400;600;800&family=Poppins:wght@400;600;800&display=swap"
     />
     <Seo {...Astro.props} />
   </head>
-  <body>
+  <body style={`--navy:${appearance.primaryColor};--color-navy:${appearance.primaryColor};--yellow:${appearance.accentColor};--color-yellow:${appearance.accentColor};--ink:${appearance.textColor};--color-ink:${appearance.textColor};--font-sans:${appearance.fontFamily},system-ui,sans-serif;--font-display:${appearance.displayFont},${appearance.fontFamily},sans-serif`}>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <Header />
+    <Header appearance={appearance} />
     <main id="conteudo">
       <slot />
     </main>
-    <Footer />
-    <WhatsAppButton />
+    <Footer appearance={appearance} />
+    <WhatsAppButton appearance={appearance} />
   </body>
 </html>

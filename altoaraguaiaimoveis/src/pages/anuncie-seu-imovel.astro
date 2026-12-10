@@ -5,9 +5,8 @@ import ContactForm from "../components/ContactForm.astro";
 import Section from "../components/Section.astro";
 import { site } from "../data/site.config";
 
-// Endpoint público do Worker de anúncios. Sem ele, o formulário abre o WhatsApp
-// e não afirma que a submissão foi registrada.
-const announcementEndpoint = import.meta.env.PUBLIC_ANNOUNCEMENTS_ENDPOINT ?? "";
+// Leads de anúncio são registrados no D1 pela API do próprio site.
+const announcementEndpoint = import.meta.env.PUBLIC_ANNOUNCEMENTS_ENDPOINT || "/api/leads/";
 ---
 
 <BaseLayout

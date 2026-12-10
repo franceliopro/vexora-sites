@@ -1,17 +1,19 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { parsePropertyFilters } from "../lib/property-model";
+import { publicProperties } from "../lib/server/fallback";
 import { site } from "../data/site.config";
 import { renderSitemap, type SitemapEntry } from "../lib/sitemap";
 
 export const GET: APIRoute = async () => {
-  const properties = await getCollection("properties");
+  const { properties } = await publicProperties(parsePropertyFilters(new URLSearchParams()));
   const entries: SitemapEntry[] = [
     { path: "/", priority: 1, changefreq: "weekly" },
     { path: "/imoveis/", priority: 0.9, changefreq: "weekly" },
     { path: "/imoveis-urbanos/", priority: 0.9, changefreq: "weekly" },
     { path: "/imoveis-rurais/", priority: 0.9, changefreq: "weekly" },
     ...properties.map((property) => ({
-      path: `/imovel/${property.id}/`,
+      path: `/imovel/${property.slug}/`,
+      lastmod: property.updatedAt?.slice(0, 10),
       priority: 0.8,
       changefreq: "weekly" as const,
     })),

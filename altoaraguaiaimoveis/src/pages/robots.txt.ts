@@ -1,3 +1,4 @@
+export const prerender = true;
 import type { APIRoute } from "astro";
 import { site } from "../data/site.config";
 import { renderRobots } from "../lib/sitemap";

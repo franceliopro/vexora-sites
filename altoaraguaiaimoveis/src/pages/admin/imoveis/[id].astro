@@ -1,0 +1,21 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import PropertyForm from "../../../components/admin/PropertyForm.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+import { activeCustomFields, canManageProperty, getPropertyById, listCatalog } from "../../../lib/server/db";
+
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+if (!(await canManageProperty(user, Astro.params.id || ""))) return Astro.redirect("/admin/imoveis/");
+const property = await getPropertyById(Astro.params.id || "");
+if (!property) return Astro.redirect("/admin/imoveis/");
+const [fields, catalog] = await Promise.all([activeCustomFields(), listCatalog()]);
+---
+
+<AdminLayout title={`Editar ${property.code}`} user={user}>
+  <h1>Editar imóvel</h1>
+  <p class="admin-lead">{property.title} · código {property.code} · <a href={`/imovel/${property.slug}/`} target="_blank" rel="noopener">ver no site ↗</a></p>
+  {Astro.url.searchParams.get("salvo") && <div class="admin-alert ok">Imóvel salvo com sucesso.</div>}
+  {property.sample && <div class="admin-alert warn">Este imóvel foi migrado do site antigo e ainda está marcado para conferência.</div>}
+  <PropertyForm property={property} fields={fields} types={catalog.types} locations={catalog.locations} departments={catalog.departments} teams={catalog.teams} categories={catalog.categories} purposes={catalog.purposes} />
+</AdminLayout>
