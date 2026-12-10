@@ -47,7 +47,7 @@ const channels = site.channels.map((channel) => ({
         <span>{site.address}</span>
         <span>{site.hours}</span>
         <span>{site.phone}</span>
-        <span>CRECI: {site.creci}</span>
+        {site.creci && <span>CRECI: {site.creci}</span>}
       </div>
     </div>
   </div>

@@ -19,7 +19,7 @@ export const site: SiteConfig = {
   whatsappMessage: "Olá! Vim pelo site e gostaria de mais informações.",
   address: "Alto Araguaia - MT",
   hours: "Segunda a sexta, 8h às 18h",
-  creci: "Inserir registro CRECI",
+  creci: "",
   channels: [
     {
       label: "Imóveis urbanos",
