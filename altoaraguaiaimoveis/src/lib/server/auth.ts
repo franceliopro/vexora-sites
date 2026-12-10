@@ -12,7 +12,8 @@ export interface AdminUser {
 const SESSION_COOKIE = "aa_admin_session";
 const CSRF_COOKIE = "aa_csrf";
 const SESSION_DAYS = 7;
-const PBKDF2_ITERATIONS = 210_000;
+// Cloudflare Workers/Pages rejeita PBKDF2 acima de 100.000 iterações.
+const PBKDF2_ITERATIONS = 100_000;
 
 function bytesToBase64(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes));
@@ -37,7 +38,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const [scheme, iterationsRaw, saltRaw, hashRaw] = stored.split("$");
   if (scheme !== "pbkdf2-sha256" || !saltRaw || !hashRaw) return false;
   const iterations = Number(iterationsRaw);
-  if (!Number.isFinite(iterations) || iterations < 10_000 || iterations > 2_000_000) return false;
+  if (!Number.isFinite(iterations) || iterations < 10_000 || iterations > PBKDF2_ITERATIONS) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", salt: base64ToBytes(saltRaw) as BufferSource, iterations },
