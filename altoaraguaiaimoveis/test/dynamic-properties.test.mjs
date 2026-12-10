@@ -66,6 +66,7 @@ test("admin exige login e APIs de escrita exigem CSRF", () => {
   assert.ok(read("src/pages/admin/index.astro").includes('Astro.redirect("/admin/login/")'));
   assert.ok(read("src/lib/server/admin-api.ts").includes("requireCsrf"));
   assert.ok(read("src/lib/server/auth.ts").includes("PBKDF2"));
+  assert.match(read("src/lib/server/auth.ts"), /PBKDF2_ITERATIONS = 100_000/);
   assert.ok(read("src/lib/server/auth.ts").includes("HttpOnly"));
 });
 
