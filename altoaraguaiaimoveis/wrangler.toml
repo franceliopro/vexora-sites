@@ -11,15 +11,12 @@ enabled = true
 [vars]
 PUBLIC_SITE_URL = "https://altoaraguaiaimoveis.com.br"
 
-# 1) Create the database:
-#    npx wrangler d1 create alto-araguaia-imoveis
-# 2) Replace the placeholder below with the returned database_id.
-# 3) Apply migrations + seed:
+# D1 criado em 2026-12-09. Apply migrations + seed:
 #    npx wrangler d1 migrations apply alto-araguaia-imoveis --remote
 [[d1_databases]]
 binding = "DB"
 database_name = "alto-araguaia-imoveis"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "37d35889-c737-4de2-a7c4-a470ae7380ee"
 migrations_dir = "migrations"
 
 # R2 is the preferred image store, but it must first be enabled in the

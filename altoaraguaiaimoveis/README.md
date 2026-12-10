@@ -68,13 +68,11 @@ Para testar o setup local, crie `.dev.vars` (não commitado) com
 
 ## Provisionamento Cloudflare
 
-Estado conhecido em 2026-12-09: zona ativa; sem Worker/D1/KV do Alto Araguaia;
+Estado em 2026-12-09: zona ativa; D1 `alto-araguaia-imoveis` criado; Worker/domínio pendentes de validação;
 R2 bloqueado com 403 código `10042` (habilitar no Dashboard); DNS só A proxied
 apex/www, sem registros de e-mail; escrita via conector não testada.
 
 ```bash
-pnpm exec wrangler d1 create alto-araguaia-imoveis
-# coloque o database_id retornado em wrangler.toml
 pnpm db:migrate:remote
 pnpm exec wrangler secret put ADMIN_SETUP_TOKEN
 pnpm deploy
