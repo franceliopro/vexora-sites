@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
-import { audit, hashPassword, MIN_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "../../../lib/server/auth";
+import { audit, hashPassword, MIN_PASSWORD_LENGTH } from "../../../lib/server/auth";
+import { ensureEmailTables } from "../../../lib/server/email";
 import { requireDb } from "../../../lib/server/env";
 import { errorJson, json, readJson, sameOrigin, sha256Hex } from "../../../lib/server/http";
 export const POST: APIRoute = async ({ request }) => {

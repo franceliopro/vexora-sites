@@ -11,6 +11,8 @@ export type {
 } from "../appearance-model";
 export { defaultAppearance, defaultBlocks, sanitizeAppearance } from "../appearance-model";
 
+const asRecord = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const cleanText = (value: unknown, fallback: string, max: number): string => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : fallback;
 async function readSetting(key: string): Promise<unknown | null> {
   const db = await requireDb();
   const row = await db.prepare("SELECT value_json FROM site_settings WHERE setting_key=?").bind(key).first<any>();

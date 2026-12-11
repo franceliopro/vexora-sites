@@ -237,6 +237,8 @@ button { cursor: pointer; }
   font-weight: 800;
 }
 .btn-search-toggle:hover { text-decoration: underline; }
+.search-advanced[hidden] { display: none !important; }
+.search-advanced-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; grid-column: 1 / -1; }
 .search-advanced {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

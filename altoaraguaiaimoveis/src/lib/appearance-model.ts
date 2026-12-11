@@ -98,7 +98,7 @@ const channelDefault = (index: number): AppearanceChannel => ({
 });
 
 export const defaultAppearance: AppearanceSettings = {
-  logoUrl: site.logo, faviconUrl: "/favicon.svg", ogImageUrl: "/og-default.svg", siteName: site.name,
+  logoUrl: site.logo, faviconUrl: "/favicon.svg?v=20261211", ogImageUrl: "/og-default.svg", siteName: site.name,
   primaryColor: "#082d54", secondaryColor: "#164f93", accentColor: "#fefd04", textColor: "#183b5e",
   backgroundColor: "#ffffff", surfaceColor: "#f5f9fd", mutedColor: "#6b8299",
   headerBackground: "#fefd04", headerTextColor: "#082d54", footerBackground: "#051e39", footerTextColor: "#d5e4f3",

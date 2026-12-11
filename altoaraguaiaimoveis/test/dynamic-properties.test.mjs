@@ -106,3 +106,23 @@ test("super admin concede módulos/escopos e cadastros/aparência/backup são ed
   assert.match(read("src/pages/api/admin/backup/index.ts"), /backup.*export/);
   assert.doesNotMatch(read("src/pages/api/admin/backup/index.ts"), /password_hash|ADMIN_SETUP_TOKEN/);
 });
+
+test("filtros avançados recolhidos nas páginas e favicon oficial versionado", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const panel = await readFile(new URL("../src/components/SearchPanel.astro", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  const layout = await readFile(new URL("../src/layouts/BaseLayout.astro", import.meta.url), "utf8");
+  const favicon = await readFile(new URL("../public/favicon.svg", import.meta.url), "utf8");
+  assert.match(panel, /data-toggle-advanced/);
+  assert.match(panel, /aria-expanded/);
+  assert.match(panel, /hidden=\{hasAdvanced \? undefined : true\}/);
+  assert.match(panel, /Aplicar filtros/);
+  assert.match(panel, /Limpar filtros/);
+  assert.match(panel, /Fechar filtros/);
+  assert.match(css, /\.search-advanced\[hidden\] \{ display: none !important; \}/);
+  assert.match(layout, /favicon\.svg\?v=20261211/);
+  assert.match(layout, /apple-touch-icon/);
+  assert.match(layout, /site\.webmanifest/);
+  assert.match(favicon, /#164f93/);
+  assert.doesNotMatch(favicon, /linearGradient/);
+});

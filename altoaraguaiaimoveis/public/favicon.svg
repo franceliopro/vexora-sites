@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7cc4ff"/><stop offset="1" stop-color="#2478f4"/></linearGradient></defs>
-  <rect width="64" height="64" rx="18" fill="url(#g)"/>
-  <path d="M14 48 30 16h5l16 32h-9l-9-19-9 19z" fill="#06132a"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Alto Araguaia Imóveis">
+  <title>Alto Araguaia Imóveis</title>
+  <rect width="64" height="64" rx="12" fill="#ffffff"/>
+  <g transform="translate(7 6) scale(0.35)"><path fill="#2082e6" d="M48 2h31L40 144H12z"/><path fill="#2082e6" d="M116 22h26v122h-28z"/><path fill="#164f93" d="M114 2h29l-3 13h-23z"/><path fill="#164f93" fill-rule="evenodd" d="M76 2h33l34 142h-35l-7-31H0l5-21h50zM84 29 70 91h28z"/></g>
 </svg>

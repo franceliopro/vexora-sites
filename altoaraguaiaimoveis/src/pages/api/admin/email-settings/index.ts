@@ -46,7 +46,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (body.action === "test-smtp") {
       const result = await testSmtp();
       await audit(user.id, "test_smtp", "email_settings", "email_settings", { ok: true });
-      return json({ ok: true, ...result, settings: await publicEmailSettings() });
+      return json({ ...result, ok: true, settings: await publicEmailSettings() });
     }
     if (body.action === "send-test") {
       const to = String(body.to || user.email);
@@ -57,12 +57,12 @@ export const POST: APIRoute = async ({ request }) => {
     if (body.action === "test-imap") {
       const result = await testImap();
       await audit(user.id, "test_imap", "email_settings", "email_settings", { ok: true });
-      return json({ ok: true, ...result, settings: await publicEmailSettings() });
+      return json({ ...result, ok: true, settings: await publicEmailSettings() });
     }
     if (body.action === "sync-imap") {
       const result = await syncImapInbox();
       await audit(user.id, "sync_imap", "email_settings", "email_settings", { synced: result.synced });
-      return json({ ok: true, ...result, settings: await publicEmailSettings(), messages: await listSyncedEmails(50) });
+      return json({ ...result, ok: true, settings: await publicEmailSettings(), messages: await listSyncedEmails(50) });
     }
   } catch (error) {
     await audit(user.id, `email_${String(body.action || "action")}`, "email_settings", "email_settings", { ok: false });

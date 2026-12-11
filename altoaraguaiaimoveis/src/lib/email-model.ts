@@ -149,7 +149,7 @@ export function parseEmailMessage(raw: string) {
   const decodeWords = (value = "") => value.replace(/=\?UTF-8\?([BQ])\?([^?]+)\?=/gi, (_all, encoding, data) => {
     try {
       const binary = encoding.toUpperCase() === "B" ? atob(data) : data.replace(/_/g, " ").replace(/=([0-9A-F]{2})/gi, (_m: string, hex: string) => String.fromCharCode(parseInt(hex, 16)));
-      return new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+      return new TextDecoder().decode(Uint8Array.from(binary, (char: string) => char.charCodeAt(0)));
     } catch { return data; }
   });
   let body = bodyParts.join("\n\n");
@@ -160,10 +160,10 @@ export function parseEmailMessage(raw: string) {
     const plain = parts.find((part) => /content-type:\s*text\/plain/i.test(part)) || parts[1] || body;
     body = plain.split(/\r?\n\r?\n/).slice(1).join("\n\n");
     if (/content-transfer-encoding:\s*base64/i.test(plain)) {
-      try { body = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\s/g, "")), (char) => char.charCodeAt(0))); } catch { /* keep raw */ }
+      try { body = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\s/g, "")), (char: string) => char.charCodeAt(0))); } catch { /* keep raw */ }
     }
   } else if (/content-transfer-encoding:\s*base64/i.test(headerPart || "")) {
-    try { body = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\s/g, "")), (char) => char.charCodeAt(0))); } catch { /* keep raw */ }
+    try { body = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\s/g, "")), (char: string) => char.charCodeAt(0))); } catch { /* keep raw */ }
   }
   body = body
     .replace(/=([0-9A-F]{2})/gi, (_m, hex) => String.fromCharCode(parseInt(hex, 16)))

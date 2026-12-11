@@ -133,7 +133,9 @@ class SocketTransport implements EmailTransport {
   private reader: ReadableStreamDefaultReader<Uint8Array>;
   private writer: WritableStreamDefaultWriter<Uint8Array>;
   private buffer = new Uint8Array();
-  constructor(private socket: any) {
+  private socket: any;
+  constructor(socket: any) {
+    this.socket = socket;
     this.reader = socket.readable.getReader();
     this.writer = socket.writable.getWriter();
   }
