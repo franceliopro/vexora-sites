@@ -1,15 +1,13 @@
 ---
 import Section from "./Section.astro";
+interface Props { block?: any }
+const { block } = Astro.props;
 ---
-
-<Section id="anunciar" tone="yellow" eyebrow="Anuncie seu imóvel" title="Tem um imóvel para vender ou alugar?">
-  <p>
-    Envie os dados para nossa equipe. Seu anúncio passa por análise antes de ser
-    publicado.
-  </p>
+<Section id="anunciar" tone={block?.tone || "yellow"} eyebrow={block?.eyebrow || "Anuncie seu imóvel"} title={block?.title || "Tem um imóvel para vender ou alugar?"} blockFields={Boolean(block)}>
+  <p data-editor-block-field="description">{block?.description || "Envie os dados para nossa equipe. Seu anúncio passa por análise antes de ser publicado."}</p>
   <div class="section-actions flex flex-wrap gap-3">
-    <a class="btn btn-navy" href="/anuncie-seu-imovel/">
-      Quero anunciar meu imóvel <span aria-hidden="true">→</span>
+    <a class="btn btn-navy" href={block?.buttonHref || "/anuncie-seu-imovel/"}>
+      <span data-editor-block-field="buttonLabel">{block?.buttonLabel || "Quero anunciar meu imóvel"}</span> <span aria-hidden="true">→</span>
     </a>
   </div>
 </Section>

@@ -6,20 +6,18 @@ import RuralBanner from "../../components/RuralBanner.astro";
 
 import { parsePropertyFilters } from "../../lib/property-model";
 import { publicProperties, searchFacets } from "../../lib/server/fallback";
+import { getAppearance } from "../../lib/server/settings";
 const filters = parsePropertyFilters(Astro.url.searchParams, "rural");
-const [{ properties }, facets] = await Promise.all([publicProperties(filters), searchFacets()]);
+const [{ properties }, facets, appearance] = await Promise.all([publicProperties(filters), searchFacets(), getAppearance(Astro.request)]);
 ---
 
-<BaseLayout
-  title="Imóveis rurais em Alto Araguaia e região | Alto Araguaia Imóveis"
-  description="Fazendas, chácaras e áreas rurais em Alto Araguaia, Alto Garças, Alto Taquari e Santa Rita do Araguaia."
->
-  <section class="page-hero">
+<BaseLayout>
+  <section class="page-hero" data-editor-id="page-rural-hero" data-editor-label="Imóveis rurais > Título da página" data-editor-breadcrumb="Imóveis rurais > Título">
     <div class="container">
       <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Rurais", href: "/imoveis-rurais/" }]} />
-      <span class="eyebrow">Imóveis rurais</span>
-      <h1>Fazendas, chácaras e áreas para investir</h1>
-      <p>Equipe que conhece o campo, a documentação e as oportunidades da região.</p>
+      <span class="eyebrow" data-editor-text="pages.ruralEyebrow">{appearance.pages.ruralEyebrow}</span>
+      <h1 data-editor-text="pages.ruralTitle">{appearance.pages.ruralTitle}</h1>
+      <p data-editor-text="pages.ruralDescription">{appearance.pages.ruralDescription}</p>
     </div>
   </section>
 
@@ -39,5 +37,5 @@ const [{ properties }, facets] = await Promise.all([publicProperties(filters), s
     </div>
   </section>
 
-  <RuralBanner />
+  <RuralBanner appearance={appearance} />
 </BaseLayout>

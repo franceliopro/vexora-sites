@@ -1,6 +1,7 @@
 ---
 import { site } from "../data/site.config";
 import { whatsappHref } from "../lib/config";
+import { getAppearance } from "../lib/server/settings";
 
 interface PropertyContext {
   id?: string;
@@ -19,6 +20,7 @@ interface Props {
   property?: PropertyContext;
   hideHeading?: boolean;
   endpoint?: string;
+  appearance?: any;
 }
 
 const {
@@ -30,8 +32,10 @@ const {
   property,
   hideHeading = false,
   endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || "/api/leads/",
+  appearance: appearanceProp,
 } = Astro.props;
-const selected = site.channels.find((item) => item.label.includes(channel)) ?? site.channels[0];
+const appearance = appearanceProp || await getAppearance(Astro.request);
+const selected = channel === "rural" ? appearance.channels.rural : appearance.channels.urban;
 const waHref = whatsappHref(selected?.whatsapp ?? "");
 const title = heading ?? (variant === "announce" ? "Conte os detalhes do imóvel" : "Fale com a gente");
 const consentLabel =
@@ -66,9 +70,9 @@ const subject = property
     data-endpoint={endpoint}
     data-kind={variant === "announce" ? "anuncio" : "contato"}
     data-success-message={successMessage}
-    data-whatsapp={property?.whatsapp || selected?.whatsapp || site.whatsapp}
+    data-whatsapp={property?.whatsapp || selected?.whatsapp || appearance.whatsapp}
     data-whatsapp-href={property ? whatsappHref(property.whatsapp) : (waHref ?? "")}
-    data-email={site.email}
+    data-email={appearance.email}
   >
     <label class="honeypot" aria-hidden="true">
       Não preencha

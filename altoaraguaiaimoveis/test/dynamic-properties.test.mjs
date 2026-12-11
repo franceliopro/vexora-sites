@@ -73,7 +73,7 @@ test("admin exige login e APIs de escrita exigem CSRF", () => {
 test("CRECI vazio não aparece no rodapé nem no contato", () => {
   assert.ok(read("src/data/site.config.ts").includes('creci: ""'));
   assert.ok(read("src/components/Footer.astro").includes("{appearance?.creci &&"));
-  assert.ok(read("src/pages/contato.astro").includes("{site.creci &&"));
+  assert.ok(read("src/pages/contato.astro").includes("{appearance.creci &&"));
 });
 
 test("usuário comum só gerencia próprios imóveis/imagens e admin gerencia todos", async () => {
@@ -102,7 +102,27 @@ test("super admin concede módulos/escopos e cadastros/aparência/backup são ed
   const permissions = read("src/lib/server/permissions.ts");
   assert.match(permissions, /super_admin/);
   assert.match(permissions, /matchesScopes/);
-  assert.match(read("src/pages/admin/aparencia/index.astro"), /data-preview/);
+  assert.match(read("src/pages/admin/aparencia/index.astro"), /editor-frame/);
   assert.match(read("src/pages/api/admin/backup/index.ts"), /backup.*export/);
   assert.doesNotMatch(read("src/pages/api/admin/backup/index.ts"), /password_hash|ADMIN_SETUP_TOKEN/);
+});
+
+test("filtros avançados recolhidos nas páginas e favicon oficial versionado", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const panel = await readFile(new URL("../src/components/SearchPanel.astro", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  const layout = await readFile(new URL("../src/layouts/BaseLayout.astro", import.meta.url), "utf8");
+  const favicon = await readFile(new URL("../public/favicon.svg", import.meta.url), "utf8");
+  assert.match(panel, /data-toggle-advanced/);
+  assert.match(panel, /aria-expanded/);
+  assert.match(panel, /hidden=\{hasAdvanced \? undefined : true\}/);
+  assert.match(panel, /Aplicar filtros/);
+  assert.match(panel, /Limpar filtros/);
+  assert.match(panel, /Fechar filtros/);
+  assert.match(css, /\.search-advanced\[hidden\] \{ display: none !important; \}/);
+  assert.match(layout, /favicon\.svg\?v=20261211/);
+  assert.match(layout, /apple-touch-icon/);
+  assert.match(layout, /site\.webmanifest/);
+  assert.match(favicon, /#164f93/);
+  assert.doesNotMatch(favicon, /linearGradient/);
 });

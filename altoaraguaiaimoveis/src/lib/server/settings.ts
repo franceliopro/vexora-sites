@@ -1,74 +1,99 @@
-import { site } from "../../data/site.config";
+import { currentAdmin } from "./auth";
 import { requireDb } from "./env";
+import { hasPermission } from "./permissions";
+import {
+  defaultAppearance, sanitizeAppearance,
+  type AppearanceSettings,
+} from "../appearance-model";
 
-export interface AppearanceSettings {
-  logoUrl: string; primaryColor: string; accentColor: string; textColor: string;
-  fontFamily: string; displayFont: string;
-  headerCtaLabel: string; headerCtaHref: string; footerText: string;
-  bannerTitle: string; bannerText: string; bannerImageUrl: string; bannerHref: string;
-  heroTitle: string; heroDescription: string; homeSectionsOrder: string;
-  showCategories: boolean; showFeatured: boolean; showRuralBanner: boolean;
-  showBenefits: boolean; showTestimonials: boolean; showAnnounce: boolean;
-  phone: string; whatsapp: string; email: string; address: string; hours: string; creci: string;
+export type {
+  AppearanceChannel, AppearanceSettings, EditorBlock, EditorBlockType,
+} from "../appearance-model";
+export { defaultAppearance, defaultBlocks, sanitizeAppearance } from "../appearance-model";
+
+const asRecord = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const cleanText = (value: unknown, fallback: string, max: number): string => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : fallback;
+async function readSetting(key: string): Promise<unknown | null> {
+  const db = await requireDb();
+  const row = await db.prepare("SELECT value_json FROM site_settings WHERE setting_key=?").bind(key).first<any>();
+  if (!row) return null;
+  try { return JSON.parse(row.value_json || "null"); } catch { return null; }
 }
-export const defaultAppearance: AppearanceSettings = {
-  logoUrl: site.logo, primaryColor: "#082d54", accentColor: "#fefd04", textColor: "#183b5e",
-  fontFamily: "DM Sans", displayFont: "Manrope",
-  headerCtaLabel: "Anuncie seu imóvel", headerCtaHref: "/anuncie-seu-imovel/",
-  footerText: "Seu próximo capítulo começa aqui. Compra, locação e imóveis rurais com atendimento próximo.",
-  bannerTitle: "", bannerText: "", bannerImageUrl: "", bannerHref: "",
-  heroTitle: site.hero.title, heroDescription: site.hero.description,
-  homeSectionsOrder: "categorias,destaques,rural,beneficios,depoimentos,anuncie",
-  showCategories: true, showFeatured: true, showRuralBanner: true,
-  showBenefits: true, showTestimonials: true, showAnnounce: true,
-  phone: site.phone, whatsapp: site.whatsapp, email: site.email,
-  address: site.address, hours: site.hours, creci: site.creci,
-};
-const color = (value: unknown, fallback: string) =>
-  /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value) : fallback;
-const safeUrl = (value: unknown, fallback = "") => {
-  const raw = String(value || "").trim().slice(0, 1000);
-  return raw.startsWith("/") || /^https:\/\//i.test(raw) ? raw : fallback;
-};
-export function sanitizeAppearance(input: Record<string, unknown>): AppearanceSettings {
-  const text = (key: keyof AppearanceSettings, max = 500) =>
-    String(input[key] ?? defaultAppearance[key]).trim().slice(0, max);
-  return {
-    ...defaultAppearance,
-    logoUrl: safeUrl(input.logoUrl, defaultAppearance.logoUrl),
-    primaryColor: color(input.primaryColor, defaultAppearance.primaryColor),
-    accentColor: color(input.accentColor, defaultAppearance.accentColor),
-    textColor: color(input.textColor, defaultAppearance.textColor),
-    fontFamily: text("fontFamily", 80).replace(/[^a-zA-Z0-9 ,-]/g, "") || defaultAppearance.fontFamily,
-    displayFont: text("displayFont", 80).replace(/[^a-zA-Z0-9 ,-]/g, "") || defaultAppearance.displayFont,
-    headerCtaLabel: text("headerCtaLabel", 80), headerCtaHref: safeUrl(input.headerCtaHref, "/anuncie-seu-imovel/"),
-    footerText: text("footerText", 500), bannerTitle: text("bannerTitle", 160),
-    bannerText: text("bannerText", 500), bannerImageUrl: safeUrl(input.bannerImageUrl),
-    bannerHref: safeUrl(input.bannerHref), heroTitle: text("heroTitle", 160),
-    heroDescription: text("heroDescription", 500),
-    homeSectionsOrder: text("homeSectionsOrder", 200).replace(/[^a-z,-]/g, ""),
-    showCategories: input.showCategories !== false, showFeatured: input.showFeatured !== false,
-    showRuralBanner: input.showRuralBanner !== false, showBenefits: input.showBenefits !== false,
-    showTestimonials: input.showTestimonials !== false, showAnnounce: input.showAnnounce !== false,
-    phone: text("phone", 40), whatsapp: text("whatsapp", 30).replace(/\D/g, ""),
-    email: text("email", 160), address: text("address", 300), hours: text("hours", 160),
-    creci: text("creci", 80),
-  };
-}
-export async function getAppearance(): Promise<AppearanceSettings> {
-  try {
-    const db = await requireDb();
-    const row = await db.prepare("SELECT value_json FROM site_settings WHERE setting_key='appearance'").first<any>();
-    return row ? sanitizeAppearance(JSON.parse(row.value_json || "{}")) : defaultAppearance;
-  } catch { return defaultAppearance; }
-}
-export async function saveAppearance(userId: string, input: Record<string, unknown>): Promise<AppearanceSettings> {
-  const value = sanitizeAppearance(input);
+async function writeSetting(key: string, userId: string, value: unknown): Promise<void> {
   const db = await requireDb();
   await db.prepare(`INSERT INTO site_settings(setting_key,value_json,updated_by_user_id,updated_at)
-    VALUES('appearance',?,?,datetime('now'))
+    VALUES(?,?,?,datetime('now'))
     ON CONFLICT(setting_key) DO UPDATE SET value_json=excluded.value_json,
       updated_by_user_id=excluded.updated_by_user_id,updated_at=datetime('now')`)
-    .bind(JSON.stringify(value), userId).run();
+    .bind(key, JSON.stringify(value), userId).run();
+}
+
+export async function getPublishedAppearance(): Promise<AppearanceSettings> {
+  try {
+    const value = await readSetting("appearance");
+    return value ? sanitizeAppearance(value) : defaultAppearance;
+  } catch { return defaultAppearance; }
+}
+export async function getDraftAppearance(): Promise<AppearanceSettings | null> {
+  try {
+    const value = await readSetting("appearance_draft");
+    return value ? sanitizeAppearance(value) : null;
+  } catch { return null; }
+}
+export async function getAppearance(request?: Request): Promise<AppearanceSettings> {
+  if (request) {
+    const url = new URL(request.url);
+    if (url.searchParams.get("editor") === "1" && url.searchParams.get("draft") === "1") {
+      const user = await currentAdmin(request);
+      if (user && await hasPermission(user, "appearance", "view")) {
+        return await getDraftAppearance() || await getPublishedAppearance();
+      }
+    }
+  }
+  return getPublishedAppearance();
+}
+
+export interface AppearanceVersion {
+  id: string; createdAt: string; userId: string; label: string; appearance: AppearanceSettings;
+}
+export async function getAppearanceHistory(): Promise<AppearanceVersion[]> {
+  try {
+    const value = await readSetting("appearance_history");
+    if (!Array.isArray(value)) return [];
+    return value.slice(0, 20).map((item) => {
+      const row = asRecord(item);
+      return {
+        id: cleanText(row.id, crypto.randomUUID(), 80), createdAt: cleanText(row.createdAt, "", 60),
+        userId: cleanText(row.userId, "", 80), label: cleanText(row.label, "Versão anterior", 120),
+        appearance: sanitizeAppearance(row.appearance),
+      };
+    });
+  } catch { return []; }
+}
+async function pushHistory(userId: string, label: string): Promise<void> {
+  const current = await getPublishedAppearance();
+  const history = await getAppearanceHistory();
+  history.unshift({ id: crypto.randomUUID(), createdAt: new Date().toISOString(), userId, label, appearance: current });
+  await writeSetting("appearance_history", userId, history.slice(0, 20));
+}
+export async function saveDraftAppearance(userId: string, input: unknown): Promise<AppearanceSettings> {
+  const value = sanitizeAppearance(input);
+  await writeSetting("appearance_draft", userId, value);
   return value;
+}
+export async function publishAppearance(userId: string, input?: unknown, label = "Antes da publicação"): Promise<AppearanceSettings> {
+  const value = sanitizeAppearance(input ?? await getDraftAppearance() ?? await getPublishedAppearance());
+  await pushHistory(userId, label);
+  await writeSetting("appearance", userId, value);
+  await writeSetting("appearance_draft", userId, value);
+  return value;
+}
+export async function restoreAppearance(userId: string, versionId: string): Promise<AppearanceSettings> {
+  if (versionId === "default") return publishAppearance(userId, defaultAppearance, "Antes de restaurar o padrão");
+  const version = (await getAppearanceHistory()).find((item) => item.id === versionId);
+  if (!version) throw new Error("Versão não encontrada.");
+  return publishAppearance(userId, version.appearance, "Antes de restaurar uma versão");
+}
+export async function saveAppearance(userId: string, input: unknown): Promise<AppearanceSettings> {
+  return publishAppearance(userId, input);
 }

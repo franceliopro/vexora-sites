@@ -1,20 +1,18 @@
 ---
-import type { Feature } from "../data/site.types";
-
 interface Props {
-  items: Feature[];
+  items: any[];
 }
 
-const { items } = Astro.props;
+const items = Astro.props.items.map((item: any, index: number) => ({ item, index })).filter(({ item }: any) => item.visible !== false);
 ---
 
 <div class="benefit-grid">
   {
-    items.map((item) => (
+    items.map(({ item, index }) => (
       <article class="benefit-card">
-        <span class="benefit-number" aria-hidden="true">{item.icon}</span>
-        <h3>{item.title}</h3>
-        <p>{item.description}</p>
+        <span class="benefit-number" aria-hidden="true" data-editor-text={`features.${index}.icon`}>{item.icon}</span>
+        <h3 data-editor-text={`features.${index}.title`}>{item.title}</h3>
+        <p data-editor-text={`features.${index}.description`}>{item.description}</p>
       </article>
     ))
   }

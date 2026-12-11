@@ -4,8 +4,8 @@ import "../styles/admin.css";
 import { csrfToken, type AdminUser } from "../lib/server/auth";
 import { hasPermission } from "../lib/server/permissions";
 
-interface Props { title: string; user?: AdminUser | null }
-const { title, user } = Astro.props;
+interface Props { title: string; user?: AdminUser | null; full?: boolean }
+const { title, user, full = false } = Astro.props;
 const csrf = csrfToken(Astro.request);
 const path = Astro.url.pathname;
 const nav: [string,string][] = [
@@ -15,6 +15,7 @@ if (user && await hasPermission(user, "custom_fields", "manage")) nav.push(["/ad
 if (user && await hasPermission(user, "catalog", "view")) nav.push(["/admin/catalogo/", "Cadastros"]);
 if (user && await hasPermission(user, "leads", "view")) nav.push(["/admin/leads/", "Mensagens"]);
 if (user && await hasPermission(user, "appearance", "view")) nav.push(["/admin/aparencia/", "Aparência"]);
+if (user && (await hasPermission(user, "email", "view") || await hasPermission(user, "email", "manage"))) nav.push(["/admin/email/", "E-mail"]);
 if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usuarios/", "Usuários e permissões"]);
 ---
 
@@ -26,10 +27,10 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
     <meta name="robots" content="noindex,nofollow" />
     <meta name="csrf-token" content={csrf} />
     <title>{title} | Painel Alto Araguaia Imóveis</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=20261211" type="image/svg+xml" /><link rel="apple-touch-icon" href="/apple-touch-icon.svg?v=20261211" /><link rel="manifest" href="/site.webmanifest?v=20261211" />
   </head>
-  <body class="admin-body">
-    <div class="admin-shell">
+  <body class:list={["admin-body", { "admin-editor-body": full }]}>
+    <div class:list={["admin-shell", { "admin-shell-full": full }]}>
       <aside class="admin-sidebar">
         <a class="admin-brand" href="/admin/"><img src="/logo.svg" alt="Alto Araguaia Imóveis" /></a>
         <p class="admin-brand-note">Painel do site</p>
@@ -48,12 +49,35 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
           </>
         )}
       </aside>
-      <main class="admin-main">
+      <main class:list={["admin-main", { "admin-main-full": full }]}>
         <slot />
       </main>
     </div>
     <script>
       const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+      document.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input) => {
+        if (input.dataset.passwordToggleReady) return;
+        input.dataset.passwordToggleReady = "1";
+        const wrap = document.createElement("span");
+        wrap.className = "password-field-wrap";
+        input.parentNode?.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "password-eye";
+        button.textContent = "👁";
+        button.setAttribute("aria-label", "Mostrar senha");
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => {
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          button.textContent = show ? "🙈" : "👁";
+          button.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+          button.setAttribute("aria-pressed", String(show));
+          input.focus();
+        });
+        wrap.appendChild(button);
+      });
       document.querySelector("[data-logout]")?.addEventListener("click", async () => {
         await fetch("/api/admin/logout/", { method: "POST", headers: { "x-csrf-token": csrf } });
         window.location.href = "/admin/login/";

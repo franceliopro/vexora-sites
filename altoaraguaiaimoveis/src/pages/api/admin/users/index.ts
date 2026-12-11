@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
-import { audit, hashPassword } from "../../../../lib/server/auth";
+import { audit, hashPassword, MIN_PASSWORD_LENGTH } from "../../../../lib/server/auth";
+import { generateTemporaryPassword } from "../../../../lib/email-model";
+import { createInviteToken, ensureEmailTables, sendUserInvite } from "../../../../lib/server/email";
 import { isResponse, requireAdmin } from "../../../../lib/server/admin-api";
 import { ACTIONS, MODULES, requirePermission } from "../../../../lib/server/permissions";
 import { requireDb } from "../../../../lib/server/env";
@@ -34,10 +36,13 @@ export const GET: APIRoute = async ({ request }) => {
   const user = await requireAdmin(request, false);
   if (isResponse(user)) return user;
   const denied = await requirePermission(user, "users", "manage"); if (denied) return denied;
+  await ensureEmailTables();
   const db = await requireDb();
   const { results } = await db.prepare(
-    `SELECT u.id,u.name,u.email,u.role,u.active,u.last_login_at,u.created_at,
-      (SELECT COUNT(*) FROM properties p WHERE p.owner_user_id=u.id) AS properties_count
+    `SELECT u.id,u.name,u.email,u.role,u.active,u.must_change_password,u.last_login_at,u.created_at,
+      (SELECT COUNT(*) FROM properties p WHERE p.owner_user_id=u.id) AS properties_count,
+      (SELECT status FROM user_invites i WHERE i.user_id=u.id ORDER BY i.created_at DESC LIMIT 1) AS invite_status,
+      (SELECT last_error FROM user_invites i WHERE i.user_id=u.id ORDER BY i.created_at DESC LIMIT 1) AS invite_error
      FROM admin_users u ORDER BY u.role,u.name`,
   ).all<any>();
   const [permissions, scopes] = await Promise.all([
@@ -54,20 +59,24 @@ export const POST: APIRoute = async ({ request }) => {
   const body = await readJson(request);
   const name = String(body.name || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
-  const password = String(body.password || "");
   const role = body.role === "super_admin" && user.role === "super_admin" ? "super_admin" : body.role === "admin" ? "admin" : "editor";
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return errorJson("Informe nome e e-mail válido.", 422);
-  if (password.length < 12) return errorJson("Use uma senha temporária com pelo menos 12 caracteres.", 422);
   const db = await requireDb();
   if (await db.prepare("SELECT id FROM admin_users WHERE email=?").bind(email).first()) {
     return errorJson("Já existe um usuário com este e-mail.", 409);
   }
   const id = crypto.randomUUID();
+  const temporaryPassword = generateTemporaryPassword();
   await db.prepare("INSERT INTO admin_users(id,email,name,password_hash,role,must_change_password) VALUES(?,?,?,?,?,1)")
-    .bind(id, email, name, await hashPassword(password), role).run();
+    .bind(id, email, name, await hashPassword(temporaryPassword), role).run();
   await saveGrants(user, id, body);
-  await audit(user.id, "create", "user", id, { role });
-  return json({ ok: true, id }, 201);
+  const invite = await createInviteToken(id, user.id);
+  const delivery = await sendUserInvite({
+    userId: id, name, email, temporaryPassword, token: invite.token,
+    expiresAt: invite.expiresAt, origin: new URL(request.url).origin,
+  });
+  await audit(user.id, "create", "user", id, { role, inviteStatus: delivery.status });
+  return json({ ok: true, id, inviteStatus: delivery.status, message: delivery.message }, 201);
 };
 
 export const PUT: APIRoute = async ({ request }) => {
@@ -93,7 +102,7 @@ export const PUT: APIRoute = async ({ request }) => {
     if (Number(admins?.total || 0) <= 1) return errorJson("Mantenha pelo menos um super administrador ativo.", 422);
   }
   const password = String(body.password || "");
-  if (password && password.length < 12) return errorJson("Use uma senha com pelo menos 12 caracteres.", 422);
+  if (password && password.length < MIN_PASSWORD_LENGTH) return errorJson("Use uma senha com pelo menos 8 caracteres.", 422);
   if (password) {
     await db.prepare("UPDATE admin_users SET role=?,active=?,password_hash=?,must_change_password=1,updated_at=datetime('now') WHERE id=?")
       .bind(role, active, await hashPassword(password), id).run();

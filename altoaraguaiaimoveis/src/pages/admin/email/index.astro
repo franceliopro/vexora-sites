@@ -1,0 +1,107 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { currentAdmin } from "../../../lib/server/auth";
+import { hasPermission } from "../../../lib/server/permissions";
+import { listSyncedEmails, publicEmailSettings } from "../../../lib/server/email";
+const user = await currentAdmin(Astro.request);
+if (!user) return Astro.redirect("/admin/login/");
+const canManage = await hasPermission(user, "email", "manage");
+const canView = canManage || await hasPermission(user, "email", "view");
+if (!canView) return Astro.redirect("/admin/imoveis/");
+const settings = await publicEmailSettings();
+const messages = await listSyncedEmails(50);
+const securityOptions = [["starttls", "STARTTLS"], ["tls", "TLS/SSL"], ["none", "Sem criptografia (não recomendado)"]];
+---
+<AdminLayout title="E-mail SMTP e IMAP" user={user}>
+  <h1>E-mail do sistema</h1>
+  <p class="admin-lead">Configure SMTP para enviar convites e mensagens pelo sistema e IMAP para sincronizar a caixa de entrada. As senhas são criptografadas, nunca exibidas depois de salvas e não devem ser enviadas pelo chat.</p>
+  {!settings.encryptionReady && <div class="admin-alert warn"><strong>Chave de criptografia ausente na Cloudflare.</strong> Configure o secret <code>EMAIL_SETTINGS_SECRET</code> com pelo menos 24 caracteres (ou mantenha <code>ADMIN_SETUP_TOKEN</code>) antes de salvar senhas. Não cole esse segredo no chat.</div>}
+  {!canManage && <div class="admin-alert warn">Você pode ver a caixa sincronizada, mas somente quem tem permissão <strong>email:manage</strong> altera SMTP/IMAP.</div>}
+  <form class="admin-card admin-form" data-email-form>
+    <h2>Remetente e SMTP (envio)</h2>
+    <label class="admin-check"><input type="checkbox" name="enabled" checked={settings.enabled} disabled={!canManage} /><span>Ativar envio por SMTP</span></label>
+    <div class="admin-form-grid">
+      <label class="admin-field">Nome do remetente<input name="fromName" value={settings.fromName} disabled={!canManage} /></label>
+      <label class="admin-field">E-mail remetente<input name="fromEmail" type="email" value={settings.fromEmail} placeholder="contato@seudominio.com.br" disabled={!canManage} /></label>
+      <label class="admin-field">Responder para (opcional)<input name="replyTo" type="email" value={settings.replyTo} disabled={!canManage} /></label>
+      <label class="admin-field">Host SMTP<input name="smtpHost" value={settings.smtpHost} placeholder="smtp.seuprovedor.com.br" disabled={!canManage} /></label>
+      <label class="admin-field">Porta SMTP<input name="smtpPort" type="number" min="1" max="65535" value={settings.smtpPort} disabled={!canManage} /><small>587 = STARTTLS · 465 = TLS/SSL · 25 é bloqueada pela Cloudflare</small></label>
+      <label class="admin-field">Segurança SMTP<select name="smtpSecurity" disabled={!canManage}>{securityOptions.map(([value,label]) => <option value={value} selected={settings.smtpSecurity === value}>{label}</option>)}</select></label>
+      <label class="admin-field">Usuário SMTP<input name="smtpUsername" value={settings.smtpUsername} autocomplete="username" placeholder="geralmente o e-mail completo" disabled={!canManage} /></label>
+      <label class="admin-field">Senha de aplicativo SMTP<input name="smtpPassword" type="password" autocomplete="new-password" placeholder={settings.hasSmtpPassword ? "Senha salva — deixe vazio para manter" : "Cole aqui a senha de aplicativo"} disabled={!canManage} /><small>{settings.hasSmtpPassword ? "Já existe uma senha salva e criptografada." : "Nenhuma senha SMTP salva."}</small></label>
+    </div>
+    <h2>IMAP (caixa de entrada)</h2>
+    <label class="admin-check"><input type="checkbox" name="imapEnabled" checked={settings.imapEnabled} disabled={!canManage} /><span>Ativar leitura/sincronização IMAP</span></label>
+    <div class="admin-form-grid">
+      <label class="admin-field">Host IMAP<input name="imapHost" value={settings.imapHost} placeholder="imap.seuprovedor.com.br" disabled={!canManage} /></label>
+      <label class="admin-field">Porta IMAP<input name="imapPort" type="number" min="1" max="65535" value={settings.imapPort} disabled={!canManage} /><small>993 = TLS/SSL · 143 = STARTTLS</small></label>
+      <label class="admin-field">Segurança IMAP<select name="imapSecurity" disabled={!canManage}>{securityOptions.map(([value,label]) => <option value={value} selected={settings.imapSecurity === value}>{label}</option>)}</select></label>
+      <label class="admin-field">Usuário IMAP<input name="imapUsername" value={settings.imapUsername} autocomplete="username" placeholder="geralmente o e-mail completo" disabled={!canManage} /></label>
+      <label class="admin-field">Senha de aplicativo IMAP<input name="imapPassword" type="password" autocomplete="new-password" placeholder={settings.hasImapPassword ? "Senha salva — deixe vazio para manter" : "Pode ser a mesma senha de aplicativo"} disabled={!canManage} /><small>{settings.hasImapPassword ? "Já existe uma senha salva e criptografada." : "Nenhuma senha IMAP salva."}</small></label>
+      <label class="admin-field">Caixa/pasta<input name="imapMailbox" value={settings.imapMailbox} disabled={!canManage} /></label>
+      <label class="admin-field">Mensagens por sincronização<input name="syncLimit" type="number" min="1" max="50" value={settings.syncLimit} disabled={!canManage} /></label>
+      <label class="admin-check"><input type="checkbox" name="useSmtpPasswordForImap" disabled={!canManage} /><span>Usar a nova senha SMTP também no IMAP</span></label>
+    </div>
+    <div class="admin-actions">
+      <button class="admin-button" type="submit" disabled={!canManage}>Salvar configuração</button>
+      <button class="admin-button-secondary" type="button" data-email-action="test-smtp" disabled={!canManage}>Testar SMTP</button>
+      <button class="admin-button-secondary" type="button" data-email-action="send-test" disabled={!canManage}>Enviar e-mail de teste para mim</button>
+      <button class="admin-button-secondary" type="button" data-email-action="test-imap" disabled={!canManage}>Testar IMAP</button>
+      <button class="admin-button-secondary" type="button" data-email-action="sync-imap" disabled={!canManage}>Sincronizar caixa agora</button>
+    </div>
+    <p class="admin-muted">
+      Último teste SMTP: {settings.lastSmtpTestAt ? `${new Date(settings.lastSmtpTestAt).toLocaleString("pt-BR")} (${settings.lastSmtpTestOk ? "ok" : "falhou"})` : "nunca"} ·
+      Último teste IMAP: {settings.lastImapTestAt ? `${new Date(settings.lastImapTestAt).toLocaleString("pt-BR")} (${settings.lastImapTestOk ? "ok" : "falhou"})` : "nunca"} ·
+      Última sincronização: {settings.lastSyncAt ? new Date(settings.lastSyncAt).toLocaleString("pt-BR") : "nunca"}
+    </p>
+    <p class="admin-status" data-status role="status"></p>
+  </form>
+  <section class="admin-card">
+    <h2>Caixa de entrada sincronizada</h2>
+    <p class="admin-muted">A sincronização é manual nesta etapa e traz as mensagens mais recentes da pasta configurada. Ela não apaga nem altera mensagens no servidor.</p>
+    <div class="admin-field-list">
+      {messages.map((message:any) => (
+        <article class="admin-card">
+          <strong>{message.subject || "(sem assunto)"}</strong>
+          <p class="admin-muted">{message.sender} · {message.message_date || message.synced_at}</p>
+          <div class="email-message-body">{message.body_text || "(sem texto)"}</div>
+        </article>
+      ))}
+      {!messages.length && <div class="admin-card">Nenhuma mensagem sincronizada ainda.</div>}
+    </div>
+  </section>
+  <script>
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+    const form = document.querySelector<HTMLFormElement>("[data-email-form]");
+    const status = form?.querySelector("[data-status]");
+    const payload = () => {
+      if (!form) return {};
+      const data = new FormData(form);
+      return {
+        ...Object.fromEntries(data.entries()),
+        enabled: data.get("enabled") === "on",
+        imapEnabled: data.get("imapEnabled") === "on",
+        useSmtpPasswordForImap: data.get("useSmtpPasswordForImap") === "on",
+        smtpPort: Number(data.get("smtpPort")), imapPort: Number(data.get("imapPort")), syncLimit: Number(data.get("syncLimit")),
+      };
+    };
+    const call = async (method: string, body: unknown) => {
+      const response = await fetch("/api/admin/email-settings/", {
+        method, headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(body),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (status) status.textContent = result.message || result.error || (response.ok ? "Concluído." : "Não foi possível concluir.");
+      if (response.ok && method === "PUT") setTimeout(() => window.location.reload(), 900);
+      if (response.ok && (body as any)?.action === "sync-imap") setTimeout(() => window.location.reload(), 900);
+      return response.ok;
+    };
+    form?.addEventListener("submit", async (event) => { event.preventDefault(); await call("PUT", payload()); });
+    document.querySelectorAll<HTMLButtonElement>("[data-email-action]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (status) status.textContent = "Salvando e testando…";
+        if (!(await call("PUT", payload()))) return;
+        await call("POST", { action: button.dataset.emailAction });
+      });
+    });
+  </script>
+</AdminLayout>

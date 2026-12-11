@@ -23,6 +23,11 @@ interface R2Bucket {
 declare module "cloudflare:workers" {
   export const env: Record<string, unknown>;
 }
+declare module "cloudflare:sockets" {
+  export function connect(address: { hostname: string; port: number }, options?: {
+    secureTransport?: "off" | "on" | "starttls"; allowHalfOpen?: boolean;
+  }): any;
+}
 
 interface ImportMetaEnv {
   readonly PUBLIC_SITE_URL?: string;

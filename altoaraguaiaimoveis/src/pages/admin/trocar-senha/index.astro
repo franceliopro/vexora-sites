@@ -9,7 +9,7 @@ if (!user) return Astro.redirect("/admin/login/");
   <p class="admin-lead">Por segurança, defina uma senha só sua antes de usar o painel.</p>
   <form class="admin-form admin-card" data-change-form>
     <label class="admin-field">Senha temporária atual<input name="currentPassword" type="password" required autocomplete="current-password" /></label>
-    <label class="admin-field">Nova senha<input name="newPassword" type="password" minlength="12" required autocomplete="new-password" /><small>Mínimo de 12 caracteres.</small></label>
+    <label class="admin-field">Nova senha<input name="newPassword" type="password" minlength="8" required autocomplete="new-password" /><small>Mínimo de 8 caracteres.</small></label>
     <button class="admin-button" type="submit">Salvar nova senha</button>
     <p class="admin-status" data-status role="status"></p>
   </form>

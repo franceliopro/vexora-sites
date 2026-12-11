@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { adminCount, createSession, hashPassword, validSetupToken } from "../../../lib/server/auth";
+import { adminCount, createSession, hashPassword, MIN_PASSWORD_LENGTH, validSetupToken } from "../../../lib/server/auth";
 import { requireDb } from "../../../lib/server/env";
 import { errorJson, json, readJson, sameOrigin } from "../../../lib/server/http";
 
@@ -10,7 +10,7 @@ export const POST: APIRoute = async ({ request }) => {
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return errorJson("Informe nome e e-mail válido.", 422);
-  if (password.length < 12) return errorJson("Use uma senha com pelo menos 12 caracteres.", 422);
+  if (password.length < MIN_PASSWORD_LENGTH) return errorJson("Use uma senha com pelo menos 8 caracteres.", 422);
   try {
     if (await adminCount() > 0) return errorJson("O primeiro administrador já foi criado.", 409);
     if (!await validSetupToken(String(body.setupToken || ""))) {

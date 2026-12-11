@@ -1,11 +1,11 @@
 ---
 import { site } from "../data/site.config";
+interface Props { block?: any; items?: any[] }
+const { block } = Astro.props;
+const items = (Astro.props.items ?? site.features).filter((item: any) => item.visible !== false);
 ---
-
 <div class="benefit-lead">
-  <span class="eyebrow">Conhecimento local. Atendimento de verdade.</span>
-  <h2>Mais segurança e clareza em cada etapa da sua jornada.</h2>
-  <p>
-    {site.features.map((feature) => feature.title).join(" · ")}
-  </p>
+  {block?.eyebrow && <span class="eyebrow" data-editor-block-field="eyebrow">{block.eyebrow}</span>}
+  <h2 data-editor-block-field="title">{block?.title || "Mais segurança e clareza em cada etapa da sua jornada."}</h2>
+  <p>{items.map((feature: any) => feature.title).join(" · ")}</p>
 </div>

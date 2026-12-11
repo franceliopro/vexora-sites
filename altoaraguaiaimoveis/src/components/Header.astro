@@ -1,46 +1,42 @@
 ---
 import { site } from "../data/site.config";
-
 interface Props { appearance?: any }
 const { appearance } = Astro.props;
 const pathname = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === "/" ? pathname === "/" : pathname.startsWith(href);
+const isActive = (href: string) => href === "/" ? pathname === "/" : pathname.startsWith(href.split(/[?#]/)[0]);
+const menu = (appearance?.menuItems?.length ? appearance.menuItems : site.navigation).map((item: any, index: number) => ({ item, index })).filter(({ item }: any) => item.visible !== false);
 ---
-
-<header class="site-header">
+<header class:list={["site-header", { "is-static": appearance?.headerSticky === false }]}
+  data-editor-id="header" data-editor-label="Cabeçalho" data-editor-breadcrumb="Site > Cabeçalho">
   <div class="container nav">
-    <a class="brand" href="/" aria-label="Alto Araguaia Imóveis — início">
-      <img src={appearance?.logoUrl || "/logo.svg"} alt="Alto Araguaia Imóveis" width="180" height="34" />
+    <a class="brand" href="/" aria-label={`${appearance?.siteName || site.name} — início`}
+      data-editor-id="header-logo" data-editor-label="Cabeçalho > Logo" data-editor-breadcrumb="Site > Cabeçalho > Logo">
+      <img src={appearance?.logoUrl || "/logo.svg"} alt={appearance?.siteName || site.name} data-editor-src="logoUrl" />
     </a>
-
-    <nav class="nav-links" data-nav aria-label="Navegação principal">
-      {
-        site.navigation.map((item) => (
-          <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
-            {item.label}
-          </a>
-        ))
-      }
-      <a href={appearance?.headerCtaHref || "/anuncie-seu-imovel/"}>{appearance?.headerCtaLabel || "Anuncie seu imóvel"}</a>
+    <nav class="nav-links" data-nav aria-label="Navegação principal"
+      data-editor-id="header-menu" data-editor-label="Cabeçalho > Menu" data-editor-breadcrumb="Site > Cabeçalho > Menu">
+      {menu.map(({ item, index }: any) => (
+        <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
+          data-editor-text={`menuItems.${index}.label`} data-editor-href={`menuItems.${index}.href`}>{item.label}</a>
+      ))}
+      {appearance?.showHeaderCta !== false && (
+        <a href={appearance?.headerCtaHref || "/anuncie-seu-imovel/"}
+          data-editor-id="header-cta-menu" data-editor-label="Cabeçalho > Botão" data-editor-breadcrumb="Site > Cabeçalho > Botão"
+          data-editor-text="headerCtaLabel" data-editor-href="headerCtaHref">{appearance?.headerCtaLabel || "Anuncie seu imóvel"}</a>
+      )}
     </nav>
-
     <div class="nav-actions">
-      <a class="btn btn-navy" href={appearance?.headerCtaHref || "/anuncie-seu-imovel/"}>{appearance?.headerCtaLabel || "Anuncie seu imóvel"}</a>
-      <button
-        class="menu-toggle"
-        type="button"
-        data-menu-toggle
-        aria-label="Abrir menu"
-        aria-controls="primary-nav"
-        aria-expanded="false"
-      >
+      {appearance?.showHeaderCta !== false && (
+        <a class="btn btn-navy" href={appearance?.headerCtaHref || "/anuncie-seu-imovel/"}
+          data-editor-id="header-cta" data-editor-label="Cabeçalho > Botão" data-editor-breadcrumb="Site > Cabeçalho > Botão"
+          data-editor-text="headerCtaLabel" data-editor-href="headerCtaHref">{appearance?.headerCtaLabel || "Anuncie seu imóvel"}</a>
+      )}
+      <button class="menu-toggle" type="button" data-menu-toggle aria-label="Abrir menu" aria-controls="primary-nav" aria-expanded="false">
         <span aria-hidden="true">☰</span>
       </button>
     </div>
   </div>
 </header>
-
 <script>
   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
   const nav = document.querySelector<HTMLElement>("[data-nav]");
@@ -50,10 +46,8 @@ const isActive = (href: string) =>
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
   });
-  nav?.querySelectorAll("a").forEach((link) =>
-    link.addEventListener("click", () => {
-      nav.classList.remove("is-open");
-      toggle?.setAttribute("aria-expanded", "false");
-    }),
-  );
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    nav.classList.remove("is-open");
+    toggle?.setAttribute("aria-expanded", "false");
+  }));
 </script>

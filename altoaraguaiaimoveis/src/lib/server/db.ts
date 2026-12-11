@@ -632,6 +632,14 @@ export async function updateLeadStatus(id: string, status: string): Promise<void
   await db.prepare(`UPDATE leads SET status=?,updated_at=${nowSql} WHERE id=?`).bind(status, id).run();
 }
 
+export async function deleteLead(id: string): Promise<any | null> {
+  const db = await requireDb();
+  const lead = await db.prepare("SELECT id,name,email,kind,status,created_at FROM leads WHERE id=?").bind(id).first<any>();
+  if (!lead) return null;
+  await db.prepare("DELETE FROM leads WHERE id=?").bind(id).run();
+  return lead;
+}
+
 export async function dashboardStats(user: AdminUser): Promise<Record<string, number>> {
   const db = await requireDb();
   const scoped = user.role === "editor";

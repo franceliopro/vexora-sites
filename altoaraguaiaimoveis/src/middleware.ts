@@ -11,7 +11,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect("/admin/trocar-senha/");
     }
   }
-  if (path.startsWith("/api/admin/") && context.request.method !== "GET") {
+  if (path.startsWith("/api/admin/")) {
     const allowed = ["/api/admin/login/", "/api/admin/setup/", "/api/admin/logout/", "/api/admin/change-password/", "/api/admin/reset-password/"];
     if (!allowed.includes(path)) {
       const user = await currentAdmin(context.request);

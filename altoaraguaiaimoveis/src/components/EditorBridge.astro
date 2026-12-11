@@ -1,0 +1,178 @@
+<style is:global>
+  [data-editor-id] { position: relative; }
+  [data-editor-id]:hover { outline: 2px dashed #2082e6; outline-offset: -2px; }
+  [data-editor-id].editor-selected { outline: 3px solid #7c3aed; outline-offset: -3px; }
+  [data-editor-id].editor-selected::after {
+    content: attr(data-editor-label); position: absolute; z-index: 9999; top: 0; left: 0;
+    max-width: min(92vw, 420px); padding: 5px 9px; border-radius: 0 0 8px 0;
+    background: #7c3aed; color: #fff; font: 800 11px/1.2 system-ui, sans-serif;
+    pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  [data-editor-hidden="true"] { opacity: .38; filter: grayscale(.35); }
+  .editor-drag-handle {
+    position: absolute; z-index: 9998; top: 8px; right: 8px; border: 0; border-radius: 8px;
+    padding: 7px 10px; background: #082d54; color: #fff; font: 800 11px system-ui, sans-serif;
+    cursor: grab; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .editor-drag-handle:active { cursor: grabbing; }
+  [data-editor-block].editor-drop-before { box-shadow: inset 0 5px 0 #7c3aed; }
+  [data-editor-block].editor-drop-after { box-shadow: inset 0 -5px 0 #7c3aed; }
+</style>
+<script is:inline>
+(() => {
+  const send = (type, payload = {}) => window.parent.postMessage({ source: "alto-editor-preview", type, ...payload }, window.location.origin);
+  let selectedId = new URLSearchParams(location.search).get("editorSelect") || "";
+  const byId = (id) => document.querySelector(`[data-editor-id="${CSS.escape(id)}"]`);
+  const select = (id, scroll = true) => {
+    selectedId = id || "";
+    document.querySelectorAll(".editor-selected").forEach((el) => el.classList.remove("editor-selected"));
+    const el = selectedId ? byId(selectedId) : null;
+    if (el) {
+      el.classList.add("editor-selected");
+      if (scroll) el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    }
+    send("select", {
+      id: selectedId,
+      label: el?.dataset.editorLabel || "",
+      breadcrumb: el?.dataset.editorBreadcrumb || "",
+      path: location.pathname,
+      title: document.title,
+    });
+  };
+  const getPath = (obj, path) => path.split(".").reduce((acc, key) => acc?.[key], obj);
+  const applyDraft = (appearance, nextSelected) => {
+    if (!appearance) return;
+    const root = document.body;
+    const vars = {
+      "--navy": appearance.primaryColor, "--color-navy": appearance.primaryColor,
+      "--blue": appearance.secondaryColor, "--color-blue": appearance.secondaryColor,
+      "--yellow": appearance.accentColor, "--color-yellow": appearance.accentColor,
+      "--ink": appearance.textColor, "--color-ink": appearance.textColor,
+      "--site-bg": appearance.backgroundColor, "--surface": appearance.surfaceColor,
+      "--soft": appearance.surfaceColor, "--muted": appearance.mutedColor,
+      "--header-bg": appearance.headerBackground, "--header-text": appearance.headerTextColor,
+      "--footer-bg": appearance.footerBackground, "--footer-text": appearance.footerTextColor,
+      "--font-sans": `${appearance.fontFamily},system-ui,sans-serif`,
+      "--font-display": `${appearance.displayFont},${appearance.fontFamily},sans-serif`,
+      "--base-font-size": `${appearance.baseFontSize}px`,
+      "--heading-scale": String(appearance.headingScale / 100),
+      "--max": `${appearance.containerWidth}px`,
+      "--section-spacing": `${appearance.sectionSpacing}px`,
+      "--button-radius": `${appearance.buttonRadius}px`,
+      "--radius": `${appearance.cardRadius}px`,
+      "--logo-height": `${appearance.logoHeight}px`,
+      "--hero-overlay": String(appearance.heroOverlay / 100),
+      "--hero-image": `url("${String(appearance.heroImageUrl || "").replace(/"/g, "")}")`,
+    };
+    Object.entries(vars).forEach(([key, value]) => value && root.style.setProperty(key, value));
+    document.querySelectorAll("[data-editor-text]").forEach((el) => {
+      const value = getPath(appearance, el.dataset.editorText);
+      if (typeof value === "string") el.textContent = value;
+    });
+    document.querySelectorAll("[data-editor-block-field]").forEach((el) => {
+      const blockEl = el.closest("[data-editor-block]");
+      const block = appearance.blocks?.find((item) => item.id === blockEl?.dataset.editorBlock);
+      const value = block?.[el.dataset.editorBlockField];
+      if (typeof value === "string") el.textContent = value;
+    });
+    document.querySelectorAll("[data-editor-src]").forEach((el) => {
+      const value = getPath(appearance, el.dataset.editorSrc);
+      if (typeof value === "string" && value) el.setAttribute("src", value);
+    });
+    document.querySelectorAll("[data-editor-href]").forEach((el) => {
+      const value = getPath(appearance, el.dataset.editorHref);
+      if (typeof value === "string" && value) el.setAttribute("href", value);
+    });
+    document.querySelectorAll("[data-editor-visible]").forEach((el) => {
+      const value = getPath(appearance, el.dataset.editorVisible);
+      if (typeof value === "boolean") el.dataset.editorHidden = String(!value);
+    });
+    const blocks = Array.isArray(appearance.blocks) ? appearance.blocks : [];
+    let needsReload = false;
+    blocks.forEach((block) => {
+      const el = document.querySelector(`[data-editor-block="${CSS.escape(block.id)}"]`);
+      if (!el && location.pathname === "/") needsReload = true;
+      if (el) {
+        el.dataset.editorHidden = String(!block.visible);
+        el.className = el.className.replace(/\btone-(plain|soft|yellow|navy)\b/g, `tone-${block.tone}`);
+        el.classList.toggle("align-center", block.align === "center");
+      }
+    });
+    const main = document.querySelector("#conteudo");
+    if (main && location.pathname === "/") {
+      blocks.forEach((block) => {
+        const el = document.querySelector(`[data-editor-block="${CSS.escape(block.id)}"]`);
+        if (el) main.appendChild(el);
+      });
+    }
+    if (needsReload) send("needs-reload", { selectedId: nextSelected || selectedId });
+    if (nextSelected) select(nextSelected, true);
+    else if (selectedId) select(selectedId, false);
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const link = target?.closest("a[href]");
+    if (event.altKey && link) {
+      const url = new URL(link.href, location.href);
+      if (url.origin === location.origin) {
+        event.preventDefault();
+        send("navigate", { path: url.pathname + url.search + url.hash });
+        return;
+      }
+    }
+    const editable = target?.closest("[data-editor-id]");
+    if (editable) {
+      event.preventDefault();
+      event.stopPropagation();
+      select(editable.dataset.editorId, false);
+    } else if (link) {
+      event.preventDefault();
+    }
+  }, true);
+  document.addEventListener("submit", (event) => event.preventDefault(), true);
+
+  document.querySelectorAll("[data-editor-block]").forEach((blockEl) => {
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "editor-drag-handle";
+    handle.textContent = "⠿ Arrastar seção";
+    handle.draggable = true;
+    handle.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); select(blockEl.dataset.editorId, false); });
+    handle.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("text/plain", blockEl.dataset.editorBlock);
+      event.dataTransfer.effectAllowed = "move";
+      select(blockEl.dataset.editorId, false);
+    });
+    blockEl.appendChild(handle);
+    blockEl.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      const rect = blockEl.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      blockEl.classList.toggle("editor-drop-after", after);
+      blockEl.classList.toggle("editor-drop-before", !after);
+    });
+    blockEl.addEventListener("dragleave", () => blockEl.classList.remove("editor-drop-before", "editor-drop-after"));
+    blockEl.addEventListener("drop", (event) => {
+      event.preventDefault();
+      const draggedId = event.dataTransfer.getData("text/plain");
+      const rect = blockEl.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      blockEl.classList.remove("editor-drop-before", "editor-drop-after");
+      if (draggedId && draggedId !== blockEl.dataset.editorBlock) {
+        send("reorder-block", { draggedId, targetId: blockEl.dataset.editorBlock, after });
+      }
+    });
+  });
+
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin || event.data?.source !== "alto-editor-parent") return;
+    if (event.data.type === "apply-draft") applyDraft(event.data.appearance, event.data.selectedId);
+    if (event.data.type === "select") select(event.data.id, true);
+    if (event.data.type === "device-changed") setTimeout(() => select(selectedId, true), 80);
+  });
+
+  send("ready", { path: location.pathname, title: document.title, selectedId });
+  if (selectedId) setTimeout(() => select(selectedId, true), 60);
+})();
+</script>

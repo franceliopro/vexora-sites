@@ -4,6 +4,7 @@ import { isResponse, requireAdmin } from "../../../../lib/server/admin-api";
 import { uploadPropertyImages } from "../../../../lib/server/media";
 import { requireDb } from "../../../../lib/server/env";
 import { errorJson, json } from "../../../../lib/server/http";
+import { hasPermission } from "../../../../lib/server/permissions";
 
 // Upload for custom image/gallery fields. A temporary draft property is not
 // created: media is first stored unattached, then the URL is saved in the
@@ -11,6 +12,10 @@ import { errorJson, json } from "../../../../lib/server/http";
 export const POST: APIRoute = async ({ request }) => {
   const user = await requireAdmin(request);
   if (isResponse(user)) return user;
+  const canUpload = user.role === "super_admin"
+    || await hasPermission(user, "media", "create")
+    || await hasPermission(user, "appearance", "edit");
+  if (!canUpload) return errorJson("Você não tem permissão para enviar imagens.", 403);
   const form = await request.formData();
   const files = form.getAll("images").filter((item): item is File => item instanceof File);
   if (!files.length) return errorJson("Selecione uma imagem.", 422);
