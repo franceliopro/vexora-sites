@@ -1,23 +1,16 @@
 ---
 import { site } from "../data/site.config";
-
-const icons: Record<string, string> = {
-  house: "⌂",
-  building: "▥",
-  store: "▣",
-  field: "✿",
-};
+interface Props { items?: any[] }
+const items = (Astro.props.items ?? site.categories).map((item: any, index: number) => ({ item, index })).filter(({ item }: any) => item.visible !== false);
+const icons: Record<string, string> = { house: "⌂", building: "▥", store: "▣", field: "✿" };
 ---
-
 <div class="category-grid">
-  {
-    site.categories.map((category) => (
-      <a class="category-card" href={category.href}>
-        <span class="category-icon" aria-hidden="true">{icons[category.icon] ?? "⌂"}</span>
-        <h3>{category.title}</h3>
-        <p>{category.description}</p>
-        <span class="arrow" aria-hidden="true">Explorar →</span>
-      </a>
-    ))
-  }
+  {items.map(({ item: category, index }: any) => (
+    <a class="category-card" href={category.href}>
+      <span class="category-icon" aria-hidden="true">{icons[category.icon] ?? category.icon ?? "⌂"}</span>
+      <h3 data-editor-text={`categories.${index}.title`}>{category.title}</h3>
+      <p data-editor-text={`categories.${index}.description`}>{category.description}</p>
+      <span class="arrow" aria-hidden="true">Explorar →</span>
+    </a>
+  ))}
 </div>

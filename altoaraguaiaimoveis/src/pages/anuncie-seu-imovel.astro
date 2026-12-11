@@ -2,55 +2,35 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumb from "../components/Breadcrumb.astro";
 import ContactForm from "../components/ContactForm.astro";
+import RichText from "../components/RichText.astro";
 import Section from "../components/Section.astro";
-import { site } from "../data/site.config";
-
-// Leads de anúncio são registrados no D1 pela API do próprio site.
+import { getAppearance } from "../lib/server/settings";
+const appearance = await getAppearance(Astro.request);
+const page = appearance.pages;
 const announcementEndpoint = import.meta.env.PUBLIC_ANNOUNCEMENTS_ENDPOINT || "/api/leads/";
 ---
-
-<BaseLayout
-  title={`Anuncie seu imóvel | ${site.name}`}
-  description="Envie os detalhes do seu imóvel para análise da equipe da Alto Araguaia Imóveis."
->
-  <section class="page-hero">
+<BaseLayout>
+  <section class="page-hero" data-editor-id="page-announce-hero" data-editor-label="Anuncie seu imóvel > Título" data-editor-breadcrumb="Anuncie > Título">
     <div class="container">
-      <Breadcrumb
-        items={[
-          { label: "Início", href: "/" },
-          { label: "Anuncie seu imóvel", href: "/anuncie-seu-imovel/" },
-        ]}
-      />
-      <span class="eyebrow">Anuncie seu imóvel</span>
-      <h1>Conte os detalhes para nossa equipe avaliar</h1>
-      <p>O anúncio será publicado após validação.</p>
+      <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Anuncie seu imóvel", href: "/anuncie-seu-imovel/" }]} />
+      <span class="eyebrow" data-editor-text="pages.announceEyebrow">{page.announceEyebrow}</span>
+      <h1 data-editor-text="pages.announceTitle">{page.announceTitle}</h1>
+      <p data-editor-text="pages.announceDescription">{page.announceDescription}</p>
     </div>
   </section>
-
   <section class="section">
     <div class="container grid cols-2 contact-layout">
-      <ContactForm variant="announce" source="Anúncio de imóvel" endpoint={announcementEndpoint} />
-
-      <aside>
-        <h2>Como funciona</h2>
-        <div class="feature-list">
-          <ul>
-            <li>Você informa o tipo, a cidade e os detalhes do imóvel.</li>
-            <li>A equipe analisa as informações e entra em contato.</li>
-            <li>Após validação, o anúncio segue para publicação.</li>
-          </ul>
-        </div>
-        <p class="form-note">
-          Prefere falar primeiro? Use um dos canais oficiais na página de contato.
-        </p>
+      <ContactForm variant="announce" source="Anúncio de imóvel" endpoint={announcementEndpoint} appearance={appearance} />
+      <aside data-editor-id="page-announce-how" data-editor-label="Anuncie seu imóvel > Como funciona" data-editor-breadcrumb="Anuncie > Como funciona">
+        <h2 data-editor-text="pages.announceHowTitle">{page.announceHowTitle}</h2>
+        <div class="prose"><RichText text={page.announceHowText} editorPath="pages.announceHowText" /></div>
       </aside>
     </div>
   </section>
-
-  <Section tone="yellow" eyebrow="Divulgação cuidadosa" title="Seu imóvel merece ser apresentado com clareza">
-    <p>Fotos, ficha técnica e informações verificadas ajudam a atrair o comprador certo.</p>
-    <div class="section-actions">
-      <a class="btn btn-navy" href="/contato/">Falar com a equipe</a>
-    </div>
-  </Section>
+  <div data-editor-id="page-announce-cta" data-editor-label="Anuncie seu imóvel > Chamada final" data-editor-breadcrumb="Anuncie > Chamada final">
+    <Section tone="yellow" eyebrow="Divulgação cuidadosa" title={page.announceCtaTitle}>
+      <p data-editor-text="pages.announceCtaText">{page.announceCtaText}</p>
+      <div class="section-actions"><a class="btn btn-navy" href="/contato/">Falar com a equipe</a></div>
+    </Section>
+  </div>
 </BaseLayout>

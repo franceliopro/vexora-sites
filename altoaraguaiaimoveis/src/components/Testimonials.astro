@@ -1,14 +1,13 @@
 ---
 import { site } from "../data/site.config";
+interface Props { items?: any[] }
+const items = (Astro.props.items ?? site.testimonials).map((item: any, index: number) => ({ item, index })).filter(({ item }: any) => item.visible !== false);
 ---
-
 <div class="testimonial-grid">
-  {
-    site.testimonials.map((item) => (
-      <figure class="testimonial">
-        <blockquote>“{item.quote}”</blockquote>
-        <figcaption><cite>{item.author}</cite></figcaption>
-      </figure>
-    ))
-  }
+  {items.map(({ item, index }: any) => (
+    <figure class="testimonial">
+      <blockquote>“<span data-editor-text={`testimonials.${index}.quote`}>{item.quote}</span>”</blockquote>
+      <figcaption><cite data-editor-text={`testimonials.${index}.author`}>{item.author}</cite></figcaption>
+    </figure>
+  ))}
 </div>

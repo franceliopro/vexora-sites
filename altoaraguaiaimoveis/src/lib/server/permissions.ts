@@ -2,7 +2,7 @@ import type { AdminUser } from "./auth";
 import { requireDb } from "./env";
 import { errorJson } from "./http";
 
-export const MODULES = ["properties","media","custom_fields","catalog","leads","users","appearance","backup"] as const;
+export const MODULES = ["properties","media","custom_fields","catalog","leads","users","appearance","backup","email"] as const;
 export const ACTIONS = ["view","create","edit","delete","publish","manage","export"] as const;
 export type ModuleName = typeof MODULES[number];
 export type ActionName = typeof ACTIONS[number];
@@ -13,7 +13,7 @@ const defaults: Record<string, string[]> = {
     "media:view","media:create","media:edit","media:delete","media:manage",
     "custom_fields:view","custom_fields:create","custom_fields:edit","custom_fields:delete","custom_fields:manage",
     "catalog:view","catalog:create","catalog:edit","catalog:delete","catalog:manage",
-    "leads:view","leads:edit","leads:manage","appearance:view",
+    "leads:view","leads:edit","leads:delete","leads:manage","appearance:view","email:view",
   ],
   editor: [
     "properties:view","properties:create","properties:edit","properties:delete","properties:publish",

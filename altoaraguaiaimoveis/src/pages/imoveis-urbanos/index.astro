@@ -5,20 +5,18 @@ import PropertyList from "../../components/PropertyList.astro";
 
 import { parsePropertyFilters } from "../../lib/property-model";
 import { publicProperties, searchFacets } from "../../lib/server/fallback";
+import { getAppearance } from "../../lib/server/settings";
 const filters = parsePropertyFilters(Astro.url.searchParams, "urbano");
-const [{ properties }, facets] = await Promise.all([publicProperties(filters), searchFacets()]);
+const [{ properties }, facets, appearance] = await Promise.all([publicProperties(filters), searchFacets(), getAppearance(Astro.request)]);
 ---
 
-<BaseLayout
-  title="Imóveis urbanos em Alto Araguaia e região | Alto Araguaia Imóveis"
-  description="Casas, apartamentos e salas comerciais em Alto Araguaia, Alto Garças e região."
->
-  <section class="page-hero">
+<BaseLayout>
+  <section class="page-hero" data-editor-id="page-urban-hero" data-editor-label="Imóveis urbanos > Título da página" data-editor-breadcrumb="Imóveis urbanos > Título">
     <div class="container">
       <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Urbanos", href: "/imoveis-urbanos/" }]} />
-      <span class="eyebrow">Imóveis urbanos</span>
-      <h1>Casas, apartamentos e imóveis comerciais</h1>
-      <p>Oportunidades na cidade e nos municípios vizinhos, com filtros por localização, tipo e valor.</p>
+      <span class="eyebrow" data-editor-text="pages.urbanEyebrow">{appearance.pages.urbanEyebrow}</span>
+      <h1 data-editor-text="pages.urbanTitle">{appearance.pages.urbanTitle}</h1>
+      <p data-editor-text="pages.urbanDescription">{appearance.pages.urbanDescription}</p>
     </div>
   </section>
 

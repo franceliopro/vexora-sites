@@ -1,33 +1,17 @@
 ---
 interface Props {
-  id?: string;
-  tone?: "plain" | "soft" | "yellow" | "navy";
-  eyebrow?: string;
-  title?: string;
-  description?: string;
-  narrow?: boolean;
+  id?: string; tone?: "plain" | "soft" | "yellow" | "navy";
+  eyebrow?: string; title?: string; description?: string; narrow?: boolean; blockFields?: boolean;
 }
-
-const {
-  id,
-  tone = "plain",
-  eyebrow,
-  title,
-  description,
-  narrow = false,
-} = Astro.props;
+const { id, tone = "plain", eyebrow, title, description, narrow = false, blockFields = false } = Astro.props;
 ---
-
-<section
-  class:list={["section", `tone-${tone}`, { narrow }]}
-  id={id}
->
+<section class:list={["section", `tone-${tone}`, { narrow }]} id={id}>
   <div class="container">
     {(eyebrow || title || description) && (
       <div class="section-head">
-        {eyebrow && <span class="eyebrow">{eyebrow}</span>}
-        {title && <h2>{title}</h2>}
-        {description && <p>{description}</p>}
+        {eyebrow && <span class="eyebrow" data-editor-block-field={blockFields ? "eyebrow" : undefined}>{eyebrow}</span>}
+        {title && <h2 data-editor-block-field={blockFields ? "title" : undefined}>{title}</h2>}
+        {description && <p data-editor-block-field={blockFields ? "description" : undefined}>{description}</p>}
       </div>
     )}
     <slot />

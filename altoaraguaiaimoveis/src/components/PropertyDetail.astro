@@ -7,6 +7,7 @@ import { formatArea, formatBRL } from "../lib/format";
 import { site } from "../data/site.config";
 import { safeBaseUrl, whatsappHref } from "../lib/config";
 import { operationLabel as getOperationLabel, statusLabel, type PropertyDTO } from "../lib/property-model";
+import { getAppearance } from "../lib/server/settings";
 
 interface Props { property: PropertyDTO; related?: PropertyDTO[]; legacy?: boolean }
 const { property, related = [], legacy = false } = Astro.props;
@@ -23,9 +24,10 @@ const price = data.operation === "aluguel"
     : formatBRL(data.price ?? data.rentPrice ?? 0);
 const operationLabel = getOperationLabel(data.operation);
 const channel = data.category === "rural" ? "rural" : "urbano";
-const selectedChannel = site.channels.find((item) => item.label.includes(channel)) ?? site.channels[0];
-const contactWhatsapp = data.contactWhatsapp || selectedChannel?.whatsapp || site.whatsapp;
-const contactPhone = data.contactPhone || selectedChannel?.phone || site.phone;
+const appearance = await getAppearance(Astro.request);
+const selectedChannel = channel === "rural" ? appearance.channels.rural : appearance.channels.urban;
+const contactWhatsapp = data.contactWhatsapp || selectedChannel?.whatsapp || appearance.whatsapp;
+const contactPhone = data.contactPhone || selectedChannel?.phone || appearance.phone;
 const waText = `Olá! Tenho interesse no imóvel ${data.code} — ${data.title}. ${propertyUrl}`;
 const waHref = whatsappHref(contactWhatsapp, waText);
 const mapsQuery = encodeURIComponent(data.latitude !== null && data.longitude !== null

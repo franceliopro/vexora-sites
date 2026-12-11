@@ -5,41 +5,67 @@ import Seo from "../components/Seo.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
+import EditorBridge from "../components/EditorBridge.astro";
+import { currentAdmin } from "../lib/server/auth";
+import { hasPermission } from "../lib/server/permissions";
 import { getAppearance } from "../lib/server/settings";
-const appearance = await getAppearance();
-
+const appearance = await getAppearance(Astro.request);
+const editorRequested = Astro.url.searchParams.get("editor") === "1";
+const editorUser = editorRequested ? await currentAdmin(Astro.request) : null;
+const editorMode = Boolean(editorUser && await hasPermission(editorUser, "appearance", "view"));
+const path = Astro.url.pathname;
+const seoDefaults = path === "/" ? [appearance.seo.homeTitle, appearance.seo.homeDescription]
+  : path.startsWith("/sobre") ? [appearance.seo.aboutTitle, appearance.seo.aboutDescription]
+  : path.startsWith("/contato") ? [appearance.seo.contactTitle, appearance.seo.contactDescription]
+  : path.startsWith("/anuncie") ? [appearance.seo.announceTitle, appearance.seo.announceDescription]
+  : path.startsWith("/imoveis") ? [appearance.seo.propertiesTitle, appearance.seo.propertiesDescription]
+  : [appearance.siteName, appearance.seo.homeDescription];
 interface Props {
-  title?: string;
-  description?: string;
-  image?: string;
-  type?: "website" | "article";
-  noindex?: boolean;
-  canonicalPath?: string;
+  title?: string; description?: string; image?: string;
+  type?: "website" | "article"; noindex?: boolean; canonicalPath?: string;
 }
+const seoProps = {
+  ...Astro.props,
+  title: Astro.props.title || seoDefaults[0],
+  description: Astro.props.description || seoDefaults[1],
+  image: Astro.props.image || appearance.ogImageUrl,
+};
+const bodyStyle = [
+  `--navy:${appearance.primaryColor}`, `--color-navy:${appearance.primaryColor}`,
+  `--blue:${appearance.secondaryColor}`, `--color-blue:${appearance.secondaryColor}`,
+  `--yellow:${appearance.accentColor}`, `--color-yellow:${appearance.accentColor}`,
+  `--ink:${appearance.textColor}`, `--color-ink:${appearance.textColor}`,
+  `--site-bg:${appearance.backgroundColor}`, `--surface:${appearance.surfaceColor}`,
+  `--soft:${appearance.surfaceColor}`, `--muted:${appearance.mutedColor}`,
+  `--header-bg:${appearance.headerBackground}`, `--header-text:${appearance.headerTextColor}`,
+  `--footer-bg:${appearance.footerBackground}`, `--footer-text:${appearance.footerTextColor}`,
+  `--font-sans:${appearance.fontFamily},system-ui,sans-serif`,
+  `--font-display:${appearance.displayFont},${appearance.fontFamily},sans-serif`,
+  `--base-font-size:${appearance.baseFontSize}px`, `--heading-scale:${appearance.headingScale / 100}`,
+  `--max:${appearance.containerWidth}px`, `--section-spacing:${appearance.sectionSpacing}px`,
+  `--button-radius:${appearance.buttonRadius}px`, `--radius:${appearance.cardRadius}px`,
+  `--logo-height:${appearance.logoHeight}px`, `--hero-overlay:${appearance.heroOverlay / 100}`,
+  `--hero-image:url("${appearance.heroImageUrl.replace(/"/g, "")}")`,
+].join(";");
 ---
-
 <!doctype html>
 <html lang={site.locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content={appearance.primaryColor} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={appearance.faviconUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Inter:wght@400;600;800&family=Poppins:wght@400;600;800&display=swap"
-    />
-    <Seo {...Astro.props} />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Inter:wght@400;600;800&family=Poppins:wght@400;600;800&family=Montserrat:wght@400;600;800&family=Open+Sans:wght@400;600;800&family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" />
+    <Seo {...seoProps} appearance={appearance} />
   </head>
-  <body style={`--navy:${appearance.primaryColor};--color-navy:${appearance.primaryColor};--yellow:${appearance.accentColor};--color-yellow:${appearance.accentColor};--ink:${appearance.textColor};--color-ink:${appearance.textColor};--font-sans:${appearance.fontFamily},system-ui,sans-serif;--font-display:${appearance.displayFont},${appearance.fontFamily},sans-serif`}>
+  <body style={bodyStyle}>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <Header appearance={appearance} />
-    <main id="conteudo">
-      <slot />
-    </main>
+    <main id="conteudo"><slot /></main>
     <Footer appearance={appearance} />
     <WhatsAppButton appearance={appearance} />
+    {editorMode && <EditorBridge />}
   </body>
 </html>

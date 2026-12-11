@@ -4,13 +4,17 @@ import { currentAdmin } from "../../../lib/server/auth";
 import { hasPermission } from "../../../lib/server/permissions";
 import { listCatalog } from "../../../lib/server/db";
 import { requireDb } from "../../../lib/server/env";
+import { ensureEmailTables } from "../../../lib/server/email";
 const user = await currentAdmin(Astro.request);
 if (!user) return Astro.redirect("/admin/login/");
 if (!(await hasPermission(user, "users", "manage"))) return Astro.redirect("/admin/imoveis/");
+await ensureEmailTables();
 const db = await requireDb();
 const [{ results: users }, { results: permissions }, { results: scopes }, catalog] = await Promise.all([
-  db.prepare(`SELECT u.id,u.name,u.email,u.role,u.active,
-    (SELECT COUNT(*) FROM properties p WHERE p.owner_user_id=u.id) AS properties_count
+  db.prepare(`SELECT u.id,u.name,u.email,u.role,u.active,u.must_change_password,
+    (SELECT COUNT(*) FROM properties p WHERE p.owner_user_id=u.id) AS properties_count,
+    (SELECT status FROM user_invites i WHERE i.user_id=u.id ORDER BY i.created_at DESC LIMIT 1) AS invite_status,
+    (SELECT last_error FROM user_invites i WHERE i.user_id=u.id ORDER BY i.created_at DESC LIMIT 1) AS invite_error
    FROM admin_users u ORDER BY u.role,u.name`).all<any>(),
   db.prepare("SELECT user_id,module,action FROM user_permissions").all<any>(),
   db.prepare("SELECT user_id,scope_type,scope_value FROM user_scopes").all<any>(),
@@ -22,9 +26,9 @@ const moduleOptions = [
   ["properties:manage","Gerenciar imóveis de outros no setor atribuído"],
   ["properties:publish","Publicar imóveis"],["custom_fields:manage","Campos personalizados"],
   ["catalog:manage","Cadastros (departamentos/cidades/categorias/equipes/finalidades)"],
-  ["leads:view","Ver mensagens/leads"],["leads:edit","Responder/alterar leads"],
+  ["leads:view","Ver mensagens/leads"],["leads:edit","Responder/alterar leads"],["leads:delete","Excluir mensagens/leads"],
   ["appearance:view","Ver aparência"],["appearance:edit","Editar aparência"],
-  ["users:manage","Gerenciar usuários"],["backup:export","Exportar backup"],
+  ["users:manage","Gerenciar usuários"],["backup:export","Exportar backup"],["email:view","Ver e-mail sincronizado"],["email:manage","Configurar SMTP/IMAP"],
 ] as const;
 const scopeOptions = [
   ...catalog.departments.map((i:any)=>[`department:${i.id}`,`Departamento: ${i.name}`]),
@@ -37,14 +41,13 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
 ---
 <AdminLayout title="Usuários e permissões" user={user}>
   <h1>Usuários e permissões</h1>
-  <p class="admin-lead">O super administrador concede módulos e setores. Usuário comum só edita/exclui os próprios imóveis, salvo permissão explícita de gestão no escopo atribuído. Administrador e super administrador gerenciam todos.</p>
+  <p class="admin-lead">Ao adicionar, o sistema gera uma senha temporária segura e envia convite por e-mail com link único para definir a própria senha. Se o SMTP não estiver configurado, o convite fica pendente para reenvio e a senha não aparece no painel. O super administrador concede módulos e setores. Usuário comum só edita/exclui os próprios imóveis, salvo permissão explícita de gestão no escopo atribuído. Administrador e super administrador gerenciam todos.</p>
   <section class="admin-card">
     <h2>Adicionar usuário</h2>
     <form class="admin-form" data-user-form>
       <div class="admin-form-grid">
         <label class="admin-field">Nome<input name="name" required /></label>
         <label class="admin-field">E-mail<input name="email" type="email" required /></label>
-        <label class="admin-field">Senha temporária<input name="password" type="password" minlength="12" required autocomplete="new-password" /></label>
         <label class="admin-field">Permissão base<select name="role">
           <option value="editor">Usuário comum — só os próprios imóveis</option>
           <option value="admin">Administrador — todos os imóveis</option>
@@ -58,7 +61,7 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         <p class="admin-muted">Sem escopo = sem restrição de setor. Com escopo, o usuário só cadastra/gerencia imóveis que combinem com os setores marcados.</p>
         <div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="scopes" value={value} /><span>{label}</span></label>)}</div>
       </>}
-      <button class="admin-button" type="submit">Adicionar usuário</button>
+      <button class="admin-button" type="submit">Adicionar usuário e enviar convite</button>
       <p class="admin-status" data-status role="status"></p>
     </form>
   </section>
@@ -68,6 +71,7 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         <strong>{item.name}</strong> <span class="admin-badge">{roleLabel(item.role)}</span>
         {item.active ? <span class="admin-badge ok">Ativo</span> : <span class="admin-badge warn">Desativado</span>}
         <p class="admin-muted">{item.email} · {item.properties_count} imóvel(is) próprios</p>
+        {item.must_change_password ? <p><span class="admin-badge warn">Convite {item.invite_status === "sent" ? "enviado" : "pendente"}</span>{item.invite_status !== "sent" && <span class="admin-muted"> Configure o SMTP em E-mail e clique em “Reenviar convite”.{item.invite_error ? ` Motivo: ${item.invite_error}` : ""}</span>}</p> : <p><span class="admin-badge ok">Senha própria definida</span></p>}
         <div class="admin-actions">
           <select data-role disabled={item.id===user.id}>
             <option value="editor" selected={item.role==="editor"}>Usuário comum</option>
@@ -75,6 +79,7 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
             {user.role==="super_admin" && <option value="super_admin" selected={item.role==="super_admin"}>Super administrador</option>}
           </select>
           <button class="admin-button-secondary" type="button" data-save-user disabled={item.id===user.id}>Salvar acesso</button>
+          {item.must_change_password && <button class="admin-button-secondary" type="button" data-resend-invite>Reenviar convite</button>}
           <button class="admin-button-secondary" type="button" data-reset-link>Gerar link de senha</button>
           <button class="admin-button-secondary" type="button" data-toggle-user data-active={item.active?"0":"1"} disabled={item.id===user.id}>{item.active?"Desativar":"Ativar"}</button>
         </div>
@@ -93,7 +98,9 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
       event.preventDefault();const form=event.currentTarget as HTMLFormElement;const data=new FormData(form);
       const payload={...Object.fromEntries(data.entries()),permissions:data.getAll("permissions"),scopes:data.getAll("scopes")};
       const response=await send("POST",payload);
-      if(response.ok)window.location.reload();else if(status)status.textContent=(await response.json().catch(()=>({}))).error||"Não foi possível adicionar.";
+      const result=await response.json().catch(()=>({}));
+      if(status)status.textContent=result.message||result.error||(response.ok?"Usuário criado.":"Não foi possível adicionar.");
+      if(response.ok)setTimeout(()=>window.location.reload(),1800);
     });
     document.querySelectorAll<HTMLElement>("[data-user-card]").forEach((card)=>{
       const id=card.dataset.userCard||"";
@@ -103,6 +110,13 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         const scopes=[...card.querySelectorAll<HTMLInputElement>("[data-scope]:checked")].map((i)=>i.value);
         const response=await send("PUT",{id,role,permissions,scopes});
         if(response.ok)window.location.reload();else alert((await response.json().catch(()=>({}))).error||"Não foi possível salvar.");
+      });
+      card.querySelector("[data-resend-invite]")?.addEventListener("click",async(event)=>{
+        const button=event.currentTarget as HTMLButtonElement;button.disabled=true;
+        const response=await fetch("/api/admin/users/invite/",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({id})});
+        const result=await response.json().catch(()=>({}));
+        alert(result.message||result.error||"Não foi possível reenviar o convite.");
+        if(response.ok)window.location.reload();else button.disabled=false;
       });
       card.querySelector("[data-reset-link]")?.addEventListener("click",async()=>{
         const response=await fetch("/api/admin/users/reset-link/",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({id})});

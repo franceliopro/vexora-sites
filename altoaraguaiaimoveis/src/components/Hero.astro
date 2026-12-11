@@ -1,24 +1,20 @@
 ---
 import { site } from "../data/site.config";
-
-interface Props {
-  eyebrow?: string;
-  title?: string;
-  description?: string;
-}
-
-const {
-  eyebrow = site.hero.eyebrow,
-  title = site.hero.title,
-  description = site.hero.description,
-} = Astro.props;
+interface Props { eyebrow?: string; title?: string; description?: string; appearance?: any }
+const { appearance } = Astro.props;
+const eyebrow = Astro.props.eyebrow ?? appearance?.heroEyebrow ?? site.hero.eyebrow;
+const title = Astro.props.title ?? appearance?.heroTitle ?? site.hero.title;
+const description = Astro.props.description ?? appearance?.heroDescription ?? site.hero.description;
 ---
-
-<section class="hero" id="hero" aria-labelledby="hero-title">
+<section class:list={["hero", { "align-center": appearance?.heroAlign === "center" }]} id="hero" aria-labelledby="hero-title"
+  data-editor-id="hero" data-editor-label="Página inicial > Hero / busca" data-editor-breadcrumb="Página inicial > Hero">
   <div class="container hero-inner">
-    {eyebrow && <span class="hero-eyebrow">{eyebrow}</span>}
-    <h1 id="hero-title">{title}</h1>
-    <p>{description}</p>
+    {eyebrow && <span class="hero-eyebrow" data-editor-text="heroEyebrow">{eyebrow}</span>}
+    <h1 id="hero-title" data-editor-text="heroTitle">{title}</h1>
+    <p data-editor-text="heroDescription">{description}</p>
+    {appearance?.showHeroButton && (
+      <div class="hero-actions"><a class="btn btn-yellow" href={appearance.heroButtonHref} data-editor-text="heroButtonLabel" data-editor-href="heroButtonHref">{appearance.heroButtonLabel}</a></div>
+    )}
     <slot />
   </div>
 </section>

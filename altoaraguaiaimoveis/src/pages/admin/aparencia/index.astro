@@ -2,104 +2,642 @@
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { currentAdmin } from "../../../lib/server/auth";
 import { hasPermission } from "../../../lib/server/permissions";
-import { getAppearance } from "../../../lib/server/settings";
+import {
+  getAppearanceHistory, getDraftAppearance, getPublishedAppearance,
+} from "../../../lib/server/settings";
 const user = await currentAdmin(Astro.request);
 if (!user) return Astro.redirect("/admin/login/");
 if (!(await hasPermission(user, "appearance", "view"))) return Astro.redirect("/admin/imoveis/");
-const a = await getAppearance();
 const canEdit = await hasPermission(user, "appearance", "edit");
-const canBackup = await hasPermission(user, "backup", "export");
-const sectionOptions = [
-  ["showCategories","Categorias",a.showCategories],["showFeatured","Destaques",a.showFeatured],
-  ["showRuralBanner","Banner rural",a.showRuralBanner],["showBenefits","Benefícios",a.showBenefits],
-  ["showTestimonials","Depoimentos",a.showTestimonials],["showAnnounce","Anuncie seu imóvel",a.showAnnounce],
-] as const;
+const [published, draft, history] = await Promise.all([
+  getPublishedAppearance(), getDraftAppearance(), getAppearanceHistory(),
+]);
+const allowedPages = ["/", "/imoveis/", "/imoveis-urbanos/", "/imoveis-rurais/", "/sobre/", "/contato/", "/anuncie-seu-imovel/", "/p/politica-de-privacidade/", "/p/termos-de-uso/"];
+const initialPage = allowedPages.includes(Astro.url.searchParams.get("page") || "") ? Astro.url.searchParams.get("page")! : "/";
+const initialSelect = (Astro.url.searchParams.get("select") || "").slice(0, 100);
+const initialData = {
+  published, draft: draft || published, canEdit, initialPage, initialSelect,
+  history: history.map(({ id, createdAt, label }) => ({ id, createdAt, label })),
+};
+const frameSrc = `${initialPage}?editor=1&draft=1${initialSelect ? `&editorSelect=${encodeURIComponent(initialSelect)}` : ""}`;
 ---
-<AdminLayout title="Aparência do site" user={user}>
-  <h1>Aparência do site</h1>
-  <p class="admin-lead">Altere logo, cores, fontes, textos, banner, contatos e seções da home sem mexer em código. A prévia muda enquanto você digita.</p>
-  {!canEdit && <div class="admin-alert warn">Você pode ver, mas somente quem tem permissão de aparência pode salvar.</div>}
-  <div class="admin-form-grid">
-    <form class="admin-form admin-card" data-appearance-form>
-      <h2>Identidade</h2>
-      <label class="admin-field">Logo (endereço da imagem)<input name="logoUrl" value={a.logoUrl} /></label>
-      <div class="admin-form-grid">
-        <label class="admin-field">Cor principal<input name="primaryColor" type="color" value={a.primaryColor} /></label>
-        <label class="admin-field">Cor de destaque<input name="accentColor" type="color" value={a.accentColor} /></label>
-        <label class="admin-field">Cor do texto<input name="textColor" type="color" value={a.textColor} /></label>
-        <label class="admin-field">Fonte do texto<input name="fontFamily" value={a.fontFamily} /></label>
-        <label class="admin-field">Fonte dos títulos<input name="displayFont" value={a.displayFont} /></label>
-      </div>
-      <h2>Cabeçalho e rodapé</h2>
-      <label class="admin-field">Botão do cabeçalho<input name="headerCtaLabel" value={a.headerCtaLabel} /></label>
-      <label class="admin-field">Link do botão<input name="headerCtaHref" value={a.headerCtaHref} /></label>
-      <label class="admin-field">Texto do rodapé<textarea name="footerText">{a.footerText}</textarea></label>
-      <h2>Home e banner</h2>
-      <label class="admin-field">Título principal<input name="heroTitle" value={a.heroTitle} /></label>
-      <label class="admin-field">Texto principal<textarea name="heroDescription">{a.heroDescription}</textarea></label>
-      <label class="admin-field">Banner — título<input name="bannerTitle" value={a.bannerTitle} /></label>
-      <label class="admin-field">Banner — texto<textarea name="bannerText">{a.bannerText}</textarea></label>
-      <label class="admin-field">Banner — imagem<input name="bannerImageUrl" value={a.bannerImageUrl} /></label>
-      <label class="admin-field">Banner — link<input name="bannerHref" value={a.bannerHref} /></label>
-      <label class="admin-field">Ordem das seções<small>Use: categorias,destaques,rural,beneficios,depoimentos,anuncie</small><input name="homeSectionsOrder" value={a.homeSectionsOrder} /></label>
-      <div class="admin-form-grid">
-        {sectionOptions.map(([name,label,checked]) =>
-          <label class="admin-check"><input type="checkbox" name={name} checked={checked} /><span>Mostrar {label}</span></label>)}
-      </div>
-      <h2>Contatos</h2>
-      <div class="admin-form-grid">
-        <label class="admin-field">Telefone<input name="phone" value={a.phone} /></label>
-        <label class="admin-field">WhatsApp<input name="whatsapp" value={a.whatsapp} /></label>
-        <label class="admin-field">E-mail<input name="email" value={a.email} /></label>
-        <label class="admin-field">Endereço<input name="address" value={a.address} /></label>
-        <label class="admin-field">Horário<input name="hours" value={a.hours} /></label>
-        <label class="admin-field">CRECI (vazio = oculto)<input name="creci" value={a.creci} /></label>
-      </div>
-      <button class="admin-button" type="submit" disabled={!canEdit}>Salvar aparência</button>
-      <p class="admin-status" data-status role="status"></p>
-      {canBackup && <p><a class="admin-button-secondary" href="/api/admin/backup/">Baixar backup JSON</a> <a class="admin-button-secondary" href="/api/admin/backup/?media=1">Backup com imagens do D1</a></p>}
-    </form>
-    <section class="admin-card" aria-label="Prévia">
-      <h2>Prévia</h2>
-      <div data-preview style={`--preview-primary:${a.primaryColor};--preview-accent:${a.accentColor};--preview-text:${a.textColor};font-family:${a.fontFamily};color:var(--preview-text);border:1px solid #dce7f1;border-radius:18px;overflow:hidden`}>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;background:#fff">
-          <img data-preview-logo src={a.logoUrl} alt="Logo" style="max-height:42px;max-width:190px" />
-          <span data-preview-cta style="background:var(--preview-primary);color:#fff;padding:9px 14px;border-radius:999px">{a.headerCtaLabel}</span>
+<AdminLayout title="Editor de aparência" user={user} full>
+  <div class="editor-app">
+    <div class="editor-toolbar">
+      <span class="brand-mini">Editor do site</span>
+      <a href="/admin/">← Painel</a>
+      <label>
+        <span class="sr-only">Página</span>
+        <select id="editor-page" aria-label="Página em edição">
+          <option value="/">Página inicial</option>
+          <option value="/imoveis/">Todos os imóveis</option>
+          <option value="/imoveis-urbanos/">Imóveis urbanos</option>
+          <option value="/imoveis-rurais/">Imóveis rurais</option>
+          <option value="/sobre/">Sobre nós</option>
+          <option value="/contato/">Contato</option>
+          <option value="/anuncie-seu-imovel/">Anuncie seu imóvel</option>
+          <option value="/p/politica-de-privacidade/">Política de Privacidade</option>
+          <option value="/p/termos-de-uso/">Termos de uso</option>
+        </select>
+      </label>
+      <button type="button" data-device="desktop" class="active">Computador</button>
+      <button type="button" data-device="tablet">Tablet</button>
+      <button type="button" data-device="mobile">Celular</button>
+      <button type="button" id="editor-reload">Recarregar prévia</button>
+      <button type="button" id="editor-publish" class="publish" disabled={!canEdit}>Publicar alterações</button>
+    </div>
+    <div class="editor-location">
+      <span>Você está editando:</span>
+      <strong id="editor-breadcrumb">Carregando o site real…</strong>
+      <span>· Clique numa seção da prévia. Alt + clique num link abre aquela página aqui dentro.</span>
+      <span class="editor-status" id="editor-status" role="status">Rascunho protegido: o site público só muda ao publicar.</span>
+    </div>
+    <div class="editor-workspace">
+      <aside class="editor-panel" id="editor-panel" aria-label="Propriedades do elemento selecionado"></aside>
+      <section class="editor-preview-wrap" aria-label="Prévia real do site">
+        <div class="editor-frame-shell" id="editor-frame-shell">
+          <iframe id="editor-frame" title="Site real em modo de edição" src={frameSrc}></iframe>
         </div>
-        <div style="background:var(--preview-primary);color:#fff;padding:34px 22px">
-          <h2 data-preview-hero style={`font-family:${a.displayFont};font-size:34px;margin:0 0 10px`}>{a.heroTitle}</h2>
-          <p data-preview-hero-text>{a.heroDescription}</p>
-          <span style="background:var(--preview-accent);color:#051e39;padding:8px 13px;border-radius:999px;font-weight:700">Buscar imóveis</span>
-        </div>
-        <div style="padding:20px"><strong data-preview-banner>{a.bannerTitle || "Banner opcional"}</strong><p data-preview-footer>{a.footerText}</p><p data-preview-contact>{a.phone} · {a.address}</p></div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
+  <script type="application/json" id="editor-initial" set:html={JSON.stringify(initialData).replace(/</g, "\\u003c")}></script>
   <script>
-    const form = document.querySelector<HTMLFormElement>("[data-appearance-form]");
-    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
-    const status = form?.querySelector("[data-status]");
-    const preview = document.querySelector<HTMLElement>("[data-preview]");
-    const sync = () => {
-      if (!form || !preview) return;
-      const data = Object.fromEntries(new FormData(form).entries()) as Record<string,string>;
-      preview.style.setProperty("--preview-primary", data.primaryColor || "#082d54");
-      preview.style.setProperty("--preview-accent", data.accentColor || "#fefd04");
-      preview.style.setProperty("--preview-text", data.textColor || "#183b5e");
-      preview.style.fontFamily = data.fontFamily || "DM Sans";
-      const set = (selector: string, value: string) => { const el = preview.querySelector(selector); if (el) el.textContent = value; };
-      set("[data-preview-cta]", data.headerCtaLabel || ""); set("[data-preview-hero]", data.heroTitle || "");
-      set("[data-preview-hero-text]", data.heroDescription || ""); set("[data-preview-banner]", data.bannerTitle || "Banner opcional");
-      set("[data-preview-footer]", data.footerText || ""); set("[data-preview-contact]", `${data.phone || ""} · ${data.address || ""}`);
-      const logo = preview.querySelector<HTMLImageElement>("[data-preview-logo]"); if (logo && data.logoUrl) logo.src = data.logoUrl;
+    // @ts-nocheck
+    const initial = JSON.parse(document.getElementById("editor-initial").textContent || "{}");
+    let appearance = structuredClone(initial.draft);
+    let published = structuredClone(initial.published);
+    let history = initial.history || [];
+    const canEdit = Boolean(initial.canEdit);
+    let currentPath = initial.initialPage || "/";
+    let selectedId = initial.initialSelect || "";
+    let selectedLabel = "";
+    let activeTab = "element";
+    let saveTimer = 0;
+    let structuralReload = false;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
+    const panel = document.getElementById("editor-panel");
+    const frame = document.getElementById("editor-frame");
+    const frameShell = document.getElementById("editor-frame-shell");
+    const pageSelect = document.getElementById("editor-page");
+    const breadcrumb = document.getElementById("editor-breadcrumb");
+    const status = document.getElementById("editor-status");
+    pageSelect.value = currentPath;
+    const pageNames = {
+      "/": "Página inicial", "/imoveis/": "Todos os imóveis", "/imoveis-urbanos/": "Imóveis urbanos",
+      "/imoveis-rurais/": "Imóveis rurais", "/sobre/": "Sobre nós", "/contato/": "Contato",
+      "/anuncie-seu-imovel/": "Anuncie seu imóvel", "/p/politica-de-privacidade/": "Política de Privacidade",
+      "/p/termos-de-uso/": "Termos de uso",
     };
-    form?.addEventListener("input", sync);
-    form?.addEventListener("submit", async (event) => {
-      event.preventDefault(); if (!form) return;
-      const payload: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
-      form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((c) => payload[c.name] = c.checked);
-      const response = await fetch("/api/admin/appearance/", { method: "PUT", headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(payload) });
-      if (status) status.textContent = response.ok ? "Aparência salva. Recarregue o site para ver." : (await response.json().catch(() => ({}))).error || "Não foi possível salvar.";
+    const blockTypeNames = {
+      categories: "Categorias", featured: "Imóveis em destaque", rural: "Banner rural", benefits: "Benefícios",
+      features: "Diferenciais", testimonials: "Depoimentos", announce: "Anuncie seu imóvel", cta: "Chamada / WhatsApp",
+      banner: "Banner", text: "Texto", image: "Imagem", button: "Botão", contact: "Contato / WhatsApp",
+    };
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[char]));
+    const getPath = (path) => path.split(".").reduce((acc, key) => acc?.[key], appearance);
+    const setPath = (path, value) => {
+      const keys = path.split(".");
+      let target = appearance;
+      keys.slice(0, -1).forEach((key) => { target = target[key]; });
+      target[keys.at(-1)] = value;
+    };
+    const disabled = canEdit ? "" : "disabled";
+    const setStatus = (text) => { status.textContent = text; };
+    const isDirty = () => JSON.stringify(appearance) !== JSON.stringify(published);
+    const updateBreadcrumb = () => {
+      breadcrumb.textContent = selectedLabel || `${pageNames[currentPath] || currentPath} > clique numa seção`;
+      setStatus(canEdit
+        ? (isDirty() ? "Há alterações no rascunho ainda não publicadas." : "Tudo publicado. O rascunho está igual ao site.")
+        : "Somente leitura: peça a permissão “appearance edit” ao super administrador.");
+    };
+    const postToPreview = (type, payload = {}) => {
+      frame.contentWindow?.postMessage({ source: "alto-editor-parent", type, ...payload }, window.location.origin);
+    };
+    const previewUrl = () => `${currentPath}?editor=1&draft=1${selectedId ? `&editorSelect=${encodeURIComponent(selectedId)}` : ""}&t=${Date.now()}`;
+    const reloadPreview = () => { frame.src = previewUrl(); };
+    async function saveDraft(reload = false) {
+      if (!canEdit) return false;
+      setStatus("Salvando rascunho…");
+      const response = await fetch("/api/admin/appearance/", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "x-csrf-token": csrf },
+        body: JSON.stringify({ appearance }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { setStatus(data.error || "Não foi possível salvar o rascunho."); return false; }
+      appearance = data.draft;
+      updateBreadcrumb();
+      if (reload || structuralReload) { structuralReload = false; reloadPreview(); }
+      return true;
+    }
+    const queueSave = (structural = false) => {
+      if (structural) structuralReload = true;
+      postToPreview("apply-draft", { appearance, selectedId });
+      updateBreadcrumb();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveDraft(), 650);
+    };
+    function field(path, label, type = "text", options = {}) {
+      const value = getPath(path) ?? "";
+      if (type === "checkbox") {
+        return `<label class="editor-check"><input type="checkbox" data-path="${esc(path)}" ${value ? "checked" : ""} ${disabled}> ${esc(label)}</label>`;
+      }
+      if (type === "color") {
+        return `<label class="editor-field">${esc(label)}<span class="editor-color-row"><input type="color" data-path="${esc(path)}" value="${esc(value || "#082d54")}" ${disabled}><input type="text" data-path="${esc(path)}" value="${esc(value)}" ${disabled}></span></label>`;
+      }
+      if (type === "textarea") {
+        return `<label class="editor-field">${esc(label)}<textarea class="${options.tall ? "tall" : ""}" data-path="${esc(path)}" ${disabled}>${esc(value)}</textarea></label>`;
+      }
+      if (type === "select") {
+        const opts = options.options.map(([val, text]) => `<option value="${esc(val)}" ${String(value) === String(val) ? "selected" : ""}>${esc(text)}</option>`).join("");
+        return `<label class="editor-field">${esc(label)}<select data-path="${esc(path)}" ${disabled}>${opts}</select></label>`;
+      }
+      if (type === "image") {
+        return `<div class="editor-field">${esc(label)}
+          ${value ? `<img class="editor-image-preview" src="${esc(value)}" alt="">` : ""}
+          <input type="url" data-path="${esc(path)}" value="${esc(value)}" placeholder="/imagem.jpg ou https://…" ${disabled}>
+          <label class="editor-upload">Enviar imagem<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" data-upload-path="${esc(path)}" ${disabled}></label>
+        </div>`;
+      }
+      const attrs = type === "number" ? `min="${options.min ?? 0}" max="${options.max ?? 9999}" step="${options.step ?? 1}"` : "";
+      return `<label class="editor-field">${esc(label)}<input type="${type}" data-path="${esc(path)}" value="${esc(value)}" ${attrs} ${disabled}></label>`;
+    }
+    function blockField(block, key, label, type = "text", options = {}) {
+      const value = block[key] ?? "";
+      const data = `data-block-id="${esc(block.id)}" data-block-key="${esc(key)}"`;
+      if (type === "checkbox") return `<label class="editor-check"><input type="checkbox" ${data} ${value ? "checked" : ""} ${disabled}> ${esc(label)}</label>`;
+      if (type === "textarea") return `<label class="editor-field">${esc(label)}<textarea ${data} ${disabled}>${esc(value)}</textarea></label>`;
+      if (type === "select") {
+        const opts = options.options.map(([val, text]) => `<option value="${esc(val)}" ${String(value) === String(val) ? "selected" : ""}>${esc(text)}</option>`).join("");
+        return `<label class="editor-field">${esc(label)}<select ${data} ${disabled}>${opts}</select></label>`;
+      }
+      if (type === "image") {
+        return `<div class="editor-field">${esc(label)}${value ? `<img class="editor-image-preview" src="${esc(value)}" alt="">` : ""}
+          <input type="url" ${data} value="${esc(value)}" placeholder="/imagem.jpg ou https://…" ${disabled}>
+          <label class="editor-upload">Enviar imagem<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" data-upload-block="${esc(block.id)}" data-upload-key="${esc(key)}" ${disabled}></label></div>`;
+      }
+      const attrs = type === "number" ? `min="${options.min ?? 1}" max="${options.max ?? 24}" step="1"` : "";
+      return `<label class="editor-field">${esc(label)}<input type="${type}" ${data} value="${esc(value)}" ${attrs} ${disabled}></label>`;
+    }
+    function listEditor(key, label, fields, newItem) {
+      const items = appearance[key] || [];
+      const rows = items.map((item, index) => `
+        <div class="editor-list-item">
+          <div class="editor-list-head"><strong>${index + 1}. ${esc(item.label || item.title || item.author || "Item")}</strong>
+            <button type="button" class="editor-mini" data-list-move="${esc(key)}" data-index="${index}" data-dir="-1" ${disabled}>↑</button>
+            <button type="button" class="editor-mini" data-list-move="${esc(key)}" data-index="${index}" data-dir="1" ${disabled}>↓</button>
+            <button type="button" class="editor-mini danger" data-list-delete="${esc(key)}" data-index="${index}" ${disabled}>Excluir</button>
+          </div>
+          ${fields.map(([itemKey, itemLabel, type]) => field(`${key}.${index}.${itemKey}`, itemLabel, type || "text")).join("")}
+        </div>`).join("");
+      return `<h3>${esc(label)}</h3>${rows || `<p class="hint">Nenhum item.</p>`}
+        <button type="button" class="editor-add" data-list-add="${esc(key)}" data-new-item="${esc(JSON.stringify(newItem))}" ${disabled}>+ Adicionar item</button>`;
+    }
+    const fontOptions = ["DM Sans", "Manrope", "Inter", "Poppins", "Montserrat", "Open Sans", "Lato", "Playfair Display", "Georgia", "Arial"]
+      .map((font) => [font, font]);
+    function channelFields(key, title) {
+      const ruralWarning = key === "rural" && (String(appearance.channels.rural.whatsapp).includes("999990000") || String(appearance.channels.rural.phone).includes("99999-0000"));
+      return `<h3>${esc(title)}</h3>
+        ${ruralWarning ? `<div class="editor-warning"><strong>Telefone rural provisório.</strong> Salve aqui o número correto e publique; o aviso do painel some automaticamente. Não alteramos esse número por você.</div>` : ""}
+        ${field(`channels.${key}.visible`, "Mostrar este canal", "checkbox")}
+        ${field(`channels.${key}.label`, "Nome do canal")}
+        ${field(`channels.${key}.description`, "Descrição", "textarea")}
+        ${field(`channels.${key}.phone`, "Telefone", "tel")}
+        ${field(`channels.${key}.whatsapp`, "WhatsApp (DDI + DDD + número, só números)", "tel")}
+        ${field(`channels.${key}.email`, "E-mail", "email")}
+        ${field(`channels.${key}.address`, "Endereço")}
+        ${field(`channels.${key}.hours`, "Horário de atendimento")}
+        ${field(`channels.${key}.creci`, "CRECI (vazio = oculto)")}`;
+    }
+    function headerFields() {
+      return `<h3>Logo e identidade</h3>
+        ${field("siteName", "Nome do site")}
+        ${field("logoUrl", "Logo", "image")}
+        ${field("faviconUrl", "Favicon (ícone da aba)", "image")}
+        ${field("ogImageUrl", "Imagem ao compartilhar (WhatsApp/redes)", "image")}
+        ${field("logoHeight", "Altura da logo (px)", "number", { min: 24, max: 120 })}
+        <h3>Cabeçalho</h3>
+        ${field("headerSticky", "Cabeçalho fixo ao rolar", "checkbox")}
+        ${field("headerBackground", "Fundo do cabeçalho", "color")}
+        ${field("headerTextColor", "Texto do cabeçalho", "color")}
+        ${field("showHeaderCta", "Mostrar botão do cabeçalho", "checkbox")}
+        ${field("headerCtaLabel", "Texto do botão")}
+        ${field("headerCtaHref", "Link do botão")}
+        ${listEditor("menuItems", "Menu principal", [["label", "Texto"], ["href", "Link"], ["visible", "Mostrar", "checkbox"]],
+          { label: "Novo item", href: "/", visible: true })}`;
+    }
+    function footerFields() {
+      return `<h3>Rodapé</h3>
+        ${field("footerText", "Texto abaixo da logo", "textarea")}
+        ${field("footerBackground", "Fundo do rodapé", "color")}
+        ${field("footerTextColor", "Texto do rodapé", "color")}
+        ${field("footerLinksTitle", "Título da coluna de links")}
+        ${field("footerContactTitle", "Título da coluna de contatos")}
+        ${field("footerCopyright", "Texto de direitos")}
+        ${field("showFooterChannels", "Mostrar canais urbano/rural", "checkbox")}
+        ${field("showFooterSocial", "Mostrar redes sociais", "checkbox")}
+        ${listEditor("footerLinks", "Links do rodapé", [["label", "Texto"], ["href", "Link"], ["visible", "Mostrar", "checkbox"]],
+          { label: "Novo link", href: "/", visible: true })}
+        ${listEditor("socialLinks", "Redes sociais", [["label", "Nome (Instagram, Facebook…)"], ["href", "Link completo"], ["visible", "Mostrar", "checkbox"]],
+          { label: "Instagram", href: "https://instagram.com/", visible: true })}`;
+    }
+    function heroFields() {
+      return `<h3>Hero da página inicial</h3>
+        ${field("heroEyebrow", "Texto pequeno acima do título")}
+        ${field("heroTitle", "Título principal", "textarea")}
+        ${field("heroDescription", "Descrição", "textarea")}
+        ${field("heroImageUrl", "Imagem de fundo", "image")}
+        ${field("heroOverlay", "Escurecimento da imagem (%)", "number", { min: 0, max: 90 })}
+        ${field("heroAlign", "Alinhamento", "select", { options: [["left", "À esquerda"], ["center", "Centralizado"]] })}
+        ${field("showHeroSearch", "Mostrar busca de imóveis", "checkbox")}
+        ${field("showHeroButton", "Mostrar botão extra", "checkbox")}
+        ${field("heroButtonLabel", "Texto do botão extra")}
+        ${field("heroButtonHref", "Link do botão extra")}`;
+    }
+    function contactFields() {
+      return `<h3>Contatos gerais</h3>
+        ${field("phone", "Telefone geral", "tel")}
+        ${field("whatsapp", "WhatsApp geral (só números, com DDI e DDD)", "tel")}
+        ${field("whatsappLabel", "Nome acessível do botão de WhatsApp")}
+        ${field("whatsappMessage", "Mensagem inicial do WhatsApp", "textarea")}
+        ${field("showWhatsappFab", "Mostrar botão flutuante de WhatsApp", "checkbox")}
+        ${field("email", "E-mail geral", "email")}
+        ${field("address", "Endereço geral")}
+        ${field("hours", "Horário geral")}
+        ${field("creci", "CRECI geral (vazio = oculto)")}
+        ${channelFields("urban", "Canal urbano")}
+        ${channelFields("rural", "Canal rural")}`;
+    }
+    function blockEditor(block) {
+      if (!block) return `<p class="hint">Este bloco não existe mais no rascunho. Escolha outra seção na prévia.</p>`;
+      let extra = "";
+      if (block.type === "categories") extra = listEditor("categories", "Cards de categorias",
+        [["title", "Título"], ["description", "Descrição", "textarea"], ["href", "Link"], ["icon", "Ícone (house, building, store, field)"], ["visible", "Mostrar", "checkbox"]],
+        { title: "Nova categoria", description: "", href: "/imoveis/", icon: "house", visible: true });
+      if (block.type === "features" || block.type === "benefits") extra = listEditor("features", "Diferenciais",
+        [["icon", "Número/ícone"], ["title", "Título"], ["description", "Descrição", "textarea"], ["visible", "Mostrar", "checkbox"]],
+        { icon: "01", title: "Novo diferencial", description: "", visible: true });
+      if (block.type === "testimonials") extra = listEditor("testimonials", "Depoimentos",
+        [["quote", "Depoimento", "textarea"], ["author", "Autor"], ["visible", "Mostrar", "checkbox"]],
+        { quote: "Novo depoimento", author: "Cliente", visible: true });
+      if (block.type === "rural") extra = channelFields("rural", "Canal rural usado neste banner");
+      if (block.type === "contact") extra = contactFields();
+      if (block.type === "featured") extra = `<p class="hint">Os imóveis vêm do cadastro real. Aqui você muda título, quantidade e botão; para escolher imóveis, marque-os como destaque em Imóveis.</p>`;
+      return `<p class="hint">${esc(blockTypeNames[block.type] || block.type)} · arraste pela alça na prévia ou use a aba Blocos.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" class="editor-mini" data-block-op="up" data-block-id="${esc(block.id)}" ${disabled}>↑ Subir</button>
+          <button type="button" class="editor-mini" data-block-op="down" data-block-id="${esc(block.id)}" ${disabled}>↓ Descer</button>
+          <button type="button" class="editor-mini" data-block-op="duplicate" data-block-id="${esc(block.id)}" ${disabled}>Duplicar</button>
+          <button type="button" class="editor-mini" data-block-op="toggle" data-block-id="${esc(block.id)}" ${disabled}>${block.visible ? "Ocultar" : "Mostrar"}</button>
+          <button type="button" class="editor-mini danger" data-block-op="remove" data-block-id="${esc(block.id)}" ${disabled}>Remover</button>
+        </div>
+        ${blockField(block, "visible", "Seção visível no site", "checkbox")}
+        ${blockField(block, "eyebrow", "Texto pequeno acima do título")}
+        ${blockField(block, "title", "Título")}
+        ${blockField(block, "description", "Descrição", "textarea")}
+        ${["text", "image", "button", "banner"].includes(block.type) ? blockField(block, "text", "Texto do bloco", "textarea") : ""}
+        ${["text", "image", "banner"].includes(block.type) ? blockField(block, "imageUrl", "Imagem", "image") + blockField(block, "imageAlt", "Descrição da imagem (acessibilidade)") : ""}
+        ${blockField(block, "buttonLabel", "Texto do botão (vazio = sem botão)")}
+        ${blockField(block, "buttonHref", "Link do botão")}
+        ${blockField(block, "align", "Alinhamento", "select", { options: [["left", "À esquerda"], ["center", "Centralizado"]] })}
+        ${blockField(block, "tone", "Fundo da seção", "select", { options: [["plain", "Branco"], ["soft", "Claro azulado"], ["yellow", "Amarelo"], ["navy", "Azul escuro"]] })}
+        ${block.type === "featured" ? blockField(block, "limit", "Quantidade de imóveis", "number", { min: 1, max: 24 }) : ""}
+        ${extra}`;
+    }
+    function pageFields() {
+      const p = "pages.";
+      if (currentPath === "/sobre/") return `<h3>Página Sobre nós</h3>
+        ${field(p + "aboutEyebrow", "Texto pequeno")}${field(p + "aboutTitle", "Título", "textarea")}
+        ${field(p + "aboutDescription", "Descrição", "textarea")}${field(p + "aboutBody", "Texto institucional (## título, - lista, **negrito**)", "textarea", { tall: true })}
+        ${field(p + "aboutFeaturesEyebrow", "Diferenciais — texto pequeno")}${field(p + "aboutFeaturesTitle", "Diferenciais — título")}`;
+      if (currentPath === "/contato/") return `<h3>Página de contato</h3>
+        ${field(p + "contactEyebrow", "Texto pequeno")}${field(p + "contactTitle", "Título", "textarea")}
+        ${field(p + "contactDescription", "Descrição", "textarea")}${field(p + "contactChannelsTitle", "Título dos canais")}
+        ${contactFields()}`;
+      if (currentPath === "/anuncie-seu-imovel/") return `<h3>Página Anuncie seu imóvel</h3>
+        ${field(p + "announceEyebrow", "Texto pequeno")}${field(p + "announceTitle", "Título", "textarea")}
+        ${field(p + "announceDescription", "Descrição", "textarea")}${field(p + "announceHowTitle", "Como funciona — título")}
+        ${field(p + "announceHowText", "Como funciona — texto", "textarea", { tall: true })}
+        ${field(p + "announceCtaTitle", "Chamada final — título")}${field(p + "announceCtaText", "Chamada final — texto", "textarea")}`;
+      if (currentPath === "/p/politica-de-privacidade/") return `<h3>Política de Privacidade</h3>
+        ${field(p + "privacyTitle", "Título")}${field(p + "privacyDescription", "Descrição SEO", "textarea")}
+        ${field(p + "privacyBody", "Texto completo", "textarea", { tall: true })}`;
+      if (currentPath === "/p/termos-de-uso/") return `<h3>Termos de Uso</h3>
+        ${field(p + "termsTitle", "Título")}${field(p + "termsDescription", "Descrição SEO", "textarea")}
+        ${field(p + "termsBody", "Texto completo", "textarea", { tall: true })}`;
+      if (currentPath === "/imoveis/") return `<h3>Página de imóveis</h3>
+        ${field(p + "propertiesEyebrow", "Texto pequeno")}${field(p + "propertiesTitle", "Título", "textarea")}${field(p + "propertiesDescription", "Descrição", "textarea")}`;
+      if (currentPath === "/imoveis-urbanos/") return `<h3>Página de imóveis urbanos</h3>
+        ${field(p + "urbanEyebrow", "Texto pequeno")}${field(p + "urbanTitle", "Título", "textarea")}${field(p + "urbanDescription", "Descrição", "textarea")}`;
+      if (currentPath === "/imoveis-rurais/") return `<h3>Página de imóveis rurais</h3>
+        ${field(p + "ruralEyebrow", "Texto pequeno")}${field(p + "ruralTitle", "Título", "textarea")}${field(p + "ruralDescription", "Descrição", "textarea")}
+        ${channelFields("rural", "Canal rural")}`;
+      return `<h3>Página inicial</h3><p class="hint">Clique no hero ou numa seção da prévia. Use a aba Blocos para adicionar, arrastar, duplicar, ocultar ou remover seções.</p>${heroFields()}`;
+    }
+    function seoFields() {
+      return `<h3>SEO básico</h3><p class="hint">Título e descrição que aparecem no Google e ao compartilhar.</p>
+        ${field("seo.homeTitle", "Home — título")}${field("seo.homeDescription", "Home — descrição", "textarea")}
+        ${field("seo.aboutTitle", "Sobre — título")}${field("seo.aboutDescription", "Sobre — descrição", "textarea")}
+        ${field("seo.contactTitle", "Contato — título")}${field("seo.contactDescription", "Contato — descrição", "textarea")}
+        ${field("seo.announceTitle", "Anuncie — título")}${field("seo.announceDescription", "Anuncie — descrição", "textarea")}
+        ${field("seo.propertiesTitle", "Imóveis — título")}${field("seo.propertiesDescription", "Imóveis — descrição", "textarea")}`;
+    }
+    function globalFields() {
+      return `<details class="editor-group" open><summary>Cores e fontes</summary>
+          ${field("primaryColor", "Cor principal", "color")}${field("secondaryColor", "Cor secundária", "color")}
+          ${field("accentColor", "Cor de destaque", "color")}${field("textColor", "Cor do texto", "color")}
+          ${field("backgroundColor", "Fundo do site", "color")}${field("surfaceColor", "Fundo claro das seções", "color")}
+          ${field("mutedColor", "Texto secundário", "color")}
+          ${field("fontFamily", "Fonte do texto", "select", { options: fontOptions })}
+          ${field("displayFont", "Fonte dos títulos", "select", { options: fontOptions })}
+          ${field("baseFontSize", "Tamanho base do texto (px)", "number", { min: 13, max: 22 })}
+          ${field("headingScale", "Tamanho dos títulos (%)", "number", { min: 75, max: 135 })}
+        </details>
+        <details class="editor-group"><summary>Espaçamentos e cantos</summary>
+          ${field("containerWidth", "Largura máxima do conteúdo (px)", "number", { min: 900, max: 1600 })}
+          ${field("sectionSpacing", "Espaçamento das seções (px)", "number", { min: 32, max: 140 })}
+          ${field("buttonRadius", "Arredondamento dos botões (px)", "number", { min: 0, max: 40 })}
+          ${field("cardRadius", "Arredondamento dos cards (px)", "number", { min: 0, max: 40 })}
+        </details>
+        <details class="editor-group"><summary>Identidade, cabeçalho e menu</summary>${headerFields()}</details>
+        <details class="editor-group"><summary>Rodapé e redes sociais</summary>${footerFields()}</details>
+        <details class="editor-group"><summary>Contatos e canais</summary>${contactFields()}</details>`;
+    }
+    function blocksPanel() {
+      const palette = [
+        ["text", "Texto"], ["image", "Imagem"], ["banner", "Banner"], ["button", "Botão / chamada"],
+        ["featured", "Imóveis em destaque"], ["categories", "Categorias"], ["testimonials", "Depoimentos"],
+        ["contact", "Contato / WhatsApp"], ["features", "Diferenciais"], ["rural", "Banner rural"],
+        ["announce", "Anuncie seu imóvel"], ["cta", "Chamada final"],
+      ];
+      const rows = appearance.blocks.map((block) => `
+        <div class="editor-block-row ${selectedId === "block-" + block.id ? "selected" : ""} ${block.visible ? "" : "hidden-block"}"
+          draggable="true" data-block-row="${esc(block.id)}" tabindex="0">
+          <span class="drag" title="Arraste para reordenar">⠿</span>
+          <span class="name"><strong>${esc(block.title || blockTypeNames[block.type])}</strong><span>${esc(blockTypeNames[block.type] || block.type)}${block.visible ? "" : " · oculto"}</span></span>
+          <button type="button" class="editor-mini" data-block-op="toggle" data-block-id="${esc(block.id)}" ${disabled}>${block.visible ? "Ocultar" : "Mostrar"}</button>
+          <button type="button" class="editor-mini" data-block-op="duplicate" data-block-id="${esc(block.id)}" ${disabled}>Duplicar</button>
+        </div>`).join("");
+      return `<h2>Blocos da página inicial</h2>
+        <p class="hint">Arraste os blocos aqui ou pela alça “Arrastar seção” na prévia real. Clique num bloco para editar e rolar até ele.</p>
+        ${rows}
+        <h3>Adicionar bloco pronto</h3>
+        <div class="editor-palette">${palette.map(([type, label]) => `<button type="button" data-add-block="${type}" ${disabled}>+ ${label}</button>`).join("")}</div>`;
+    }
+    function historyPanel() {
+      const rows = history.map((version) => `
+        <div class="editor-list-item">
+          <div class="editor-list-head"><strong>${esc(version.label || "Versão anterior")}</strong></div>
+          <p class="hint">${esc(new Date(version.createdAt).toLocaleString("pt-BR"))}</p>
+          <button type="button" class="editor-mini" data-restore="${esc(version.id)}" ${disabled}>Restaurar esta versão</button>
+        </div>`).join("");
+      return `<h2>Histórico e restauração</h2>
+        <p class="hint">Antes de cada publicação guardamos a versão anterior (até 20). Restaurar publica a versão escolhida e também guarda a atual no histórico.</p>
+        <button type="button" class="editor-add" data-restore="default" ${disabled}>Restaurar aparência padrão</button>
+        <h3>Versões anteriores</h3>${rows || `<p class="hint">Ainda não há versões anteriores.</p>`}`;
+    }
+    function elementPanel() {
+      let title = selectedLabel || (pageNames[currentPath] || "Página");
+      let body = "";
+      if (selectedId.startsWith("block-")) {
+        const block = appearance.blocks.find((item) => item.id === selectedId.slice(6));
+        title = block ? block.title : title;
+        body = blockEditor(block);
+      } else if (["header", "header-logo", "header-menu", "header-cta", "header-cta-menu"].includes(selectedId)) body = headerFields();
+      else if (selectedId.startsWith("footer")) body = footerFields();
+      else if (selectedId === "hero") body = heroFields();
+      else if (selectedId === "whatsapp-fab") body = contactFields();
+      else if (selectedId === "channel-urban") body = channelFields("urban", "Canal urbano");
+      else if (selectedId === "channel-rural") body = channelFields("rural", "Canal rural");
+      else body = pageFields();
+      return `<h2>${esc(title)}</h2><p class="hint">${esc(breadcrumb.textContent)}</p>${body}`;
+    }
+    function renderPanel() {
+      const tabs = [["element", "Elemento"], ["blocks", "Blocos"], ["global", "Global"], ["page", "Página"], ["history", "Histórico"]];
+      const content = activeTab === "blocks" ? blocksPanel()
+        : activeTab === "global" ? `<h2>Aparência global</h2>${globalFields()}`
+        : activeTab === "page" ? `<h2>${esc(pageNames[currentPath] || "Página")}</h2>${pageFields()}${seoFields()}`
+        : activeTab === "history" ? historyPanel()
+        : elementPanel();
+      panel.innerHTML = `<nav class="editor-tabs">${tabs.map(([id, label]) =>
+        `<button type="button" data-tab="${id}" class="${activeTab === id ? "active" : ""}">${label}</button>`).join("")}</nav>${content}`;
+    }
+    function selectBlock(id, goHome = false) {
+      selectedId = "block-" + id;
+      const block = appearance.blocks.find((item) => item.id === id);
+      selectedLabel = block ? `Página inicial > ${block.title}` : selectedLabel;
+      if (goHome && currentPath !== "/") {
+        currentPath = "/"; pageSelect.value = currentPath; reloadPreview();
+      } else {
+        postToPreview("select", { id: selectedId });
+      }
+      updateBreadcrumb(); renderPanel();
+    }
+    function newBlock(type) {
+      const id = `${type}-${Date.now().toString(36)}`;
+      const base = {
+        id, type, visible: true, eyebrow: "", title: blockTypeNames[type] || "Novo bloco",
+        description: "", text: "", imageUrl: "", imageAlt: "", buttonLabel: "", buttonHref: "",
+        align: "left", tone: "plain", limit: 6,
+      };
+      if (type === "text") Object.assign(base, { title: "Novo título", text: "Escreva aqui o texto desta seção." });
+      if (type === "image") Object.assign(base, { title: "Imagem em destaque", description: "Troque a imagem no painel lateral." });
+      if (type === "banner") Object.assign(base, { title: "Banner em destaque", description: "Texto do banner.", buttonLabel: "Saiba mais", buttonHref: "/contato/", tone: "navy" });
+      if (type === "button") Object.assign(base, { title: "Vamos conversar?", description: "Chamada para ação.", buttonLabel: "Falar agora", buttonHref: "/contato/", align: "center", tone: "soft" });
+      if (type === "featured") Object.assign(base, { eyebrow: "Seleção especial", title: "Imóveis em destaque", buttonLabel: "Ver todos os imóveis", buttonHref: "/imoveis/" });
+      if (type === "categories") Object.assign(base, { eyebrow: "Encontre do seu jeito", title: "O que você procura?" });
+      if (type === "testimonials") Object.assign(base, { eyebrow: "Quem conhece, recomenda", title: "Histórias de quem já encontrou seu lugar", tone: "soft" });
+      if (type === "contact") Object.assign(base, { eyebrow: "Fale com a gente", title: "Canais de atendimento" });
+      if (type === "features") Object.assign(base, { eyebrow: "Por que a Alto Araguaia", title: "Atendimento que conhece a região" });
+      if (type === "rural") Object.assign(base, { eyebrow: "Especialistas no campo", title: "Imóveis rurais é com a gente!", buttonLabel: "Falar com especialista" });
+      if (type === "announce") Object.assign(base, { eyebrow: "Anuncie seu imóvel", title: "Tem um imóvel para vender ou alugar?", buttonLabel: "Quero anunciar", buttonHref: "/anuncie-seu-imovel/", tone: "yellow" });
+      if (type === "cta") Object.assign(base, { eyebrow: "Fale com a gente", title: "Vamos conversar sobre o seu projeto?", buttonLabel: "Iniciar conversa", buttonHref: "/contato/", tone: "navy" });
+      return base;
+    }
+    function blockOperation(op, id) {
+      const index = appearance.blocks.findIndex((block) => block.id === id);
+      if (index < 0) return;
+      if (op === "up" && index > 0) [appearance.blocks[index - 1], appearance.blocks[index]] = [appearance.blocks[index], appearance.blocks[index - 1]];
+      if (op === "down" && index < appearance.blocks.length - 1) [appearance.blocks[index + 1], appearance.blocks[index]] = [appearance.blocks[index], appearance.blocks[index + 1]];
+      if (op === "toggle") appearance.blocks[index].visible = !appearance.blocks[index].visible;
+      if (op === "duplicate") {
+        const copy = structuredClone(appearance.blocks[index]);
+        copy.id = `${copy.type}-${Date.now().toString(36)}`;
+        copy.title = `${copy.title} (cópia)`;
+        appearance.blocks.splice(index + 1, 0, copy);
+        selectedId = "block-" + copy.id;
+      }
+      if (op === "remove") {
+        if (!confirm("Remover esta seção da página inicial? Você pode restaurar pelo histórico depois de publicar.")) return;
+        appearance.blocks.splice(index, 1);
+        selectedId = ""; selectedLabel = "";
+      }
+      queueSave(true); renderPanel();
+    }
+    panel.addEventListener("input", (event) => {
+      const input = event.target;
+      if (input.dataset.path) {
+        const value = input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) : input.value;
+        setPath(input.dataset.path, value);
+        const structural = input.type === "checkbox" || /\.(visible)$/.test(input.dataset.path) || /^(channels\.|footer|socialLinks|menuItems)/.test(input.dataset.path) || /(Url|Href)$/.test(input.dataset.path) || input.dataset.path === "heroAlign";
+        queueSave(structural);
+        if (input.type === "color") {
+          const sibling = input.parentElement?.querySelector('input[type="text"]');
+          if (sibling) sibling.value = input.value;
+        }
+      }
+      if (input.dataset.blockId && input.dataset.blockKey) {
+        const block = appearance.blocks.find((item) => item.id === input.dataset.blockId);
+        if (!block) return;
+        block[input.dataset.blockKey] = input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) : input.value;
+        queueSave(input.type === "checkbox" || ["limit", "tone", "align", "imageUrl", "buttonHref"].includes(input.dataset.blockKey));
+      }
     });
+    panel.addEventListener("change", async (event) => {
+      const input = event.target;
+      const uploadPath = input.dataset.uploadPath;
+      const uploadBlock = input.dataset.uploadBlock;
+      if (!uploadPath && !uploadBlock) return;
+      const file = input.files?.[0];
+      if (!file) return;
+      setStatus("Enviando imagem…");
+      const form = new FormData(); form.append("images", file);
+      const response = await fetch("/api/admin/media/upload/", { method: "POST", headers: { "x-csrf-token": csrf }, body: form });
+      const data = await response.json().catch(() => ({}));
+      const url = data.uploaded?.[0]?.url;
+      if (!response.ok || !url) { setStatus(data.errors?.[0] || data.error || "Não foi possível enviar a imagem."); return; }
+      if (uploadPath) setPath(uploadPath, url);
+      if (uploadBlock) {
+        const block = appearance.blocks.find((item) => item.id === uploadBlock);
+        if (block) block[input.dataset.uploadKey || "imageUrl"] = url;
+      }
+      queueSave(true); renderPanel();
+    });
+    panel.addEventListener("click", async (event) => {
+      const button = event.target.closest("button");
+      const row = event.target.closest("[data-block-row]");
+      if (row && !button) { selectBlock(row.dataset.blockRow, true); return; }
+      if (!button) return;
+      if (button.dataset.tab) { activeTab = button.dataset.tab; renderPanel(); return; }
+      if (button.dataset.addBlock) {
+        const block = newBlock(button.dataset.addBlock);
+        appearance.blocks.push(block);
+        selectedId = "block-" + block.id; selectedLabel = `Página inicial > ${block.title}`;
+        if (currentPath !== "/") { currentPath = "/"; pageSelect.value = "/"; }
+        queueSave(true); renderPanel(); return;
+      }
+      if (button.dataset.blockOp) { blockOperation(button.dataset.blockOp, button.dataset.blockId); return; }
+      if (button.dataset.listAdd) {
+        appearance[button.dataset.listAdd].push(JSON.parse(button.dataset.newItem));
+        queueSave(true); renderPanel(); return;
+      }
+      if (button.dataset.listDelete) {
+        appearance[button.dataset.listDelete].splice(Number(button.dataset.index), 1);
+        queueSave(true); renderPanel(); return;
+      }
+      if (button.dataset.listMove) {
+        const list = appearance[button.dataset.listMove];
+        const index = Number(button.dataset.index); const next = index + Number(button.dataset.dir);
+        if (next < 0 || next >= list.length) return;
+        [list[index], list[next]] = [list[next], list[index]];
+        queueSave(true); renderPanel(); return;
+      }
+      if (button.dataset.restore) {
+        const label = button.dataset.restore === "default" ? "a aparência padrão" : "esta versão";
+        if (!confirm(`Restaurar ${label}? Isso publica imediatamente e guarda a versão atual no histórico.`)) return;
+        setStatus("Restaurando…");
+        const response = await fetch("/api/admin/appearance/", {
+          method: "POST", headers: { "Content-Type": "application/json", "x-csrf-token": csrf },
+          body: JSON.stringify({ action: "restore", version: button.dataset.restore }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) { setStatus(data.error || "Não foi possível restaurar."); return; }
+        appearance = data.draft; published = data.published; history = data.history || history;
+        selectedId = ""; selectedLabel = ""; renderPanel(); reloadPreview(); updateBreadcrumb();
+      }
+    });
+    let draggedBlockId = "";
+    panel.addEventListener("dragstart", (event) => {
+      const row = event.target.closest("[data-block-row]");
+      if (row) { draggedBlockId = row.dataset.blockRow; event.dataTransfer.setData("text/plain", draggedBlockId); }
+    });
+    panel.addEventListener("dragover", (event) => {
+      if (event.target.closest("[data-block-row]")) event.preventDefault();
+    });
+    panel.addEventListener("drop", (event) => {
+      const row = event.target.closest("[data-block-row]");
+      if (!row || !draggedBlockId || row.dataset.blockRow === draggedBlockId) return;
+      event.preventDefault();
+      const from = appearance.blocks.findIndex((block) => block.id === draggedBlockId);
+      const [moved] = appearance.blocks.splice(from, 1);
+      const to = appearance.blocks.findIndex((block) => block.id === row.dataset.blockRow);
+      appearance.blocks.splice(to, 0, moved);
+      selectedId = "block-" + moved.id;
+      queueSave(true); renderPanel();
+    });
+    pageSelect.addEventListener("change", () => {
+      currentPath = pageSelect.value; selectedId = ""; selectedLabel = "";
+      reloadPreview(); updateBreadcrumb(); renderPanel();
+    });
+    document.querySelectorAll("[data-device]").forEach((button) => button.addEventListener("click", () => {
+      document.querySelectorAll("[data-device]").forEach((item) => item.classList.toggle("active", item === button));
+      frameShell.className = "editor-frame-shell" + (button.dataset.device === "desktop" ? "" : " " + button.dataset.device);
+      setTimeout(() => postToPreview("device-changed"), 280);
+    }));
+    document.getElementById("editor-reload").addEventListener("click", reloadPreview);
+    document.getElementById("editor-publish").addEventListener("click", async () => {
+      if (!canEdit) return;
+      clearTimeout(saveTimer);
+      if (!(await saveDraft())) return;
+      setStatus("Publicando…");
+      const response = await fetch("/api/admin/appearance/", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-csrf-token": csrf },
+        body: JSON.stringify({ action: "publish", appearance }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { setStatus(data.error || "Não foi possível publicar."); return; }
+      appearance = data.draft; published = data.published; history = data.history || history;
+      renderPanel(); reloadPreview(); updateBreadcrumb();
+      setStatus("Publicado! O site real já está com estas alterações.");
+    });
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin || event.data?.source !== "alto-editor-preview") return;
+      const data = event.data;
+      if (data.type === "ready") {
+        currentPath = data.path || currentPath;
+        if ([...pageSelect.options].some((option) => option.value === currentPath)) pageSelect.value = currentPath;
+        postToPreview("apply-draft", { appearance, selectedId });
+        updateBreadcrumb();
+      }
+      if (data.type === "select") {
+        selectedId = data.id || "";
+        selectedLabel = data.breadcrumb || data.label || "";
+        if (data.path) currentPath = data.path;
+        updateBreadcrumb();
+        if (activeTab === "element" || activeTab === "blocks") renderPanel();
+      }
+      if (data.type === "navigate") {
+        const url = new URL(data.path, window.location.origin);
+        currentPath = url.pathname; selectedId = ""; selectedLabel = "";
+        if ([...pageSelect.options].some((option) => option.value === currentPath)) pageSelect.value = currentPath;
+        reloadPreview(); updateBreadcrumb(); renderPanel();
+      }
+      if (data.type === "reorder-block") {
+        const from = appearance.blocks.findIndex((block) => block.id === data.draggedId);
+        if (from < 0) return;
+        const [moved] = appearance.blocks.splice(from, 1);
+        let to = appearance.blocks.findIndex((block) => block.id === data.targetId);
+        if (data.after) to += 1;
+        appearance.blocks.splice(to, 0, moved);
+        selectedId = "block-" + moved.id;
+        queueSave(true); renderPanel();
+      }
+      if (data.type === "needs-reload") { selectedId = data.selectedId || selectedId; saveDraft(true); }
+    });
+    renderPanel();
+    updateBreadcrumb();
   </script>
 </AdminLayout>

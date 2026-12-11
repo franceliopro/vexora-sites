@@ -14,6 +14,8 @@ const CSRF_COOKIE = "aa_csrf";
 const SESSION_DAYS = 7;
 // Cloudflare Workers/Pages rejeita PBKDF2 acima de 100.000 iterações.
 const PBKDF2_ITERATIONS = 100_000;
+export const MIN_PASSWORD_LENGTH = 8;
+export const passwordTooShort = (password: string) => password.length < MIN_PASSWORD_LENGTH;
 
 function bytesToBase64(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes));

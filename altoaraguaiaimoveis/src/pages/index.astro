@@ -11,78 +11,96 @@ import FeatureGrid from "../components/FeatureGrid.astro";
 import Testimonials from "../components/Testimonials.astro";
 import AnnounceCta from "../components/AnnounceCta.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { site } from "../data/site.config";
-
+import { whatsappHref } from "../lib/config";
 import { publicFeatured, searchFacets } from "../lib/server/fallback";
 import { getAppearance } from "../lib/server/settings";
-const [featured, facets, appearance] = await Promise.all([publicFeatured(8), searchFacets(), getAppearance()]);
-const order = appearance.homeSectionsOrder.split(",").map((item) => item.trim());
-const orderOf = (key: string) => { const index = order.indexOf(key); return index < 0 ? 99 : index; };
+import { currentAdmin } from "../lib/server/auth";
+import { hasPermission } from "../lib/server/permissions";
+const [featured, facets, appearance] = await Promise.all([publicFeatured(24), searchFacets(), getAppearance(Astro.request)]);
+const editorUser = Astro.url.searchParams.get("editor") === "1" ? await currentAdmin(Astro.request) : null;
+const editorMode = Boolean(editorUser && await hasPermission(editorUser, "appearance", "view"));
+const blocks = appearance.blocks.filter((block) => block.visible || editorMode);
+const channelCards = [appearance.channels.urban, appearance.channels.rural].filter((channel) => channel.visible);
 ---
-
 <BaseLayout>
-  <style>#conteudo{display:flex;flex-direction:column}#conteudo>*{order:50}</style>
-  <Hero title={appearance.heroTitle} description={appearance.heroDescription}>
-    <SearchPanel variant="hero" cities={facets.cities} types={facets.types} neighborhoods={facets.neighborhoods} customFields={facets.customFields} />
+  <Hero appearance={appearance}>
+    {appearance.showHeroSearch && <SearchPanel variant="hero" cities={facets.cities} types={facets.types} neighborhoods={facets.neighborhoods} customFields={facets.customFields} />}
   </Hero>
-
-  {appearance.bannerTitle && (
-    <section class="container" style="margin-top:28px">
-      <a href={appearance.bannerHref || "#"} style="display:block;border-radius:18px;overflow:hidden;background:var(--navy);color:#fff;padding:28px;text-decoration:none">
-        {appearance.bannerImageUrl && <img src={appearance.bannerImageUrl} alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px" />}
-        <h2>{appearance.bannerTitle}</h2><p>{appearance.bannerText}</p>
-      </a>
-    </section>
-  )}
-  {appearance.showCategories && <div style={`order:${orderOf("categorias")}`}>
-  <Section
-    id="tipos"
-    eyebrow="O que você procura?"
-    title="Encontre o espaço ideal para o seu próximo capítulo"
-    description="Casas, apartamentos, imóveis comerciais e propriedades no campo."
-  >
-    <CategoryGrid />
-  </Section></div>}
-
-  {appearance.showFeatured && <div style={`order:${orderOf("destaques")}`}><Section
-    id="destaques"
-    tone="soft"
-    eyebrow="Imóveis em destaque"
-    title="Oportunidades em Alto Araguaia e região"
-    description="Compare metragem, quartos, vagas e localização antes de conversar."
-  >
-    <div class="property-grid" data-property-grid>
-      {featured.map((property) => <PropertyCard property={property} />)}
+  {blocks.map((block) => (
+    <div data-editor-id={`block-${block.id}`} data-editor-block={block.id}
+      data-editor-label={`Página inicial > ${block.title}`}
+      data-editor-breadcrumb={`Página inicial > ${block.title}`}
+      data-editor-hidden={String(!block.visible)}>
+      {block.type === "categories" && (
+        <Section id="tipos" tone={block.tone} eyebrow={block.eyebrow} title={block.title} description={block.description} blockFields>
+          <CategoryGrid items={appearance.categories} />
+        </Section>
+      )}
+      {block.type === "featured" && (
+        <Section id="destaques" tone={block.tone} eyebrow={block.eyebrow} title={block.title} description={block.description} blockFields>
+          <div class="property-grid" data-property-grid>
+            {featured.slice(0, block.limit).map((property) => <PropertyCard property={property} />)}
+          </div>
+          {block.buttonLabel && <div class="section-actions"><a class="btn btn-navy" href={block.buttonHref || "/imoveis/"}><span data-editor-block-field="buttonLabel">{block.buttonLabel}</span> <span aria-hidden="true">→</span></a></div>}
+        </Section>
+      )}
+      {block.type === "rural" && <RuralBanner appearance={appearance} block={block} />}
+      {block.type === "benefits" && <Section id="beneficios" tone={block.tone}><Benefits block={block} items={appearance.features} /></Section>}
+      {block.type === "features" && (
+        <Section id="diferenciais" tone={block.tone} eyebrow={block.eyebrow} title={block.title} description={block.description} blockFields>
+          <FeatureGrid items={appearance.features} />
+          {block.buttonLabel && <div class="section-actions"><a class="btn btn-outline" href={block.buttonHref || "/sobre/"} data-editor-block-field="buttonLabel">{block.buttonLabel}</a></div>}
+        </Section>
+      )}
+      {block.type === "testimonials" && (
+        <Section id="depoimentos" tone={block.tone} eyebrow={block.eyebrow} title={block.title} description={block.description} blockFields>
+          <div id="vozes"><Testimonials items={appearance.testimonials} /></div>
+        </Section>
+      )}
+      {block.type === "announce" && <AnnounceCta block={block} />}
+      {block.type === "cta" && <CtaBand appearance={appearance} block={block} />}
+      {block.type === "banner" && (
+        <section class="container" style="margin-top:28px">
+          <a href={block.buttonHref || "#"} style="display:block;border-radius:var(--radius);overflow:hidden;background:var(--navy);color:#fff;padding:28px;text-decoration:none">
+            {block.imageUrl && <img src={block.imageUrl} alt={block.imageAlt} style="width:100%;max-height:320px;object-fit:cover;border-radius:12px" />}
+            {block.eyebrow && <span class="eyebrow" data-editor-block-field="eyebrow">{block.eyebrow}</span>}
+            <h2 style="color:#fff" data-editor-block-field="title">{block.title}</h2>
+            <p data-editor-block-field="description">{block.description}</p>
+            {block.buttonLabel && <span class="btn btn-yellow" data-editor-block-field="buttonLabel">{block.buttonLabel}</span>}
+          </a>
+        </section>
+      )}
+      {(block.type === "text" || block.type === "image" || block.type === "button") && (
+        <section class:list={["section", `tone-${block.tone}`, "editor-custom-block", { "align-center": block.align === "center" }]}>
+          <div class="container">
+            {block.imageUrl && <img class="custom-image" src={block.imageUrl} alt={block.imageAlt} />}
+            <div class="section-head">
+              {block.eyebrow && <span class="eyebrow" data-editor-block-field="eyebrow">{block.eyebrow}</span>}
+              {block.title && <h2 data-editor-block-field="title">{block.title}</h2>}
+              {block.description && <p data-editor-block-field="description">{block.description}</p>}
+            </div>
+            {block.text && <div class="custom-copy" data-editor-block-field="text">{block.text}</div>}
+            {block.buttonLabel && <div class="section-actions"><a class="btn btn-navy" href={block.buttonHref || "#"} data-editor-block-field="buttonLabel">{block.buttonLabel}</a></div>}
+          </div>
+        </section>
+      )}
+      {block.type === "contact" && (
+        <Section tone={block.tone} eyebrow={block.eyebrow} title={block.title} description={block.description} blockFields>
+          <div class="editor-contact-grid">
+            {channelCards.map((channel) => {
+              const href = whatsappHref(channel.whatsapp, `Olá! Gostaria de falar sobre ${channel.label.toLowerCase()}.`);
+              return (
+                <article class="channel-card">
+                  <h3>{channel.label}</h3><p>{channel.description}</p>
+                  <div class="info-row"><span class="info-label">Telefone</span><strong>{channel.phone}</strong></div>
+                  {href && <div class="info-row"><span class="info-label">WhatsApp</span><strong><a href={href} target="_blank" rel="noopener noreferrer">Iniciar conversa</a></strong></div>}
+                  {channel.email && <div class="info-row"><span class="info-label">E-mail</span><strong>{channel.email}</strong></div>}
+                </article>
+              );
+            })}
+          </div>
+        </Section>
+      )}
     </div>
-    <div class="section-actions">
-      <a class="btn btn-navy" href="/imoveis/">Ver todos os imóveis <span aria-hidden="true">→</span></a>
-    </div>
-  </Section></div>}
-
-  {appearance.showRuralBanner && <div style={`order:${orderOf("rural")}`}><RuralBanner /></div>}
-
-  {appearance.showBenefits && <div style={`order:${orderOf("beneficios")}`}><Section id="beneficios" tone="soft"><Benefits /></Section></div>}
-
-  <Section
-    id="diferenciais"
-    eyebrow="Por que escolher a gente"
-    title="Conhecimento local. Atendimento de verdade."
-    description="Cada etapa é acompanhada por quem conhece a região e entende o seu momento."
-  >
-    <FeatureGrid items={site.features} />
-    <div class="section-actions">
-      <a class="btn btn-outline" href="/sobre/">Conheça nossa história</a>
-    </div>
-  </Section>
-
-  {appearance.showTestimonials && <div style={`order:${orderOf("depoimentos")}`}><Section id="depoimentos" tone="soft" eyebrow="Quem confiou na gente" title="Histórias que começaram aqui"><div id="vozes"><Testimonials /></div></Section></div>}
-
-  {appearance.showAnnounce && <div style={`order:${orderOf("anuncie")}`}><AnnounceCta /></div>}
-
-  <CtaBand
-    title="Encontrou algo que gostou?"
-    description="Fale com a equipe e tire suas dúvidas sobre o imóvel e a região."
-    label="Ir para contato"
-    href="/contato/"
-  />
+  ))}
 </BaseLayout>

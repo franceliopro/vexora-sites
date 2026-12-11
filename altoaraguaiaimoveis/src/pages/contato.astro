@@ -2,69 +2,48 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumb from "../components/Breadcrumb.astro";
 import ContactForm from "../components/ContactForm.astro";
-import { site } from "../data/site.config";
 import { whatsappHref } from "../lib/config";
-
-const channels = site.channels.map((channel) => ({
-  ...channel,
-  href: whatsappHref(channel.whatsapp, `Olá! Gostaria de falar sobre ${channel.label.toLowerCase()}.`),
+import { getAppearance } from "../lib/server/settings";
+const appearance = await getAppearance(Astro.request);
+const page = appearance.pages;
+const channels = [
+  { key: "urban", ...appearance.channels.urban },
+  { key: "rural", ...appearance.channels.rural },
+].filter((channel) => channel.visible).map((channel) => ({
+  ...channel, href: whatsappHref(channel.whatsapp, `Olá! Gostaria de falar sobre ${channel.label.toLowerCase()}.`),
 }));
 ---
-
-<BaseLayout title={`Contato | ${site.name}`} description={`Fale com ${site.name} em Alto Araguaia e região.`}>
-  <section class="page-hero">
+<BaseLayout>
+  <section class="page-hero" data-editor-id="page-contact-hero" data-editor-label="Contato > Título da página" data-editor-breadcrumb="Contato > Título">
     <div class="container">
       <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Contato", href: "/contato/" }]} />
-      <span class="eyebrow">Contato</span>
-      <h1>Vamos conversar?</h1>
-      <p>Conte o que você precisa. Retornamos pelo canal informado.</p>
+      <span class="eyebrow" data-editor-text="pages.contactEyebrow">{page.contactEyebrow}</span>
+      <h1 data-editor-text="pages.contactTitle">{page.contactTitle}</h1>
+      <p data-editor-text="pages.contactDescription">{page.contactDescription}</p>
     </div>
   </section>
-
   <section class="section">
     <div class="container grid cols-2 contact-layout">
-      <ContactForm heading="Envie sua mensagem" />
-
-      <aside aria-label="Canais de atendimento">
-        <h2>Canais de atendimento</h2>
+      <ContactForm heading="Envie sua mensagem" appearance={appearance} />
+      <aside aria-label="Canais de atendimento" data-editor-id="page-contact-channels" data-editor-label="Contato > Canais urbano e rural" data-editor-breadcrumb="Contato > Canais">
+        <h2 data-editor-text="pages.contactChannelsTitle">{page.contactChannelsTitle}</h2>
         <div class="channel-grid">
-          {
-            channels.map(
-              (channel) =>
-                channel.href && (
-                  <div class="channel-card">
-                    <h3>{channel.label}</h3>
-                    <p>{channel.description}</p>
-                    <div class="info-row">
-                      <span class="info-label">Telefone</span>
-                      <strong>{channel.phone}</strong>
-                    </div>
-                    <div class="info-row">
-                      <span class="info-label">WhatsApp</span>
-                      <strong>
-                        <a href={channel.href} target="_blank" rel="noopener noreferrer">Iniciar conversa</a>
-                      </strong>
-                    </div>
-                  </div>
-                ),
-            )
-          }
+          {channels.map((channel) => (
+            <div class="channel-card" data-editor-id={`channel-${channel.key}`} data-editor-label={`Contato > ${channel.label}`} data-editor-breadcrumb={`Contato > ${channel.label}`}>
+              <h3 data-editor-text={`channels.${channel.key}.label`}>{channel.label}</h3>
+              <p data-editor-text={`channels.${channel.key}.description`}>{channel.description}</p>
+              <div class="info-row"><span class="info-label">Telefone</span><strong data-editor-text={`channels.${channel.key}.phone`}>{channel.phone}</strong></div>
+              {channel.href && <div class="info-row"><span class="info-label">WhatsApp</span><strong><a href={channel.href} target="_blank" rel="noopener noreferrer">Iniciar conversa</a></strong></div>}
+              {channel.email && <div class="info-row"><span class="info-label">E-mail</span><strong data-editor-text={`channels.${channel.key}.email`}>{channel.email}</strong></div>}
+              {channel.address && <div class="info-row"><span class="info-label">Endereço</span><strong data-editor-text={`channels.${channel.key}.address`}>{channel.address}</strong></div>}
+              {channel.hours && <div class="info-row"><span class="info-label">Atendimento</span><strong data-editor-text={`channels.${channel.key}.hours`}>{channel.hours}</strong></div>}
+              {channel.creci && <div class="info-row"><span class="info-label">CRECI</span><strong data-editor-text={`channels.${channel.key}.creci`}>{channel.creci}</strong></div>}
+            </div>
+          ))}
         </div>
-
-        <div class="info-row">
-          <span class="info-label">Endereço</span>
-          <strong>{site.address}</strong>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Atendimento</span>
-          <strong>{site.hours}</strong>
-        </div>
-        {site.creci && (
-          <div class="info-row">
-            <span class="info-label">CRECI</span>
-            <strong>{site.creci}</strong>
-          </div>
-        )}
+        <div class="info-row"><span class="info-label">Endereço geral</span><strong data-editor-text="address">{appearance.address}</strong></div>
+        <div class="info-row"><span class="info-label">Atendimento</span><strong data-editor-text="hours">{appearance.hours}</strong></div>
+        {appearance.creci && <div class="info-row"><span class="info-label">CRECI</span><strong data-editor-text="creci">{appearance.creci}</strong></div>}
       </aside>
     </div>
   </section>

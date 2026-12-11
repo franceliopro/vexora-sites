@@ -1,61 +1,51 @@
 ---
 import { site } from "../data/site.config";
 import { whatsappHref } from "../lib/config";
-
 interface Props { appearance?: any }
 const { appearance } = Astro.props;
 const year = new Date().getFullYear();
-const channels = site.channels.map((channel) => ({
-  ...channel,
-  href: whatsappHref(channel.whatsapp, `Olá! Gostaria de falar sobre ${channel.label.toLowerCase()}.`),
-}));
+const channels = appearance?.channels
+  ? [appearance.channels.urban, appearance.channels.rural].filter((channel: any) => channel.visible !== false)
+  : site.channels;
+const footerLinks = (appearance?.footerLinks || []).map((item: any, index: number) => ({ item, index })).filter(({ item }: any) => item.visible !== false);
+const social = (appearance?.socialLinks || []).map((item: any, index: number) => ({ item, index })).filter(({ item }: any) => item.visible !== false);
 ---
-
-<footer class="site-footer" id="contato">
+<footer class="site-footer" id="contato" data-editor-id="footer" data-editor-label="Rodapé" data-editor-breadcrumb="Site > Rodapé">
   <div class="container footer-grid">
-    <div class="footer-brand">
-      <a href="/" aria-label="Alto Araguaia Imóveis — início">
-        <img src={appearance?.logoUrl || "/logo.svg"} alt="Alto Araguaia Imóveis" width="180" height="38" />
+    <div class="footer-brand" data-editor-id="footer-brand" data-editor-label="Rodapé > Logo e texto" data-editor-breadcrumb="Site > Rodapé > Logo e texto">
+      <a href="/" aria-label={`${appearance?.siteName || site.name} — início`}>
+        <img src={appearance?.logoUrl || "/logo.svg"} alt={appearance?.siteName || site.name} data-editor-src="logoUrl" />
       </a>
-<p>{appearance?.footerText || "Seu próximo capítulo começa aqui."}</p>
+      <p data-editor-text="footerText">{appearance?.footerText || "Seu próximo capítulo começa aqui."}</p>
+      {appearance?.showFooterSocial !== false && social.length > 0 && (
+        <div class="footer-social" data-editor-id="footer-social" data-editor-label="Rodapé > Redes sociais" data-editor-breadcrumb="Site > Rodapé > Redes sociais">
+          {social.map(({ item, index }: any) => <a href={item.href} target="_blank" rel="noopener noreferrer" data-editor-text={`socialLinks.${index}.label`} data-editor-href={`socialLinks.${index}.href`}>{item.label}</a>)}
+        </div>
+      )}
     </div>
-
-    <div>
-      <h2>Encontre seu imóvel</h2>
-      <a href="/?purpose=comprar#imoveis">Comprar imóvel</a>
-      <a href="/?purpose=alugar#imoveis">Alugar imóvel</a>
-      <a href="/imoveis-rurais/">Imóveis rurais</a>
-      <a href="/anuncie-seu-imovel/">Anuncie seu imóvel</a>
+    <div data-editor-id="footer-links" data-editor-label="Rodapé > Links" data-editor-breadcrumb="Site > Rodapé > Links">
+      <h2 data-editor-text="footerLinksTitle">{appearance?.footerLinksTitle || "Encontre seu imóvel"}</h2>
+      {footerLinks.map(({ item, index }: any) => <a href={item.href} data-editor-text={`footerLinks.${index}.label`} data-editor-href={`footerLinks.${index}.href`}>{item.label}</a>)}
     </div>
-
-    <div>
-      <h2>Fale com a gente</h2>
-      {
-        channels.map(
-          (channel) =>
-            channel.href && (
-              <a href={channel.href} target="_blank" rel="noopener noreferrer">
-                {channel.label} · {channel.phone}
-              </a>
-            ),
-        )
-      }
+    <div data-editor-id="footer-contact" data-editor-label="Rodapé > Contatos" data-editor-breadcrumb="Site > Rodapé > Contatos">
+      <h2 data-editor-text="footerContactTitle">{appearance?.footerContactTitle || "Fale com a gente"}</h2>
+      {appearance?.showFooterChannels !== false && channels.map((channel: any) => {
+        const href = whatsappHref(channel.whatsapp, `Olá! Gostaria de falar sobre ${channel.label.toLowerCase()}.`);
+        return href && <a href={href} target="_blank" rel="noopener noreferrer">{channel.label} · {channel.phone}</a>;
+      })}
       <a href="/contato/">Enviar mensagem</a>
       <div class="footer-hours">
         <strong>Atendimento</strong>
-        <span>{appearance?.address || site.address}</span>
-        <span>{appearance?.hours || site.hours}</span>
-        <span>{appearance?.phone || site.phone}</span>
-        {appearance?.creci && <span>CRECI: {appearance.creci}</span>}
+        <span data-editor-text="address">{appearance?.address || site.address}</span>
+        <span data-editor-text="hours">{appearance?.hours || site.hours}</span>
+        <span data-editor-text="phone">{appearance?.phone || site.phone}</span>
+        {appearance?.email && <a href={`mailto:${appearance.email}`} data-editor-text="email">{appearance.email}</a>}
+        {appearance?.creci && <span>CRECI: <span data-editor-text="creci">{appearance.creci}</span></span>}
       </div>
     </div>
   </div>
-
   <div class="container footer-bottom">
-    <span>© {year} Alto Araguaia Imóveis. Todos os direitos reservados.</span>
-    <span>
-      <a href="/p/politica-de-privacidade/">Privacidade</a>
-      <a href="/p/termos-de-uso/">Termos de uso</a>
-    </span>
+    <span>© {year} <span data-editor-text="siteName">{appearance?.siteName || site.name}</span>. <span data-editor-text="footerCopyright">{appearance?.footerCopyright || "Todos os direitos reservados."}</span></span>
+    <span><a href="/p/politica-de-privacidade/">Privacidade</a><a href="/p/termos-de-uso/">Termos de uso</a></span>
   </div>
 </footer>

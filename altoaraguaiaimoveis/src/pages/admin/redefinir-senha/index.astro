@@ -5,7 +5,7 @@ import AdminLayout from "../../../layouts/AdminLayout.astro";
   <h1>Definir nova senha</h1>
   <p class="admin-lead">Este link é único e expira em 24 horas.</p>
   <form class="admin-form admin-card" data-reset-form>
-    <label class="admin-field">Nova senha<input name="password" type="password" minlength="12" required autocomplete="new-password" /><small>Mínimo de 12 caracteres.</small></label>
+    <label class="admin-field">Nova senha<input name="password" type="password" minlength="8" required autocomplete="new-password" /><small>Mínimo de 8 caracteres.</small></label>
     <button class="admin-button" type="submit">Salvar senha</button>
     <p class="admin-status" data-status role="status"></p>
   </form>

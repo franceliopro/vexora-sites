@@ -73,7 +73,7 @@ test("admin exige login e APIs de escrita exigem CSRF", () => {
 test("CRECI vazio não aparece no rodapé nem no contato", () => {
   assert.ok(read("src/data/site.config.ts").includes('creci: ""'));
   assert.ok(read("src/components/Footer.astro").includes("{appearance?.creci &&"));
-  assert.ok(read("src/pages/contato.astro").includes("{site.creci &&"));
+  assert.ok(read("src/pages/contato.astro").includes("{appearance.creci &&"));
 });
 
 test("usuário comum só gerencia próprios imóveis/imagens e admin gerencia todos", async () => {
@@ -102,7 +102,7 @@ test("super admin concede módulos/escopos e cadastros/aparência/backup são ed
   const permissions = read("src/lib/server/permissions.ts");
   assert.match(permissions, /super_admin/);
   assert.match(permissions, /matchesScopes/);
-  assert.match(read("src/pages/admin/aparencia/index.astro"), /data-preview/);
+  assert.match(read("src/pages/admin/aparencia/index.astro"), /editor-frame/);
   assert.match(read("src/pages/api/admin/backup/index.ts"), /backup.*export/);
   assert.doesNotMatch(read("src/pages/api/admin/backup/index.ts"), /password_hash|ADMIN_SETUP_TOKEN/);
 });

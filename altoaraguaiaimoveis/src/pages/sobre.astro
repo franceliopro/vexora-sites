@@ -1,45 +1,33 @@
 ---
-import { getCollection, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumb from "../components/Breadcrumb.astro";
 import CtaBand from "../components/CtaBand.astro";
 import FeatureGrid from "../components/FeatureGrid.astro";
-import { site } from "../data/site.config";
-
-const pages = await getCollection("pages");
-const entry = pages.find((item) => item.id === "sobre");
-const Content = entry ? (await render(entry)).Content : null;
-const title = entry?.data.title ?? "Sobre nós";
-const description = entry?.data.description;
+import RichText from "../components/RichText.astro";
+import { getAppearance } from "../lib/server/settings";
+const appearance = await getAppearance(Astro.request);
+const page = appearance.pages;
 ---
-
-<BaseLayout title={`${title} | ${site.name}`} description={description}>
-  <section class="page-hero">
+<BaseLayout>
+  <section class="page-hero" data-editor-id="page-about-hero" data-editor-label="Sobre nós > Título da página" data-editor-breadcrumb="Sobre nós > Título">
     <div class="container">
       <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Sobre nós", href: "/sobre/" }]} />
-      <span class="eyebrow">Sobre nós</span>
-      <h1>{title}</h1>
-      <p>{description}</p>
+      <span class="eyebrow" data-editor-text="pages.aboutEyebrow">{page.aboutEyebrow}</span>
+      <h1 data-editor-text="pages.aboutTitle">{page.aboutTitle}</h1>
+      <p data-editor-text="pages.aboutDescription">{page.aboutDescription}</p>
     </div>
   </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="prose">
-        {Content && <Content />}
-      </div>
-    </div>
+  <section class="section" data-editor-id="page-about-body" data-editor-label="Sobre nós > Texto institucional" data-editor-breadcrumb="Sobre nós > Texto">
+    <div class="container"><div class="prose"><RichText text={page.aboutBody} editorPath="pages.aboutBody" /></div></div>
   </section>
-
-  <section class="section tone-soft">
+  <section class="section tone-soft" data-editor-id="page-about-features" data-editor-label="Sobre nós > Diferenciais" data-editor-breadcrumb="Sobre nós > Diferenciais">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">Nosso jeito de trabalhar</span>
-        <h2>Presença local em cada decisão</h2>
+        <span class="eyebrow" data-editor-text="pages.aboutFeaturesEyebrow">{page.aboutFeaturesEyebrow}</span>
+        <h2 data-editor-text="pages.aboutFeaturesTitle">{page.aboutFeaturesTitle}</h2>
       </div>
-      <FeatureGrid items={site.features} />
+      <FeatureGrid items={appearance.features} />
     </div>
   </section>
-
-  <CtaBand />
+  <CtaBand appearance={appearance} />
 </BaseLayout>

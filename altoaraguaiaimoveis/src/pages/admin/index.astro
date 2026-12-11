@@ -3,7 +3,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 import { currentAdmin } from "../../lib/server/auth";
 import { dashboardStats, databaseReady } from "../../lib/server/db";
 import { getEnv } from "../../lib/server/env";
-import { site } from "../../data/site.config";
+import { getPublishedAppearance } from "../../lib/server/settings";
 import { hasPermission } from "../../lib/server/permissions";
 
 const user = await currentAdmin(Astro.request);
@@ -13,7 +13,8 @@ const canFields = await hasPermission(user, "custom_fields", "manage");
 const ready = await databaseReady();
 const stats = ready ? await dashboardStats(user) : {};
 const env = await getEnv();
-const ruralPlaceholder = site.channels.some((channel) => channel.whatsapp.includes("999990000"));
+const appearance = await getPublishedAppearance();
+const ruralPlaceholder = appearance.channels.rural.whatsapp.includes("999990000") || appearance.channels.rural.phone.includes("99999-0000");
 ---
 
 <AdminLayout title="Início" user={user}>
@@ -21,7 +22,7 @@ const ruralPlaceholder = site.channels.some((channel) => channel.whatsapp.includ
   <p class="admin-lead">Aqui você controla os imóveis do site sem mexer em código.</p>
   {!ready && <div class="admin-alert error">O banco D1 não respondeu. Verifique o binding e as migrations.</div>}
   {!env.MEDIA && <div class="admin-alert warn"><strong>Imagens em modo temporário:</strong> o R2 ainda não está habilitado nesta conta Cloudflare. Uploads de até 1,8 MB ficam no D1; habilite o R2 para fotos maiores e armazenamento definitivo.</div>}
-  {ruralPlaceholder && <div class="admin-alert warn"><strong>Telefone rural para conferir:</strong> o número atual parece provisório. Atualize o canal rural quando tiver o número correto.</div>}
+  {ruralPlaceholder && <div class="admin-alert warn"><strong>Telefone rural para conferir:</strong> o número atual parece provisório. Atualize o canal rural quando tiver o número correto. <a href="/admin/aparencia/?page=/contato/&select=channel-rural"><strong>Abrir editor no canal rural</strong></a></div>}
   <div class="admin-grid">
     <div class="admin-stat"><strong>{stats.properties || 0}</strong><span>{user.role === "editor" ? "Meus imóveis" : "Imóveis cadastrados"}</span></div>
     <div class="admin-stat"><strong>{stats.published || 0}</strong><span>Publicados no site</span></div>

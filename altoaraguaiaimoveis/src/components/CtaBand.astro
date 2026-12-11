@@ -1,29 +1,20 @@
 ---
 import { site } from "../data/site.config";
 import { whatsappHref } from "../lib/config";
-
-interface Props {
-  title?: string;
-  description?: string;
-  label?: string;
-  href?: string;
-}
-
-const {
-  title = "Vamos conversar sobre o seu projeto?",
-  description = site.description,
-  label = "Iniciar conversa",
-  href = whatsappHref(site.whatsapp, site.whatsappMessage) ?? "/contato/",
-} = Astro.props;
+interface Props { title?: string; description?: string; label?: string; href?: string; appearance?: any; block?: any }
+const { appearance, block } = Astro.props;
+const title = Astro.props.title ?? block?.title ?? "Vamos conversar sobre o seu projeto?";
+const description = Astro.props.description ?? block?.description ?? site.description;
+const label = Astro.props.label ?? block?.buttonLabel ?? "Iniciar conversa";
+const href = Astro.props.href ?? block?.buttonHref ?? whatsappHref(appearance?.whatsapp || site.whatsapp, appearance?.whatsappMessage || site.whatsappMessage) ?? "/contato/";
 ---
-
 <section class="section tone-navy" aria-labelledby="cta-title">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Fale com a gente</span>
-      <h2 id="cta-title">{title}</h2>
-      <p>{description}</p>
+      <span class="eyebrow" data-editor-block-field="eyebrow">{block?.eyebrow || "Fale com a gente"}</span>
+      <h2 id="cta-title" data-editor-block-field="title">{title}</h2>
+      <p data-editor-block-field="description">{description}</p>
     </div>
-    <a class="btn btn-yellow" href={href}>{label} <span aria-hidden="true">→</span></a>
+    <a class="btn btn-yellow" href={href}><span data-editor-block-field="buttonLabel">{label}</span> <span aria-hidden="true">→</span></a>
   </div>
 </section>

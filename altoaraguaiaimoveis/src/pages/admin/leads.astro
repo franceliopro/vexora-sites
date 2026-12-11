@@ -8,6 +8,7 @@ if (!user) return Astro.redirect("/admin/login/");
 if (!(await hasPermission(user, "leads", "view"))) return Astro.redirect("/admin/imoveis/");
 const status = Astro.url.searchParams.get("status") || "";
 const leads = await listLeads(status);
+const canDelete = await hasPermission(user, "leads", "delete");
 const labels: Record<string,string> = { novo: "Novo", em_atendimento: "Em atendimento", concluido: "Concluído", arquivado: "Arquivado" };
 ---
 <AdminLayout title="Mensagens" user={user}>
@@ -29,6 +30,7 @@ const labels: Record<string,string> = { novo: "Novo", em_atendimento: "Em atendi
         <div class="admin-actions">
           {lead.phone && <a class="admin-button-secondary" target="_blank" rel="noopener" href={`https://wa.me/${String(lead.phone).replace(/\D/g, "")}`}>WhatsApp</a>}
           {lead.email && <a class="admin-button-secondary" href={`mailto:${lead.email}`}>E-mail</a>}
+          {canDelete && <button class="admin-button-danger" type="button" data-delete-lead={lead.id} data-lead-name={lead.name}>Excluir mensagem</button>}
           <select data-lead-status={lead.id}>
             {Object.entries(labels).map(([value,label]) => <option value={value} selected={lead.status === value}>{label}</option>)}
           </select>
@@ -39,6 +41,19 @@ const labels: Record<string,string> = { novo: "Novo", em_atendimento: "Em atendi
   </div>
   <script>
     const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
+    document.querySelectorAll<HTMLButtonElement>("[data-delete-lead]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const name = button.dataset.leadName || "esta mensagem";
+        if (!confirm(`Excluir permanentemente a mensagem de ${name}? Esta ação não pode ser desfeita.`)) return;
+        button.disabled = true;
+        const response = await fetch("/api/admin/leads/", {
+          method: "DELETE", headers: { "Content-Type": "application/json", "x-csrf-token": csrf },
+          body: JSON.stringify({ id: button.dataset.deleteLead }),
+        });
+        if (response.ok) window.location.reload();
+        else { button.disabled = false; alert((await response.json().catch(() => ({}))).error || "Não foi possível excluir."); }
+      });
+    });
     document.querySelectorAll<HTMLSelectElement>("[data-lead-status]").forEach((select) => {
       select.addEventListener("change", async () => {
         await fetch("/api/admin/leads/", { method: "PUT", headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify({ id: select.dataset.leadStatus, status: select.value }) });

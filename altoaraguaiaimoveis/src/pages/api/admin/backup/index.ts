@@ -14,6 +14,9 @@ export const GET: APIRoute = async ({ request, url }) => {
     try { data[table] = (await db.prepare(`SELECT * FROM ${table}`).all<any>()).results; }
     catch { data[table] = []; }
   }
+  if (Array.isArray(data.site_settings)) {
+    data.site_settings = data.site_settings.filter((row: any) => row.setting_key !== "email_settings");
+  }
   const media = (await db.prepare(`SELECT id,property_id,purpose,storage_provider,storage_key,url,filename,content_type,size_bytes,alt_text,sort_order,is_cover,uploaded_by_user_id,created_at ${includeMediaData ? ",blob_data" : ""} FROM media_assets`).all<any>()).results;
   data.media_assets = media.map((row: any) => ({
     ...row,
