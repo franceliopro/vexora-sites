@@ -206,7 +206,7 @@ const frameSrc = `${initialPage}?editor=1&draft=1${initialSelect ? `&editorSelec
         ${field(`channels.${key}.label`, "Nome do canal")}
         ${field(`channels.${key}.description`, "Descrição", "textarea")}
         ${field(`channels.${key}.phone`, "Telefone", "tel")}
-        ${field(`channels.${key}.whatsapp`, "WhatsApp (DDI + DDD + número, só números)", "tel")}
+        ${field(`channels.${key}.whatsapp`, "WhatsApp (com DDD)", "tel")}
         ${field(`channels.${key}.email`, "E-mail", "email")}
         ${field(`channels.${key}.address`, "Endereço")}
         ${field(`channels.${key}.hours`, "Horário de atendimento")}
@@ -260,7 +260,7 @@ const frameSrc = `${initialPage}?editor=1&draft=1${initialSelect ? `&editorSelec
     function contactFields() {
       return `<h3>Contatos gerais</h3>
         ${field("phone", "Telefone geral", "tel")}
-        ${field("whatsapp", "WhatsApp geral (só números, com DDI e DDD)", "tel")}
+        ${field("whatsapp", "WhatsApp geral (com DDD)", "tel")}
         ${field("whatsappLabel", "Nome acessível do botão de WhatsApp")}
         ${field("whatsappMessage", "Mensagem inicial do WhatsApp", "textarea")}
         ${field("showWhatsappFab", "Mostrar botão flutuante de WhatsApp", "checkbox")}
@@ -480,7 +480,7 @@ const frameSrc = `${initialPage}?editor=1&draft=1${initialSelect ? `&editorSelec
     panel.addEventListener("input", (event) => {
       const input = event.target;
       if (input.dataset.path) {
-        const value = input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) : input.value;
+        const value = input.type === "checkbox" ? input.checked : input.dataset.rawValue !== undefined && input.dataset.maskReady ? (input.type === "number" || /^(heroOverlay|headingScale|logoHeight|baseFontSize|containerWidth|sectionSpacing|buttonRadius|cardRadius)$/.test(input.dataset.path.split(".").pop()) ? Number(input.dataset.rawValue) : input.dataset.rawValue) : input.type === "number" ? Number(input.value) : input.value;
         setPath(input.dataset.path, value);
         const structural = input.type === "checkbox" || /\.(visible)$/.test(input.dataset.path) || /^(channels\.|footer|socialLinks|menuItems)/.test(input.dataset.path) || /(Url|Href)$/.test(input.dataset.path) || input.dataset.path === "heroAlign";
         queueSave(structural);
@@ -492,7 +492,7 @@ const frameSrc = `${initialPage}?editor=1&draft=1${initialSelect ? `&editorSelec
       if (input.dataset.blockId && input.dataset.blockKey) {
         const block = appearance.blocks.find((item) => item.id === input.dataset.blockId);
         if (!block) return;
-        block[input.dataset.blockKey] = input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) : input.value;
+        block[input.dataset.blockKey] = input.type === "checkbox" ? input.checked : input.dataset.maskReady ? Number(input.dataset.rawValue || 0) : input.type === "number" ? Number(input.value) : input.value;
         queueSave(input.type === "checkbox" || ["limit", "tone", "align", "imageUrl", "buttonHref"].includes(input.dataset.blockKey));
       }
     });

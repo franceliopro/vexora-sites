@@ -1,25 +1,12 @@
-<style is:global>
-  [data-editor-id] { position: relative; }
-  [data-editor-id]:hover { outline: 2px dashed #2082e6; outline-offset: -2px; }
-  [data-editor-id].editor-selected { outline: 3px solid #7c3aed; outline-offset: -3px; }
-  [data-editor-id].editor-selected::after {
-    content: attr(data-editor-label); position: absolute; z-index: 9999; top: 0; left: 0;
-    max-width: min(92vw, 420px); padding: 5px 9px; border-radius: 0 0 8px 0;
-    background: #7c3aed; color: #fff; font: 800 11px/1.2 system-ui, sans-serif;
-    pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  [data-editor-hidden="true"] { opacity: .38; filter: grayscale(.35); }
-  .editor-drag-handle {
-    position: absolute; z-index: 9998; top: 8px; right: 8px; border: 0; border-radius: 8px;
-    padding: 7px 10px; background: #082d54; color: #fff; font: 800 11px system-ui, sans-serif;
-    cursor: grab; box-shadow: 0 8px 24px rgba(0,0,0,.25);
-  }
-  .editor-drag-handle:active { cursor: grabbing; }
-  [data-editor-block].editor-drop-before { box-shadow: inset 0 5px 0 #7c3aed; }
-  [data-editor-block].editor-drop-after { box-shadow: inset 0 -5px 0 #7c3aed; }
-</style>
 <script is:inline>
 (() => {
+  // Destaques de edição só existem dentro do iframe de /admin/aparencia/.
+  // Fora dele (visitante ou página normal) nenhum CSS de edição é injetado.
+  if (window.parent === window || new URLSearchParams(location.search).get("editor") !== "1") return;
+  document.documentElement.classList.add("alto-editor-mode");
+  const editorStyle = document.createElement("style");
+  editorStyle.textContent = 'html.alto-editor-mode [data-editor-id] { position: relative; } html.alto-editor-mode [data-editor-id]:hover { outline: 2px dashed #2082e6; outline-offset: -2px; } html.alto-editor-mode [data-editor-id].editor-selected { outline: 3px solid #7c3aed; outline-offset: -3px; } html.alto-editor-mode [data-editor-id].editor-selected::after { content: attr(data-editor-label); position: absolute; z-index: 9999; top: 0; left: 0; max-width: min(92vw, 420px); padding: 5px 9px; border-radius: 0 0 8px 0; background: #7c3aed; color: #fff; font: 600 11px/1.2 system-ui, sans-serif; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } html.alto-editor-mode [data-editor-hidden="true"] { opacity: .38; filter: grayscale(.35); } html.alto-editor-mode .editor-drag-handle { position: absolute; z-index: 9998; top: 8px; right: 8px; border: 0; border-radius: 8px; padding: 7px 10px; background: #082d54; color: #fff; font: 600 11px system-ui, sans-serif; cursor: grab; box-shadow: 0 8px 24px rgba(0,0,0,.25); } html.alto-editor-mode .editor-drag-handle:active { cursor: grabbing; } html.alto-editor-mode [data-editor-block].editor-drop-before { box-shadow: inset 0 5px 0 #7c3aed; } html.alto-editor-mode [data-editor-block].editor-drop-after { box-shadow: inset 0 -5px 0 #7c3aed; }';
+  document.head.appendChild(editorStyle);
   const send = (type, payload = {}) => window.parent.postMessage({ source: "alto-editor-preview", type, ...payload }, window.location.origin);
   let selectedId = new URLSearchParams(location.search).get("editorSelect") || "";
   const byId = (id) => document.querySelector(`[data-editor-id="${CSS.escape(id)}"]`);

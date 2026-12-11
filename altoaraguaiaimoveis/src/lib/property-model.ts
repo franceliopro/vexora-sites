@@ -117,7 +117,9 @@ export function parseMoneyToCents(value: unknown): number | null {
   if (!raw) return null;
   const normalized = raw.includes(",")
     ? raw.replace(/\./g, "").replace(",", ".")
-    : raw;
+    : /^\d{1,3}(\.\d{3})+$/.test(raw)
+      ? raw.replace(/\./g, "")
+      : raw;
   const parsed = Number(normalized);
   return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 100) : null;
 }
@@ -130,7 +132,14 @@ export function centsToReais(value: unknown): number | null {
 
 export function parseOptionalNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
-  const parsed = Number(String(value).replace(",", "."));
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  const raw = String(value).trim().replace(/\s/g, "");
+  const normalized = raw.includes(",")
+    ? raw.replace(/\./g, "").replace(",", ".")
+    : /^\d{1,3}(\.\d{3})+$/.test(raw)
+      ? raw.replace(/\./g, "")
+      : raw;
+  const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
