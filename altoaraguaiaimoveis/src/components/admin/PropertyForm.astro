@@ -67,18 +67,18 @@ const cities = [...new Map(locations.map((item) => [`${item.city}|${item.state}`
   <section class="admin-card">
     <h2>Valores e medidas</h2>
     <div class="admin-form-grid">
-      <label class="admin-field">Valor de venda<input name="price" inputmode="decimal" value={p.price ?? ""} placeholder="Ex.: 650000 ou 650.000,00" /></label>
-      <label class="admin-field">Valor do aluguel / mês<input name="rentPrice" inputmode="decimal" value={p.rentPrice ?? ""} /></label>
-      <label class="admin-field">Condomínio / mês<input name="condoFee" inputmode="decimal" value={p.condoFee ?? ""} /></label>
-      <label class="admin-field">IPTU<input name="iptu" inputmode="decimal" value={p.iptu ?? ""} /></label>
-      <label class="admin-field">Área principal<input name="area" type="number" step="any" min="0" value={p.area ?? ""} /></label>
+      <label class="admin-field">Valor de venda<input name="price" data-mask="currency" inputmode="decimal" value={p.price ?? ""} placeholder="R$ 0,00" /></label>
+      <label class="admin-field">Valor do aluguel / mês<input name="rentPrice" data-mask="currency" inputmode="decimal" value={p.rentPrice ?? ""} placeholder="R$ 0,00" /></label>
+      <label class="admin-field">Condomínio / mês<input name="condoFee" data-mask="currency" inputmode="decimal" value={p.condoFee ?? ""} placeholder="R$ 0,00" /></label>
+      <label class="admin-field">IPTU<input name="iptu" data-mask="currency" inputmode="decimal" value={p.iptu ?? ""} placeholder="R$ 0,00" /></label>
+      <label class="admin-field">Área principal<input name="area" data-mask="decimal" inputmode="decimal" value={p.area ?? ""} placeholder="0,00" /></label>
       <label class="admin-field">Unidade da área<select name="areaUnit"><option value="m²" selected={p.areaUnit !== "ha"}>m²</option><option value="ha" selected={p.areaUnit === "ha"}>hectares (ha)</option></select></label>
-      <label class="admin-field">Área construída (m²)<input name="builtArea" type="number" step="any" min="0" value={p.builtArea ?? ""} /></label>
-      <label class="admin-field">Área do terreno<input name="landArea" type="number" step="any" min="0" value={p.landArea ?? ""} /></label>
-      <label class="admin-field">Quartos<input name="bedrooms" type="number" min="0" value={p.bedrooms ?? 0} /></label>
-      <label class="admin-field">Suítes<input name="suites" type="number" min="0" value={p.suites ?? 0} /></label>
-      <label class="admin-field">Banheiros<input name="bathrooms" type="number" min="0" value={p.bathrooms ?? 0} /></label>
-      <label class="admin-field">Vagas<input name="garage" type="number" min="0" value={p.garage ?? 0} /></label>
+      <label class="admin-field">Área construída (m²)<input name="builtArea" data-mask="decimal" inputmode="decimal" value={p.builtArea ?? ""} placeholder="0,00" /></label>
+      <label class="admin-field">Área do terreno<input name="landArea" data-mask="decimal" inputmode="decimal" value={p.landArea ?? ""} placeholder="0,00" /></label>
+      <label class="admin-field">Quartos<input name="bedrooms" data-mask="integer" inputmode="numeric" value={p.bedrooms ?? 0} /></label>
+      <label class="admin-field">Suítes<input name="suites" data-mask="integer" inputmode="numeric" value={p.suites ?? 0} /></label>
+      <label class="admin-field">Banheiros<input name="bathrooms" data-mask="integer" inputmode="numeric" value={p.bathrooms ?? 0} /></label>
+      <label class="admin-field">Vagas<input name="garage" data-mask="integer" inputmode="numeric" value={p.garage ?? 0} /></label>
     </div>
     <label class="admin-field">Características (uma em cada linha)<textarea name="features" placeholder={"Varanda\nÁrea de lazer\nNascente"}>{(p.features || []).join("\n")}</textarea></label>
   </section>
@@ -87,22 +87,22 @@ const cities = [...new Map(locations.map((item) => [`${item.city}|${item.state}`
     <h2>Localização e contato</h2>
     <div class="admin-form-grid">
       <label class="admin-field">Cidade *<input name="city" required list="cities" value={p.city || "Alto Araguaia"} /><datalist id="cities">{cities.map((item) => <option value={item.city} />)}</datalist></label>
-      <label class="admin-field">UF *<input name="state" required maxlength="2" value={p.state || "MT"} /></label>
+      <label class="admin-field">UF *<input name="state" data-mask="uf" required maxlength="2" value={p.state || "MT"} /></label>
       <label class="admin-field">Bairro<input name="neighborhood" value={p.neighborhood || ""} /></label>
       <label class="admin-field">Endereço<input name="address" value={p.address || ""} /></label>
-      <label class="admin-field">CEP<input name="zipCode" value={p.zipCode || ""} /></label>
+      <label class="admin-field">CEP<input name="zipCode" data-mask="cep" inputmode="numeric" value={p.zipCode || ""} placeholder="00000-000" /></label>
       <label class="admin-field">Condomínio<input name="condominium" value={p.condominium || ""} /></label>
       <label class="admin-field">Região<input name="region" value={p.region || ""} /></label>
-      <label class="admin-field">Telefone deste imóvel<input name="contactPhone" value={p.contactPhone || ""} placeholder="Deixe vazio para usar o telefone do site" /></label>
-      <label class="admin-field">WhatsApp deste imóvel<input name="contactWhatsapp" value={p.contactWhatsapp || ""} placeholder="Somente números com DDD" /></label>
+      <label class="admin-field">Telefone deste imóvel<input name="contactPhone" data-mask="phone" type="tel" value={p.contactPhone || ""} placeholder="(66) 99999-0000" /></label>
+      <label class="admin-field">WhatsApp deste imóvel<input name="contactWhatsapp" data-mask="whatsapp" type="tel" value={p.contactWhatsapp || ""} placeholder="(66) 99999-0000" /></label>
       <label class="admin-field">Link do vídeo<input name="videoUrl" type="url" value={p.videoUrl || ""} /></label>
       <label class="admin-field">Link do tour virtual<input name="virtualTourUrl" type="url" value={p.virtualTourUrl || ""} /></label>
     </div>
     <details>
       <summary>Opções avançadas (mapa e Google)</summary>
       <div class="admin-form-grid" style="margin-top:16px">
-        <label class="admin-field">Latitude<input name="latitude" type="number" step="any" value={p.latitude ?? ""} /></label>
-        <label class="admin-field">Longitude<input name="longitude" type="number" step="any" value={p.longitude ?? ""} /></label>
+        <label class="admin-field">Latitude<input name="latitude" data-mask="decimal-signed" inputmode="decimal" value={p.latitude ?? ""} placeholder="-16,0000000" /></label>
+        <label class="admin-field">Longitude<input name="longitude" data-mask="decimal-signed" inputmode="decimal" value={p.longitude ?? ""} placeholder="-53,0000000" /></label>
         <label class="admin-field">Título para o Google<input name="seoTitle" value={p.seoTitle || ""} /></label>
         <label class="admin-field">Descrição para o Google<input name="seoDescription" value={p.seoDescription || ""} /></label>
         <label class="admin-field">Endereço da página (slug)<input name="slug" value={p.slug || ""} placeholder="Deixe vazio para criar pelo título" /></label>
@@ -142,9 +142,9 @@ const cities = [...new Map(locations.map((item) => [`${item.city}|${item.state}`
                   name={name}
                   required={field.required}
                   placeholder={field.placeholder}
-                  type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
-                  step={field.type === "number" ? "any" : undefined}
-                  inputmode={field.type === "currency" ? "decimal" : undefined}
+                  type={field.type === "date" ? "date" : "text"}
+                  data-mask={field.type === "currency" ? "currency" : field.type === "number" ? "decimal" : undefined}
+                  inputmode={field.type === "currency" || field.type === "number" ? "decimal" : undefined}
                   value={current === undefined || current === null ? "" : String(current)}
                 />
               )}

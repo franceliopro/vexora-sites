@@ -54,6 +54,8 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
       </main>
     </div>
     <script>
+      import { initAdminMasks } from "../scripts/admin-masks";
+      initAdminMasks();
       const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
       document.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input) => {
         if (input.dataset.passwordToggleReady) return;
