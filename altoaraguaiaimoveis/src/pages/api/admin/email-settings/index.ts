@@ -49,10 +49,11 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ ...result, ok: true, settings: await publicEmailSettings() });
     }
     if (body.action === "send-test") {
-      const to = String(body.to || user.email);
-      await sendEmail({ to, subject: "Teste de e-mail — Alto Araguaia Imóveis", text: "O SMTP do painel Alto Araguaia Imóveis está funcionando." });
+      const to = String(body.to || user.email).trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return errorJson("Informe um e-mail de destino válido para o teste.", 422);
+      await sendEmail({ to, subject: "Teste de e-mail — Alto Araguaia Imóveis", text: "O SMTP do painel Alto Araguaia Imóveis está funcionando. Se você recebeu esta mensagem, o envio está ok." });
       await audit(user.id, "send_test_email", "email_settings", "email_settings", { to });
-      return json({ ok: true, message: `E-mail de teste enviado para ${to}.` });
+      return json({ ok: true, message: `E-mail de teste enviado para ${to}. Confira a caixa de entrada (e o spam) desse endereço.`, settings: await publicEmailSettings() });
     }
     if (body.action === "test-imap") {
       const result = await testImap();
@@ -65,8 +66,9 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ ...result, ok: true, settings: await publicEmailSettings(), messages: await listSyncedEmails(50) });
     }
   } catch (error) {
-    await audit(user.id, `email_${String(body.action || "action")}`, "email_settings", "email_settings", { ok: false });
-    return errorJson(error instanceof Error ? error.message : "Operação de e-mail falhou.", 422);
+    const message = error instanceof Error ? error.message : "Operação de e-mail falhou.";
+    await audit(user.id, `email_${String(body.action || "action")}`, "email_settings", "email_settings", { ok: false, error: message.slice(0, 500) });
+    return json({ ok: false, error: message, settings: await publicEmailSettings().catch(() => undefined) }, 422);
   }
   return errorJson("Ação inválida.", 400);
 };

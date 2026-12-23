@@ -44,22 +44,29 @@ const securityOptions = [["starttls", "STARTTLS"], ["tls", "TLS/SSL"], ["none", 
     </div>
     <div class="admin-actions">
       <button class="admin-button" type="submit" disabled={!canManage}>Salvar configuração</button>
-      <button class="admin-button-secondary" type="button" data-email-action="test-smtp" disabled={!canManage}>Testar SMTP</button>
-      <button class="admin-button-secondary" type="button" data-email-action="send-test" disabled={!canManage}>Enviar e-mail de teste para mim</button>
-      <button class="admin-button-secondary" type="button" data-email-action="test-imap" disabled={!canManage}>Testar IMAP</button>
-      <button class="admin-button-secondary" type="button" data-email-action="sync-imap" disabled={!canManage}>Sincronizar caixa agora</button>
     </div>
-    <p class="admin-muted">
-      Último teste SMTP: {settings.lastSmtpTestAt ? `${new Date(settings.lastSmtpTestAt).toLocaleString("pt-BR")} (${settings.lastSmtpTestOk ? "ok" : "falhou"})` : "nunca"} ·
-      Último teste IMAP: {settings.lastImapTestAt ? `${new Date(settings.lastImapTestAt).toLocaleString("pt-BR")} (${settings.lastImapTestOk ? "ok" : "falhou"})` : "nunca"} ·
+    <h2>Testar envio e recebimento</h2>
+    <p class="admin-muted">Os botões abaixo salvam a configuração atual e testam em seguida. O resultado fica nesta tela até você fazer outra ação.</p>
+    <div class="admin-form-grid">
+      <label class="admin-field">E-mail de destino do teste de envio<input name="testTo" type="email" value={settings.fromEmail || user.email} placeholder="seu@email.com" disabled={!canManage} /><small>Enviaremos um e-mail de teste para este endereço; confira se ele chegou.</small></label>
+    </div>
+    <div class="admin-actions">
+      <button class="admin-button-secondary" type="button" data-email-action="test-smtp" disabled={!canManage}>Testar conexão SMTP</button>
+      <button class="admin-button" type="button" data-email-action="send-test" disabled={!canManage}>Enviar e-mail de teste</button>
+      <button class="admin-button-secondary" type="button" data-email-action="test-imap" disabled={!canManage}>Testar conexão IMAP</button>
+      <button class="admin-button" type="button" data-email-action="sync-imap" disabled={!canManage}>Sincronizar caixa de entrada agora</button>
+    </div>
+    <p class="admin-muted" data-last-tests>
+      Último teste SMTP: {settings.lastSmtpTestAt ? `${new Date(settings.lastSmtpTestAt).toLocaleString("pt-BR")} (${settings.lastSmtpTestOk ? "ok" : "falhou"})` : "nunca"}{settings.lastSmtpError ? ` — ${settings.lastSmtpError}` : ""} ·
+      Último teste IMAP: {settings.lastImapTestAt ? `${new Date(settings.lastImapTestAt).toLocaleString("pt-BR")} (${settings.lastImapTestOk ? "ok" : "falhou"})` : "nunca"}{settings.lastImapError ? ` — ${settings.lastImapError}` : ""} ·
       Última sincronização: {settings.lastSyncAt ? new Date(settings.lastSyncAt).toLocaleString("pt-BR") : "nunca"}
     </p>
-    <p class="admin-status" data-status role="status"></p>
+    <div class="admin-alert" data-status role="alert" hidden></div>
   </form>
   <section class="admin-card">
     <h2>Caixa de entrada sincronizada</h2>
     <p class="admin-muted">A sincronização é manual nesta etapa e traz as mensagens mais recentes da pasta configurada. Ela não apaga nem altera mensagens no servidor.</p>
-    <div class="admin-field-list">
+    <div class="admin-field-list" data-inbox-list>
       {messages.map((message:any) => (
         <article class="admin-card">
           <strong>{message.subject || "(sem assunto)"}</strong>
@@ -73,12 +80,31 @@ const securityOptions = [["starttls", "STARTTLS"], ["tls", "TLS/SSL"], ["none", 
   <script>
     const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
     const form = document.querySelector<HTMLFormElement>("[data-email-form]");
-    const status = form?.querySelector("[data-status]");
+    const status = form?.querySelector<HTMLElement>("[data-status]");
+    const lastTests = form?.querySelector<HTMLElement>("[data-last-tests]");
+    const inboxList = document.querySelector<HTMLElement>("[data-inbox-list]");
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-email-form] button")];
+    const showStatus = (ok: boolean, message: string) => {
+      if (!status) return;
+      status.hidden = false;
+      status.className = `admin-alert ${ok ? "ok" : "error"}`;
+      status.textContent = message;
+      status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    const setBusy = (busy: boolean, label = "") => {
+      buttons.forEach((button) => {
+        button.disabled = busy;
+        if (busy && label && button.dataset.emailAction) button.dataset.originalText = button.dataset.originalText || button.textContent || "";
+      });
+      if (busy && label) showStatus(true, label);
+    };
     const payload = () => {
       if (!form) return {};
       const data = new FormData(form);
+      const entries = Object.fromEntries(data.entries());
+      delete entries.testTo;
       return {
-        ...Object.fromEntries(data.entries()),
+        ...entries,
         enabled: data.get("enabled") === "on",
         imapEnabled: data.get("imapEnabled") === "on",
         useSmtpPasswordForImap: data.get("useSmtpPasswordForImap") === "on",
@@ -90,17 +116,84 @@ const securityOptions = [["starttls", "STARTTLS"], ["tls", "TLS/SSL"], ["none", 
         method, headers: { "Content-Type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(body),
       });
       const result = await response.json().catch(() => ({}));
-      if (status) status.textContent = result.message || result.error || (response.ok ? "Concluído." : "Não foi possível concluir.");
-      if (response.ok && method === "PUT") setTimeout(() => window.location.reload(), 900);
-      if (response.ok && (body as any)?.action === "sync-imap") setTimeout(() => window.location.reload(), 900);
-      return response.ok;
+      return { ok: response.ok, result };
     };
-    form?.addEventListener("submit", async (event) => { event.preventDefault(); await call("PUT", payload()); });
+    const renderInbox = (messages: any[]) => {
+      if (!inboxList || !Array.isArray(messages)) return;
+      inboxList.replaceChildren();
+      if (!messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "admin-card";
+        empty.textContent = "Nenhuma mensagem sincronizada ainda.";
+        inboxList.append(empty);
+        return;
+      }
+      for (const message of messages) {
+        const article = document.createElement("article");
+        article.className = "admin-card";
+        const title = document.createElement("strong");
+        title.textContent = message.subject || "(sem assunto)";
+        const meta = document.createElement("p");
+        meta.className = "admin-muted";
+        meta.textContent = `${message.sender || ""} · ${message.message_date || message.synced_at || ""}`;
+        const body = document.createElement("div");
+        body.className = "email-message-body";
+        body.textContent = message.body_text || "(sem texto)";
+        article.append(title, meta, body);
+        inboxList.append(article);
+      }
+    };
+    const describeSettings = (settings: any) => {
+      if (!lastTests || !settings) return;
+      const fmt = (value: string) => value ? new Date(value).toLocaleString("pt-BR") : "nunca";
+      lastTests.textContent =
+        `Último teste SMTP: ${settings.lastSmtpTestAt ? `${fmt(settings.lastSmtpTestAt)} (${settings.lastSmtpTestOk ? "ok" : "falhou"})` : "nunca"}${settings.lastSmtpError ? ` — ${settings.lastSmtpError}` : ""} · ` +
+        `Último teste IMAP: ${settings.lastImapTestAt ? `${fmt(settings.lastImapTestAt)} (${settings.lastImapTestOk ? "ok" : "falhou"})` : "nunca"}${settings.lastImapError ? ` — ${settings.lastImapError}` : ""} · ` +
+        `Última sincronização: ${fmt(settings.lastSyncAt)}`;
+    };
+    const save = async () => {
+      const { ok, result } = await call("PUT", payload());
+      if (ok) {
+        form?.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input) => { input.value = ""; });
+        describeSettings(result.settings);
+      }
+      return { ok, result };
+    };
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setBusy(true, "Salvando configuração…");
+      try {
+        const { ok, result } = await save();
+        showStatus(ok, result.message || result.error || (ok ? "Configuração salva." : "Não foi possível salvar."));
+      } catch { showStatus(false, "Falha de rede ao salvar. Tente novamente."); }
+      setBusy(false);
+    });
+    const actionLabels: Record<string, string> = {
+      "test-smtp": "Salvando e testando a conexão SMTP…",
+      "send-test": "Salvando e enviando o e-mail de teste…",
+      "test-imap": "Salvando e testando a conexão IMAP…",
+      "sync-imap": "Salvando e sincronizando a caixa de entrada…",
+    };
     document.querySelectorAll<HTMLButtonElement>("[data-email-action]").forEach((button) => {
       button.addEventListener("click", async () => {
-        if (status) status.textContent = "Salvando e testando…";
-        if (!(await call("PUT", payload()))) return;
-        await call("POST", { action: button.dataset.emailAction });
+        const action = button.dataset.emailAction || "";
+        setBusy(true, actionLabels[action] || "Testando…");
+        try {
+          const saved = await save();
+          if (!saved.ok) {
+            showStatus(false, saved.result.error || "Não foi possível salvar antes do teste.");
+            return;
+          }
+          const body: Record<string, unknown> = { action };
+          if (action === "send-test") {
+            body.to = form?.querySelector<HTMLInputElement>('[name="testTo"]')?.value.trim() || "";
+          }
+          const { ok, result } = await call("POST", body);
+          describeSettings(result.settings);
+          if (ok && action === "sync-imap") renderInbox(result.messages || []);
+          showStatus(ok, result.message || result.error || (ok ? "Concluído." : "A operação falhou."));
+        } catch { showStatus(false, "Falha de rede durante o teste. Tente novamente."); }
+        finally { setBusy(false); }
       });
     });
   </script>

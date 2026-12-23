@@ -1,6 +1,6 @@
 import {
   base64Utf8, buildMimeMessage, defaultEmailSettings, parseEmailMessage,
-  sanitizeEmailSettings, validateImapSettings, validateSmtpSettings,
+  normalizeEmailPassword, sanitizeEmailSettings, validateImapSettings, validateSmtpSettings,
   type EmailSettingsInput, type OutgoingEmail,
 } from "../email-model.ts";
 import { getEnv, requireDb } from "./env.ts";
@@ -14,6 +14,8 @@ export interface StoredEmailSettings extends EmailSettingsInput {
   lastImapTestAt?: string;
   lastImapTestOk?: boolean;
   lastSyncAt?: string;
+  lastSmtpError?: string;
+  lastImapError?: string;
 }
 export interface EmailTransport {
   readLine(): Promise<string>;
@@ -76,7 +78,7 @@ export async function decryptEmailPassword(value?: string): Promise<string> {
   if (!iv || !encrypted) throw new Error("Senha de e-mail salva está inválida; informe-a novamente.");
   try {
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(iv) as BufferSource }, key, base64ToBytes(encrypted) as BufferSource);
-    return new TextDecoder().decode(plain);
+    return normalizeEmailPassword(new TextDecoder().decode(plain));
   } catch {
     throw new Error("Não foi possível descriptografar a senha salva. A chave da Cloudflare pode ter mudado; informe a senha novamente.");
   }
@@ -94,7 +96,9 @@ export async function getStoredEmailSettings(): Promise<StoredEmailSettings> {
       lastSmtpTestOk: Boolean(parsed.lastSmtpTestOk),
       lastImapTestAt: typeof parsed.lastImapTestAt === "string" ? parsed.lastImapTestAt : "",
       lastImapTestOk: Boolean(parsed.lastImapTestOk),
-      lastSyncAt: typeof parsed.lastSyncAt === "string" ? parsed.lastSyncAt : "" };
+      lastSyncAt: typeof parsed.lastSyncAt === "string" ? parsed.lastSyncAt : "",
+      lastSmtpError: typeof parsed.lastSmtpError === "string" ? parsed.lastSmtpError : "",
+      lastImapError: typeof parsed.lastImapError === "string" ? parsed.lastImapError : "" };
   } catch { return { ...defaultEmailSettings }; }
 }
 export async function publicEmailSettings() {
@@ -106,8 +110,8 @@ export async function publicEmailSettings() {
 export async function saveEmailSettings(userId: string, input: Record<string, unknown>): Promise<StoredEmailSettings> {
   const current = await getStoredEmailSettings();
   const next: StoredEmailSettings = { ...current, ...sanitizeEmailSettings(input) };
-  const smtpPassword = String(input.smtpPassword || "");
-  const imapPassword = String(input.imapPassword || "");
+  const smtpPassword = normalizeEmailPassword(String(input.smtpPassword || ""));
+  const imapPassword = normalizeEmailPassword(String(input.imapPassword || ""));
   if (smtpPassword) next.smtpPasswordEncrypted = await encryptEmailPassword(smtpPassword);
   if (input.clearSmtpPassword === true) next.smtpPasswordEncrypted = "";
   if (imapPassword) next.imapPasswordEncrypted = await encryptEmailPassword(imapPassword);
@@ -120,10 +124,10 @@ export async function saveEmailSettings(userId: string, input: Record<string, un
     .bind(SETTING_KEY, JSON.stringify(next), userId).run();
   return next;
 }
-async function markTest(kind: "smtp" | "imap", ok: boolean) {
+async function markTest(kind: "smtp" | "imap", ok: boolean, error = "") {
   const settings = await getStoredEmailSettings();
-  if (kind === "smtp") { settings.lastSmtpTestAt = new Date().toISOString(); settings.lastSmtpTestOk = ok; }
-  else { settings.lastImapTestAt = new Date().toISOString(); settings.lastImapTestOk = ok; }
+  if (kind === "smtp") { settings.lastSmtpTestAt = new Date().toISOString(); settings.lastSmtpTestOk = ok; settings.lastSmtpError = ok ? "" : error.slice(0, 500); }
+  else { settings.lastImapTestAt = new Date().toISOString(); settings.lastImapTestOk = ok; settings.lastImapError = ok ? "" : error.slice(0, 500); }
   const db = await requireDb();
   await db.prepare("UPDATE site_settings SET value_json=?,updated_at=datetime('now') WHERE setting_key=?")
     .bind(JSON.stringify(settings), SETTING_KEY).run().catch(() => undefined);
@@ -236,19 +240,33 @@ export async function runSmtp(settings: EmailSettingsInput, password: string, me
     return { ok: true };
   } finally { await transport.close().catch(() => undefined); }
 }
+function withAuthHint(error: unknown, kind: "smtp" | "imap"): Error {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/535|534|authentication|auth.*fail|login.*fail|invalid credentials|badcredentials|username and password not accepted/i.test(message)) {
+    return new Error(`${message} — Confira: o usuário precisa ser o e-mail completo da conta; no Google, use uma senha de aplicativo de 16 caracteres (sem espaços) gerada nessa mesma conta, com a verificação em duas etapas ativa.`);
+  }
+  if (kind === "imap" && /imap.*disabled|disabled.*imap/i.test(message)) {
+    return new Error(`${message} — Ative o IMAP nas configurações do Gmail (Ver todas as configurações → Encaminhamento e POP/IMAP → Ativar IMAP).`);
+  }
+  return error instanceof Error ? error : new Error(message);
+}
 export async function testSmtp() {
   const settings = await getStoredEmailSettings();
   try {
     const password = await decryptEmailPassword(settings.smtpPasswordEncrypted);
     await withTimeout(runSmtp(settings, password), "Teste SMTP");
     await markTest("smtp", true); return { ok: true, message: "SMTP conectado e autenticado com sucesso." };
-  } catch (error) { await markTest("smtp", false); throw error; }
+  } catch (error) { const hinted = withAuthHint(error, "smtp"); await markTest("smtp", false, hinted.message); throw hinted; }
 }
 export async function sendEmail(message: OutgoingEmail) {
   const settings = await getStoredEmailSettings();
-  if (!settings.enabled) throw new Error("SMTP ainda não está ativado no painel.");
-  const password = await decryptEmailPassword(settings.smtpPasswordEncrypted);
-  return withTimeout(runSmtp(settings, password, message), "Envio de e-mail");
+  if (!settings.enabled) throw new Error("SMTP ainda não está ativado no painel (marque “Ativar envio por SMTP” e salve).");
+  try {
+    const password = await decryptEmailPassword(settings.smtpPasswordEncrypted);
+    const result = await withTimeout(runSmtp(settings, password, message), "Envio de e-mail");
+    await markTest("smtp", true);
+    return result;
+  } catch (error) { const hinted = withAuthHint(error, "smtp"); await markTest("smtp", false, hinted.message); throw hinted; }
 }
 
 const imapQuote = (value: string) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -311,13 +329,16 @@ export async function testImap() {
     const password = await decryptEmailPassword(settings.imapPasswordEncrypted);
     await withTimeout(runImap(settings, password, false), "Teste IMAP");
     await markTest("imap", true); return { ok: true, message: "IMAP conectado, autenticado e caixa aberta com sucesso." };
-  } catch (error) { await markTest("imap", false); throw error; }
+  } catch (error) { const hinted = withAuthHint(error, "imap"); await markTest("imap", false, hinted.message); throw hinted; }
 }
 export async function syncImapInbox() {
   const settings = await getStoredEmailSettings();
-  if (!settings.imapEnabled) throw new Error("IMAP ainda não está ativado no painel.");
-  const password = await decryptEmailPassword(settings.imapPasswordEncrypted);
-  const result = await withTimeout(runImap(settings, password, true), "Sincronização IMAP");
+  if (!settings.imapEnabled) throw new Error("IMAP ainda não está ativado no painel (marque “Ativar leitura/sincronização IMAP” e salve).");
+  let result;
+  try {
+    const password = await decryptEmailPassword(settings.imapPasswordEncrypted);
+    result = await withTimeout(runImap(settings, password, true), "Sincronização IMAP");
+  } catch (error) { const hinted = withAuthHint(error, "imap"); await markTest("imap", false, hinted.message); throw hinted; }
   await ensureEmailTables();
   const db = await requireDb();
   for (const message of result.messages) {
@@ -331,7 +352,8 @@ export async function syncImapInbox() {
   settings.lastSyncAt = new Date().toISOString();
   await db.prepare("UPDATE site_settings SET value_json=?,updated_at=datetime('now') WHERE setting_key=?")
     .bind(JSON.stringify(settings), SETTING_KEY).run().catch(() => undefined);
-  return { ok: true, synced: result.messages.length, message: `${result.messages.length} mensagem(ns) sincronizada(s).` };
+  await markTest("imap", true);
+  return { ok: true, synced: result.messages.length, message: `Caixa sincronizada: ${result.messages.length} mensagem(ns) mais recente(s) trazida(s) para o painel, listadas abaixo.` };
 }
 export async function listSyncedEmails(limit = 50) {
   await ensureEmailTables();
@@ -368,11 +390,15 @@ export async function sendUserInvite(input: {
       text: [
         `Olá, ${input.name}!`, "",
         "Seu acesso ao painel Alto Araguaia Imóveis foi criado.", "",
-        `E-mail de acesso: ${input.email}`,
+        `Painel: ${input.origin.replace(/\/$/, "")}/admin/`,
+        `Login (seu e-mail): ${input.email}`,
         `Senha temporária: ${input.temporaryPassword}`, "",
-        "Para definir sua própria senha, abra este link único (válido por 24 horas):",
+        "Como entrar:",
+        "1. Abra o painel no endereço acima.",
+        "2. Entre com o seu e-mail e a senha temporária.",
+        "3. O painel pedirá para você definir a sua própria senha antes de continuar.", "",
+        "Se preferir, defina sua senha direto por este link único (válido por 24 horas):",
         link, "",
-        "Se entrar com a senha temporária, o painel pedirá a troca antes de continuar.",
         "Se você não esperava este convite, ignore esta mensagem.",
       ].join("\n"),
     });

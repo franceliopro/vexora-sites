@@ -116,3 +116,45 @@ export const PUT: APIRoute = async ({ request }) => {
   await audit(user.id, "update", "user", id, { role, active: Boolean(active), passwordReset: Boolean(password) });
   return json({ ok: true });
 };
+
+export const DELETE: APIRoute = async ({ request }) => {
+  const user = await requireAdmin(request);
+  if (isResponse(user)) return user;
+  const denied = await requirePermission(user, "users", "manage"); if (denied) return denied;
+  const body = await readJson(request);
+  const id = String(body.id || "");
+  if (!id) return errorJson("Informe o usuário a excluir.", 422);
+  if (id === user.id) return errorJson("Você não pode excluir o próprio usuário.", 422);
+  const db = await requireDb();
+  const target = await db.prepare("SELECT id,name,email,role,active FROM admin_users WHERE id=?").bind(id).first<any>();
+  if (!target) return errorJson("Usuário não encontrado.", 404);
+  if (target.role === "super_admin" && user.role !== "super_admin") {
+    return errorJson("Somente o super administrador pode excluir outro super administrador.", 403);
+  }
+  if (target.role === "super_admin") {
+    const admins = await db.prepare("SELECT COUNT(*) AS total FROM admin_users WHERE role='super_admin' AND active=1").first<any>();
+    if (Number(admins?.total || 0) <= 1) return errorJson("Não é possível excluir o último super administrador ativo.", 422);
+  }
+  const properties = await db.prepare("SELECT COUNT(*) AS total FROM properties WHERE owner_user_id=?").bind(id).first<any>();
+  const propertiesCount = Number(properties?.total || 0);
+  // Conteúdo não é apagado: imóveis e mídias ficam no site, sem dono.
+  // Sessões, permissões, escopos, convites e tokens do usuário são removidos.
+  await ensureEmailTables();
+  await db.batch([
+    db.prepare("UPDATE properties SET owner_user_id=NULL WHERE owner_user_id=?").bind(id),
+    db.prepare("UPDATE media_assets SET uploaded_by_user_id=NULL WHERE uploaded_by_user_id=?").bind(id),
+    db.prepare("DELETE FROM admin_sessions WHERE user_id=?").bind(id),
+    db.prepare("DELETE FROM user_permissions WHERE user_id=?").bind(id),
+    db.prepare("DELETE FROM user_scopes WHERE user_id=?").bind(id),
+    db.prepare("DELETE FROM user_invites WHERE user_id=?").bind(id),
+    db.prepare("DELETE FROM password_reset_tokens WHERE user_id=?").bind(id),
+    db.prepare("DELETE FROM admin_users WHERE id=?").bind(id),
+  ]);
+  await audit(user.id, "delete", "user", id, { role: target.role, propertiesKept: propertiesCount });
+  return json({
+    ok: true,
+    message: propertiesCount
+      ? `Usuário excluído. Os ${propertiesCount} imóvel(is) dele foram mantidos no site, sem dono.`
+      : "Usuário excluído.",
+  });
+};
