@@ -41,6 +41,7 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
                 <a href={href} aria-current={path === href || (href !== "/admin/" && path.startsWith(href)) ? "page" : undefined}>{label}</a>
               ))}
               <a href="/" target="_blank" rel="noopener">Ver o site ↗</a>
+              <button type="button" class="admin-nav-logout" data-logout>Sair</button>
             </nav>
             <div class="admin-user">
               <strong>{user.name}</strong><span>{user.email} · {user.role === "super_admin" ? "Super administrador" : user.role === "admin" ? "Administrador" : "Usuário"}</span>
@@ -50,6 +51,12 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
         )}
       </aside>
       <main class:list={["admin-main", { "admin-main-full": full }]}>
+        {user && !full && (
+          <div class="admin-topbar">
+            <span class="admin-topbar-user">{user.name}</span>
+            <button type="button" class="admin-topbar-logout" data-logout>Sair</button>
+          </div>
+        )}
         <slot />
       </main>
     </div>
@@ -80,9 +87,18 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
         });
         wrap.appendChild(button);
       });
-      document.querySelector("[data-logout]")?.addEventListener("click", async () => {
-        await fetch("/api/admin/logout/", { method: "POST", headers: { "x-csrf-token": csrf } });
-        window.location.href = "/admin/login/";
+      document.querySelectorAll<HTMLButtonElement>("[data-logout]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          document.querySelectorAll<HTMLButtonElement>("[data-logout]").forEach((other) => {
+            other.disabled = true;
+            other.textContent = "Saindo…";
+          });
+          try {
+            await fetch("/api/admin/logout/", { method: "POST", headers: { "x-csrf-token": csrf } });
+          } finally {
+            window.location.href = "/admin/login/";
+          }
+        });
       });
     </script>
   </body>
