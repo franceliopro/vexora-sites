@@ -28,7 +28,7 @@ const moduleOptions = [
   ["catalog:manage","Cadastros (departamentos/cidades/categorias/equipes/finalidades)"],
   ["leads:view","Ver mensagens/leads"],["leads:edit","Responder/alterar leads"],["leads:delete","Excluir mensagens/leads"],
   ["appearance:view","Ver aparência"],["appearance:edit","Editar aparência"],
-  ["users:manage","Gerenciar usuários"],["backup:export","Exportar backup"],["email:view","Ver e-mail sincronizado"],["email:manage","Configurar SMTP/IMAP"],
+  ["users:manage","Gerenciar usuários (criar, redefinir senha, excluir e transferir imóveis)"],["backup:export","Exportar backup"],["email:view","Ver e-mail sincronizado"],["email:manage","Configurar SMTP/IMAP"],
 ] as const;
 const scopeOptions = [
   ...catalog.departments.map((i:any)=>[`department:${i.id}`,`Departamento: ${i.name}`]),
@@ -42,6 +42,9 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
 <AdminLayout title="Usuários" user={user}>
   <h1>Usuários</h1>
   <p class="admin-lead">Ao adicionar, você define a senha inicial da pessoa — ou deixa vazio para usar a senha padrão <strong>123456</strong>. O sistema mostra um resumo pronto para copiar e enviar pelo WhatsApp; no primeiro acesso a pessoa é obrigada a trocar a senha. Não depende de e-mail.</p>
+  {user.role === "super_admin" && (
+    <p class="admin-muted">Para o administrador do dia a dia (o dono, por exemplo) também gerenciar usuários — criar, redefinir senha, excluir e transferir imóveis — abra “Detalhes e permissões” no cartão dele e marque <strong>Gerenciar usuários</strong>. Só você, super administrador, concede módulos e mexe em outro super administrador.</p>
+  )}
   <div class="admin-alert" data-status role="alert" hidden></div>
   <section class="admin-card" data-access-summary hidden>
     <h2>Acesso pronto para enviar</h2>
@@ -89,6 +92,9 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         {item.must_change_password
           ? <span class="admin-badge warn">Aguardando primeiro acesso / troca de senha</span>
           : <span class="admin-badge ok">Senha própria definida</span>}
+        {(item.role === "super_admin" || grantsFor(item.id).includes("users:manage")) && (
+          <span class="admin-badge ok">Gerencia usuários</span>
+        )}
         <p class="admin-muted">{item.email} · {item.properties_count} imóvel(is) próprios</p>
         {item.must_change_password && (
           <p class="admin-muted">Entregue a senha inicial manualmente (WhatsApp etc.). Se não tiver mais a senha, redefina abaixo e envie o novo resumo.</p>
@@ -99,7 +105,17 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
             <button class="admin-button-secondary" type="button" data-reset-initial>Redefinir senha inicial</button>
           </>}
           {item.must_change_password && <button class="admin-button-secondary" type="button" data-resend-invite>Enviar convite por e-mail (opcional)</button>}
-          {item.id !== user.id && <button class="admin-button-secondary" type="button" data-delete-user data-name={item.name} data-properties={item.properties_count}>Excluir usuário</button>}
+          {item.id !== user.id && <>
+            <label class="admin-field">Ao excluir, os {item.properties_count} imóvel(is) dele vão para
+              <select data-transfer-to>
+                <option value="">Manter no site, sem dono</option>
+                {users.filter((other:any)=>other.id!==item.id && other.active).map((other:any)=>(
+                  <option value={other.id}>Transferir para {other.name} ({roleLabel(other.role)})</option>
+                ))}
+              </select>
+            </label>
+            <button class="admin-button-secondary" type="button" data-delete-user data-name={item.name} data-properties={item.properties_count}>Excluir usuário</button>
+          </>}
         </div>
         <details>
           <summary>Detalhes e permissões</summary>
@@ -114,7 +130,8 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
             <button class="admin-button-secondary" type="button" data-toggle-user data-active={item.active?"0":"1"} disabled={item.id===user.id}>{item.active?"Desativar":"Ativar"}</button>
           </div>
           {user.role==="super_admin" && item.id!==user.id && <>
-            <h3>Módulos</h3><div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-permission value={value} checked={grantsFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
+            <h3>Módulos</h3>
+            <p class="admin-muted">Marque <strong>Gerenciar usuários</strong> para esta pessoa criar usuários, redefinir senhas, excluir usuários comuns e transferir os imóveis deles no dia a dia. Sem essa marcação, ela não vê esta tela.</p><div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-permission value={value} checked={grantsFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
             <h3>Setores</h3><div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-scope value={value} checked={scopesFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
           </>}
         </details>
@@ -224,10 +241,15 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
       card.querySelector("[data-delete-user]")?.addEventListener("click",async(event)=>{
         const button=event.currentTarget as HTMLButtonElement;
         const properties=Number(button.dataset.properties||0);
-        const extra=properties?` Os ${properties} imóvel(is) dele serão mantidos no site, sem dono.`:"";
+        const transferSelect=card.querySelector<HTMLSelectElement>("[data-transfer-to]");
+        const transferToUserId=transferSelect?.value||"";
+        const recipientName=transferSelect?.selectedOptions[0]?.textContent?.replace(/^Transferir para /,"")||"";
+        const extra=transferToUserId
+          ? ` Os ${properties} imóvel(is) dele serão transferidos para ${recipientName}.`
+          : properties?` Os ${properties} imóvel(is) dele serão mantidos no site, sem dono.`:"";
         if(!confirm(`Excluir o usuário ${button.dataset.name||""}?${extra} Esta ação não pode ser desfeita.`))return;
         button.disabled=true;button.textContent="Excluindo…";
-        const {ok,result}=await send("DELETE",{id});
+        const {ok,result}=await send("DELETE",{id,transferToUserId});
         if(ok)reloadWithFlash(true,result.message||"Usuário excluído.");
         else{
           showStatus(false,result.error||"Não foi possível excluir.");

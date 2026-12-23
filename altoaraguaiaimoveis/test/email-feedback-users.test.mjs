@@ -57,7 +57,8 @@ test("convite mostra painel, login e senha temporária; exclusão de usuário pr
   assert.match(email, /Senha temporária/);
   const users = read("src/pages/api/admin/users/index.ts");
   assert.match(users, /export const DELETE/);
-  assert.match(users, /Você não pode excluir o próprio usuário/);
+  assert.match(users, /userManagementBlock\(user, target, "delete"\)/);
+  assert.match(read("src/lib/access-model.ts"), /Você não pode excluir o próprio usuário/);
   assert.match(users, /último super administrador/);
   assert.match(users, /UPDATE properties SET owner_user_id=NULL/);
   const page = read("src/pages/admin/usuarios/index.astro");

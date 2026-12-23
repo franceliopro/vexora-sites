@@ -28,6 +28,42 @@ export function validateChosenPassword(next: string, current = ""): string | nul
   return null;
 }
 
+export interface ManagedUserRef { id: string; role: string }
+
+/**
+ * Proteções do gerenciamento de usuários: administrador comum (com o módulo
+ * "Gerenciar usuários" concedido) cria, redefine senha, exclui e transfere
+ * imóveis no dia a dia, mas ninguém exclui a si mesmo e só o super
+ * administrador mexe em outro super administrador.
+ * Retorna a mensagem de bloqueio ou null se a ação é permitida.
+ */
+export function userManagementBlock(
+  actor: ManagedUserRef,
+  target: ManagedUserRef,
+  action: "delete" | "update",
+): string | null {
+  if (action === "delete" && actor.id === target.id) {
+    return "Você não pode excluir o próprio usuário.";
+  }
+  if (target.role === "super_admin" && actor.role !== "super_admin") {
+    return action === "delete"
+      ? "Somente o super administrador pode excluir outro super administrador."
+      : "Somente o super administrador pode alterar outro super administrador.";
+  }
+  return null;
+}
+
+/**
+ * Destino da transferência de imóveis ao excluir um usuário.
+ * Vazio = manter os imóveis no site, sem dono. Retorna erro ou null.
+ */
+export function validateTransferRecipient(targetId: string, recipientId: string): string | null {
+  if (recipientId && recipientId === targetId) {
+    return "Escolha outro usuário para receber os imóveis — não pode ser o usuário que será excluído.";
+  }
+  return null;
+}
+
 /** Resumo pronto para o admin copiar e enviar manualmente ao novo usuário. */
 export function buildAccessSummary(input: {
   name: string;

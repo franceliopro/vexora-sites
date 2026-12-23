@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { audit, hashPassword } from "../../../../lib/server/auth";
-import { buildAccessSummary, isDefaultInitialPassword, resolveInitialPassword } from "../../../../lib/access-model";
+import { buildAccessSummary, isDefaultInitialPassword, resolveInitialPassword, userManagementBlock, validateTransferRecipient } from "../../../../lib/access-model";
 import { ensureEmailTables } from "../../../../lib/server/email";
 import { isResponse, requireAdmin } from "../../../../lib/server/admin-api";
 import { ACTIONS, MODULES, requirePermission } from "../../../../lib/server/permissions";
@@ -102,9 +102,8 @@ export const PUT: APIRoute = async ({ request }) => {
   if (id === user.id && (!active || role !== user.role)) {
     return errorJson("Você não pode desativar ou rebaixar o próprio acesso de administrador.", 422);
   }
-  if (target.role === "super_admin" && user.role !== "super_admin") {
-    return errorJson("Somente o super administrador pode alterar outro super administrador.", 403);
-  }
+  const updateBlock = userManagementBlock(user, target, "update");
+  if (updateBlock) return errorJson(updateBlock, 403);
   if (target.role === "super_admin" && (role !== "super_admin" || !active)) {
     const admins = await db.prepare("SELECT COUNT(*) AS total FROM admin_users WHERE role='super_admin' AND active=1").first<any>();
     if (Number(admins?.total || 0) <= 1) return errorJson("Mantenha pelo menos um super administrador ativo.", 422);
@@ -147,25 +146,39 @@ export const DELETE: APIRoute = async ({ request }) => {
   const body = await readJson(request);
   const id = String(body.id || "");
   if (!id) return errorJson("Informe o usuário a excluir.", 422);
-  if (id === user.id) return errorJson("Você não pode excluir o próprio usuário.", 422);
+  // Transferência opcional: quem recebe os imóveis do usuário excluído.
+  // Vazio = imóveis e mídias ficam no site, sem dono (comportamento anterior).
+  const transferToUserId = String(body.transferToUserId || "").trim();
+  const transferError = validateTransferRecipient(id, transferToUserId);
+  if (transferError) return errorJson(transferError, 422);
   const db = await requireDb();
   const target = await db.prepare("SELECT id,name,email,role,active FROM admin_users WHERE id=?").bind(id).first<any>();
   if (!target) return errorJson("Usuário não encontrado.", 404);
-  if (target.role === "super_admin" && user.role !== "super_admin") {
-    return errorJson("Somente o super administrador pode excluir outro super administrador.", 403);
-  }
+  const deleteBlock = userManagementBlock(user, target, "delete");
+  if (deleteBlock) return errorJson(deleteBlock, deleteBlock.includes("super administrador") ? 403 : 422);
   if (target.role === "super_admin") {
     const admins = await db.prepare("SELECT COUNT(*) AS total FROM admin_users WHERE role='super_admin' AND active=1").first<any>();
     if (Number(admins?.total || 0) <= 1) return errorJson("Não é possível excluir o último super administrador ativo.", 422);
   }
+  let recipient: any = null;
+  if (transferToUserId) {
+    recipient = await db.prepare("SELECT id,name,email,role,active FROM admin_users WHERE id=?").bind(transferToUserId).first<any>();
+    if (!recipient) return errorJson("Usuário que receberia os imóveis não encontrado.", 404);
+    if (!recipient.active) return errorJson("Escolha um usuário ativo para receber os imóveis.", 422);
+  }
   const properties = await db.prepare("SELECT COUNT(*) AS total FROM properties WHERE owner_user_id=?").bind(id).first<any>();
   const propertiesCount = Number(properties?.total || 0);
-  // Conteúdo não é apagado: imóveis e mídias ficam no site, sem dono.
-  // Sessões, permissões, escopos, convites e tokens do usuário são removidos.
+  // Conteúdo nunca é apagado: com destino escolhido, imóveis e mídias mudam
+  // de dono; sem destino, ficam no site sem dono. Sessões, permissões,
+  // escopos, convites e tokens do usuário excluído são removidos.
   await ensureEmailTables();
   await db.batch([
-    db.prepare("UPDATE properties SET owner_user_id=NULL WHERE owner_user_id=?").bind(id),
-    db.prepare("UPDATE media_assets SET uploaded_by_user_id=NULL WHERE uploaded_by_user_id=?").bind(id),
+    recipient
+      ? db.prepare("UPDATE properties SET owner_user_id=? WHERE owner_user_id=?").bind(recipient.id, id)
+      : db.prepare("UPDATE properties SET owner_user_id=NULL WHERE owner_user_id=?").bind(id),
+    recipient
+      ? db.prepare("UPDATE media_assets SET uploaded_by_user_id=? WHERE uploaded_by_user_id=?").bind(recipient.id, id)
+      : db.prepare("UPDATE media_assets SET uploaded_by_user_id=NULL WHERE uploaded_by_user_id=?").bind(id),
     db.prepare("DELETE FROM admin_sessions WHERE user_id=?").bind(id),
     db.prepare("DELETE FROM user_permissions WHERE user_id=?").bind(id),
     db.prepare("DELETE FROM user_scopes WHERE user_id=?").bind(id),
@@ -173,11 +186,22 @@ export const DELETE: APIRoute = async ({ request }) => {
     db.prepare("DELETE FROM password_reset_tokens WHERE user_id=?").bind(id),
     db.prepare("DELETE FROM admin_users WHERE id=?").bind(id),
   ]);
-  await audit(user.id, "delete", "user", id, { role: target.role, propertiesKept: propertiesCount });
+  await audit(user.id, "delete", "user", id, {
+    role: target.role,
+    propertiesKept: propertiesCount,
+    transferredToUserId: recipient?.id || null,
+    transferredToName: recipient?.name || null,
+  });
   return json({
     ok: true,
-    message: propertiesCount
-      ? `Usuário excluído. Os ${propertiesCount} imóvel(is) dele foram mantidos no site, sem dono.`
-      : "Usuário excluído.",
+    transferredToUserId: recipient?.id || null,
+    propertiesCount,
+    message: recipient
+      ? propertiesCount
+        ? `Usuário excluído. Os ${propertiesCount} imóvel(is) dele foram transferidos para ${recipient.name}.`
+        : `Usuário excluído. Ele não tinha imóveis para transferir para ${recipient.name}.`
+      : propertiesCount
+        ? `Usuário excluído. Os ${propertiesCount} imóvel(is) dele foram mantidos no site, sem dono.`
+        : "Usuário excluído.",
   });
 };
