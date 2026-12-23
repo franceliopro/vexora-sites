@@ -39,9 +39,10 @@ const scopeOptions = [
 ];
 const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role==="admin"?"Administrador":"Usuário comum";
 ---
-<AdminLayout title="Usuários e permissões" user={user}>
-  <h1>Usuários e permissões</h1>
-  <p class="admin-lead">Ao adicionar, o sistema gera uma senha temporária segura e envia convite por e-mail com link único para definir a própria senha. Se o SMTP não estiver configurado, o convite fica pendente para reenvio e a senha não aparece no painel. O super administrador concede módulos e setores. Usuário comum só edita/exclui os próprios imóveis, salvo permissão explícita de gestão no escopo atribuído. Administrador e super administrador gerenciam todos.</p>
+<AdminLayout title="Usuários" user={user}>
+  <h1>Usuários</h1>
+  <p class="admin-lead">Ao adicionar, o sistema envia um convite por e-mail com o endereço do painel, o login e uma senha temporária; no primeiro acesso a pessoa define a própria senha. Se o e-mail falhar, o convite fica pendente aqui, com o motivo, para reenviar.</p>
+  <div class="admin-alert" data-status role="alert" hidden></div>
   <section class="admin-card">
     <h2>Adicionar usuário</h2>
     <form class="admin-form" data-user-form>
@@ -54,15 +55,19 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
           {user.role === "super_admin" && <option value="super_admin">Super administrador</option>}
         </select></label>
       </div>
-      {user.role === "super_admin" && <>
-        <h3>Módulos concedidos</h3>
-        <div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="permissions" value={value} /><span>{label}</span></label>)}</div>
-        <h3>Setores / escopos</h3>
-        <p class="admin-muted">Sem escopo = sem restrição de setor. Com escopo, o usuário só cadastra/gerencia imóveis que combinem com os setores marcados.</p>
-        <div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="scopes" value={value} /><span>{label}</span></label>)}</div>
-      </>}
-      <button class="admin-button" type="submit">Adicionar usuário e enviar convite</button>
-      <p class="admin-status" data-status role="status"></p>
+      {user.role === "super_admin" && (
+        <details>
+          <summary>Mais opções: módulos e setores (opcional)</summary>
+          <h3>Módulos concedidos</h3>
+          <div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="permissions" value={value} /><span>{label}</span></label>)}</div>
+          <h3>Setores / escopos</h3>
+          <p class="admin-muted">Sem escopo = sem restrição de setor. Com escopo, o usuário só cadastra/gerencia imóveis que combinem com os setores marcados.</p>
+          <div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" name="scopes" value={value} /><span>{label}</span></label>)}</div>
+        </details>
+      )}
+      <div class="admin-actions">
+        <button class="admin-button" type="submit">Adicionar usuário e enviar convite</button>
+      </div>
     </form>
   </section>
   <section class="admin-card"><h2>Usuários cadastrados</h2><div class="admin-field-list">
@@ -70,37 +75,80 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
       <article class="admin-card" data-user-card={item.id}>
         <strong>{item.name}</strong> <span class="admin-badge">{roleLabel(item.role)}</span>
         {item.active ? <span class="admin-badge ok">Ativo</span> : <span class="admin-badge warn">Desativado</span>}
+        {item.must_change_password
+          ? <span class="admin-badge warn">Convite {item.invite_status === "sent" ? "enviado" : "pendente"}</span>
+          : <span class="admin-badge ok">Senha própria definida</span>}
         <p class="admin-muted">{item.email} · {item.properties_count} imóvel(is) próprios</p>
-        {item.must_change_password ? <p><span class="admin-badge warn">Convite {item.invite_status === "sent" ? "enviado" : "pendente"}</span>{item.invite_status !== "sent" && <span class="admin-muted"> Configure o SMTP em E-mail e clique em “Reenviar convite”.{item.invite_error ? ` Motivo: ${item.invite_error}` : ""}</span>}</p> : <p><span class="admin-badge ok">Senha própria definida</span></p>}
+        {item.must_change_password && item.invite_status !== "sent" && (
+          <p class="admin-muted">Convite ainda não entregue. Confira o SMTP em E-mail e clique em “Reenviar convite”.{item.invite_error ? ` Motivo: ${item.invite_error}` : ""}</p>
+        )}
         <div class="admin-actions">
-          <select data-role disabled={item.id===user.id}>
-            <option value="editor" selected={item.role==="editor"}>Usuário comum</option>
-            <option value="admin" selected={item.role==="admin"}>Administrador</option>
-            {user.role==="super_admin" && <option value="super_admin" selected={item.role==="super_admin"}>Super administrador</option>}
-          </select>
-          <button class="admin-button-secondary" type="button" data-save-user disabled={item.id===user.id}>Salvar acesso</button>
           {item.must_change_password && <button class="admin-button-secondary" type="button" data-resend-invite>Reenviar convite</button>}
-          <button class="admin-button-secondary" type="button" data-reset-link>Gerar link de senha</button>
-          <button class="admin-button-secondary" type="button" data-toggle-user data-active={item.active?"0":"1"} disabled={item.id===user.id}>{item.active?"Desativar":"Ativar"}</button>
+          {item.id !== user.id && <button class="admin-button-secondary" type="button" data-delete-user data-name={item.name} data-properties={item.properties_count}>Excluir usuário</button>}
         </div>
-        {user.role==="super_admin" && item.id!==user.id && <>
-          <h3>Módulos</h3><div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-permission value={value} checked={grantsFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
-          <h3>Setores</h3><div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-scope value={value} checked={scopesFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
-        </>}
+        <details>
+          <summary>Detalhes e permissões</summary>
+          <div class="admin-actions">
+            <select data-role disabled={item.id===user.id}>
+              <option value="editor" selected={item.role==="editor"}>Usuário comum</option>
+              <option value="admin" selected={item.role==="admin"}>Administrador</option>
+              {user.role==="super_admin" && <option value="super_admin" selected={item.role==="super_admin"}>Super administrador</option>}
+            </select>
+            <button class="admin-button-secondary" type="button" data-save-user disabled={item.id===user.id}>Salvar acesso</button>
+            <button class="admin-button-secondary" type="button" data-reset-link>Gerar link de senha</button>
+            <button class="admin-button-secondary" type="button" data-toggle-user data-active={item.active?"0":"1"} disabled={item.id===user.id}>{item.active?"Desativar":"Ativar"}</button>
+          </div>
+          {user.role==="super_admin" && item.id!==user.id && <>
+            <h3>Módulos</h3><div class="admin-form-grid">{moduleOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-permission value={value} checked={grantsFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
+            <h3>Setores</h3><div class="admin-form-grid">{scopeOptions.map(([value,label])=><label class="admin-check"><input type="checkbox" data-scope value={value} checked={scopesFor(item.id).includes(value)} /><span>{label}</span></label>)}</div>
+          </>}
+        </details>
       </article>
     ))}
   </div></section>
   <script>
     const csrf=document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content||"";
-    const status=document.querySelector("[data-status]");
-    const send=async(method:string,body:unknown)=>fetch("/api/admin/users/",{method,headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});
-    document.querySelector<HTMLFormElement>("[data-user-form]")?.addEventListener("submit",async(event)=>{
-      event.preventDefault();const form=event.currentTarget as HTMLFormElement;const data=new FormData(form);
-      const payload={...Object.fromEntries(data.entries()),permissions:data.getAll("permissions"),scopes:data.getAll("scopes")};
-      const response=await send("POST",payload);
+    const status=document.querySelector<HTMLElement>("[data-status]");
+    const showStatus=(ok:boolean,message:string)=>{
+      if(!status)return;
+      status.hidden=false;
+      status.className=`admin-alert ${ok?"ok":"error"}`;
+      status.textContent=message;
+      status.scrollIntoView({behavior:"smooth",block:"nearest"});
+    };
+    // Mensagem que sobrevive ao recarregamento da lista (nada de erro que pisca e some).
+    const flash=sessionStorage.getItem("users-flash");
+    if(flash){
+      sessionStorage.removeItem("users-flash");
+      try{const parsed=JSON.parse(flash);showStatus(Boolean(parsed.ok),String(parsed.message||""));}catch{/* ignore */}
+    }
+    const reloadWithFlash=(ok:boolean,message:string)=>{
+      sessionStorage.setItem("users-flash",JSON.stringify({ok,message}));
+      window.location.reload();
+    };
+    const send=async(method:string,body:unknown,url="/api/admin/users/")=>{
+      const response=await fetch(url,{method,headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});
       const result=await response.json().catch(()=>({}));
-      if(status)status.textContent=result.message||result.error||(response.ok?"Usuário criado.":"Não foi possível adicionar.");
-      if(response.ok)setTimeout(()=>window.location.reload(),1800);
+      return {ok:response.ok,result};
+    };
+    document.querySelector<HTMLFormElement>("[data-user-form]")?.addEventListener("submit",async(event)=>{
+      event.preventDefault();
+      const form=event.currentTarget as HTMLFormElement;
+      const button=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if(button){button.disabled=true;button.textContent="Adicionando e enviando convite…";}
+      const data=new FormData(form);
+      const payload={...Object.fromEntries(data.entries()),permissions:data.getAll("permissions"),scopes:data.getAll("scopes")};
+      try{
+        const {ok,result}=await send("POST",payload);
+        if(ok)reloadWithFlash(result.inviteStatus==="sent",result.message||"Usuário criado.");
+        else{
+          showStatus(false,result.error||"Não foi possível adicionar.");
+          if(button){button.disabled=false;button.textContent="Adicionar usuário e enviar convite";}
+        }
+      }catch{
+        showStatus(false,"Falha de rede ao adicionar. Tente novamente.");
+        if(button){button.disabled=false;button.textContent="Adicionar usuário e enviar convite";}
+      }
     });
     document.querySelectorAll<HTMLElement>("[data-user-card]").forEach((card)=>{
       const id=card.dataset.userCard||"";
@@ -108,26 +156,43 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         const role=card.querySelector<HTMLSelectElement>("[data-role]")?.value;
         const permissions=[...card.querySelectorAll<HTMLInputElement>("[data-permission]:checked")].map((i)=>i.value);
         const scopes=[...card.querySelectorAll<HTMLInputElement>("[data-scope]:checked")].map((i)=>i.value);
-        const response=await send("PUT",{id,role,permissions,scopes});
-        if(response.ok)window.location.reload();else alert((await response.json().catch(()=>({}))).error||"Não foi possível salvar.");
+        const {ok,result}=await send("PUT",{id,role,permissions,scopes});
+        if(ok)reloadWithFlash(true,"Acesso salvo.");
+        else showStatus(false,result.error||"Não foi possível salvar.");
       });
       card.querySelector("[data-resend-invite]")?.addEventListener("click",async(event)=>{
-        const button=event.currentTarget as HTMLButtonElement;button.disabled=true;
-        const response=await fetch("/api/admin/users/invite/",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({id})});
-        const result=await response.json().catch(()=>({}));
-        alert(result.message||result.error||"Não foi possível reenviar o convite.");
-        if(response.ok)window.location.reload();else button.disabled=false;
+        const button=event.currentTarget as HTMLButtonElement;
+        button.disabled=true;button.textContent="Reenviando convite…";
+        const {ok,result}=await send("POST",{id},"/api/admin/users/invite/");
+        if(ok&&result.inviteStatus==="sent")reloadWithFlash(true,result.message||"Convite reenviado.");
+        else{
+          showStatus(false,result.message||result.error||"Não foi possível reenviar o convite.");
+          button.disabled=false;button.textContent="Reenviar convite";
+        }
+      });
+      card.querySelector("[data-delete-user]")?.addEventListener("click",async(event)=>{
+        const button=event.currentTarget as HTMLButtonElement;
+        const properties=Number(button.dataset.properties||0);
+        const extra=properties?` Os ${properties} imóvel(is) dele serão mantidos no site, sem dono.`:"";
+        if(!confirm(`Excluir o usuário ${button.dataset.name||""}?${extra} Esta ação não pode ser desfeita.`))return;
+        button.disabled=true;button.textContent="Excluindo…";
+        const {ok,result}=await send("DELETE",{id});
+        if(ok)reloadWithFlash(true,result.message||"Usuário excluído.");
+        else{
+          showStatus(false,result.error||"Não foi possível excluir.");
+          button.disabled=false;button.textContent="Excluir usuário";
+        }
       });
       card.querySelector("[data-reset-link]")?.addEventListener("click",async()=>{
-        const response=await fetch("/api/admin/users/reset-link/",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({id})});
-        const result=await response.json().catch(()=>({}));
-        if(response.ok)prompt("Copie o link único (válido por 24h) e entregue por canal seguro:",window.location.origin+result.path);
-        else alert(result.error||"Não foi possível gerar o link.");
+        const {ok,result}=await send("POST",{id},"/api/admin/users/reset-link/");
+        if(ok)prompt("Copie o link único (válido por 24h) e entregue por canal seguro:",window.location.origin+result.path);
+        else showStatus(false,result.error||"Não foi possível gerar o link.");
       });
       card.querySelector("[data-toggle-user]")?.addEventListener("click",async(event)=>{
         const button=event.currentTarget as HTMLButtonElement;
-        const response=await send("PUT",{id,active:button.dataset.active==="1"});
-        if(response.ok)window.location.reload();else alert((await response.json().catch(()=>({}))).error||"Não foi possível alterar.");
+        const {ok,result}=await send("PUT",{id,active:button.dataset.active==="1"});
+        if(ok)reloadWithFlash(true,button.dataset.active==="1"?"Usuário ativado.":"Usuário desativado.");
+        else showStatus(false,result.error||"Não foi possível alterar.");
       });
     });
   </script>

@@ -128,6 +128,14 @@ export function buildMimeMessage(settings: EmailSettingsInput, message: Outgoing
   ].join("\r\n");
 }
 
+// Senhas de aplicativo do Google são exibidas em 4 grupos de 4 caracteres
+// separados por espaço; coladas assim, o Gmail recusa a autenticação.
+// Remove espaços das pontas e os internos desse formato exato.
+export function normalizeEmailPassword(value: string): string {
+  const trimmed = String(value ?? "").trim();
+  return /^[a-z]{4}( [a-z]{4}){3}$/i.test(trimmed) ? trimmed.replace(/ /g, "") : trimmed;
+}
+
 export function generateTemporaryPassword(length = 16): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
   const bytes = new Uint8Array(length);
