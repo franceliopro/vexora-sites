@@ -1,6 +1,6 @@
 .admin-body{background:#f3f6fa;color:#183b5e;font-family:"DM Sans",system-ui,sans-serif}
 .admin-shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.admin-sidebar{background:#082d54;color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.admin-sidebar{background:#082d54;color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .admin-brand{background:#fefd04;border-radius:14px;padding:10px;display:block}.admin-brand img{width:100%;height:auto;display:block}
 .admin-brand-note{margin:0;color:#cfe2f5;font-size:.9rem}
 .admin-sidebar nav{display:grid;gap:6px}.admin-sidebar nav a{color:#fff;text-decoration:none;padding:11px 12px;border-radius:10px;font-weight: 500}
@@ -152,3 +152,12 @@
 .editor-group > summary { font-weight: 600; }
 .editor-list-head strong, .editor-block-row .name strong { font-weight: 600; }
 .editor-mini, .editor-add, .editor-upload, .editor-palette button { font-weight: 600; }
+
+/* Sair sempre visível: no menu, no topo do painel e no editor */
+.admin-sidebar nav .admin-nav-logout{background:#fff;color:#082d54;border:0;text-align:left;padding:11px 12px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.admin-sidebar nav .admin-nav-logout:hover{background:#fefd04}
+.admin-sidebar nav .admin-nav-logout:disabled,.admin-topbar-logout:disabled{opacity:.6;cursor:wait}
+.admin-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 0 14px;background:#f3f6fa}
+.admin-topbar-user{color:#526b82;font-size:.92rem}
+.admin-topbar-logout{background:#082d54;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.admin-topbar-logout:hover{background:#0d3d6e}
