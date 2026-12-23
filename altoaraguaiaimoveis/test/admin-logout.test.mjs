@@ -7,17 +7,19 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("botão Sair visível no menu, no topo do painel e no editor de aparência", () => {
+test("um único botão Sair por tela: topo do painel e barra do editor", () => {
   const layout = read("src/layouts/AdminLayout.astro");
-  // Menu lateral (visível também no mobile) e topo fixo da área principal.
-  assert.match(layout, /class="admin-nav-logout" data-logout>Sair<\/button>/);
+  // Só o Sair do topo (ao lado do nome); nada de duplicar no menu lateral
+  // nem na caixinha do usuário embaixo.
+  assert.equal((layout.match(/data-logout>Sair<\/button>/g) || []).length, 1);
   assert.match(layout, /class="admin-topbar-logout" data-logout>Sair<\/button>/);
-  // Todos os botões Sair são ligados, não só o primeiro.
+  assert.doesNotMatch(layout, /admin-nav-logout/);
   assert.match(layout, /querySelectorAll<HTMLButtonElement>\("\[data-logout\]"\)/);
   assert.match(layout, /fetch\("\/api\/admin\/logout\/", \{ method: "POST"/);
   assert.match(layout, /window\.location\.href = "\/admin\/login\/"/);
 
   const editor = read("src/pages/admin/aparencia/index.astro");
+  assert.equal((editor.match(/data-logout>Sair<\/button>/g) || []).length, 1);
   assert.match(editor, /<button type="button" data-logout>Sair<\/button>/);
 
   const css = read("src/styles/admin.css");

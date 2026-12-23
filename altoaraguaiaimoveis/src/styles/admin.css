@@ -6,8 +6,7 @@
 .admin-sidebar nav{display:grid;gap:6px}.admin-sidebar nav a{color:#fff;text-decoration:none;padding:11px 12px;border-radius:10px;font-weight: 500}
 .admin-sidebar nav a:hover,.admin-sidebar nav a[aria-current="page"]{background:rgba(255,255,255,.14)}
 .admin-user{margin-top:auto;display:grid;gap:3px;font-size:.9rem}.admin-user span{color:#cfe2f5;word-break:break-all}
-.admin-user button,.admin-button,.admin-button-secondary,.admin-danger{border:0;border-radius:10px;padding:11px 16px;font-weight: 600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.admin-user button{background:#fff;color:#082d54;margin-top:10px}
+.admin-button,.admin-button-secondary,.admin-danger{border:0;border-radius:10px;padding:11px 16px;font-weight: 600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .admin-main{padding:32px;max-width:1180px;width:100%;margin:0 auto}
 .admin-main h1{font-family:Manrope,system-ui,sans-serif;color:#082d54;margin:.2rem 0 .5rem;font-size:clamp(1.8rem,4vw,2.6rem)}
 .admin-main h2{color:#082d54}.admin-lead{color:#526b82;max-width:760px;line-height:1.55}
@@ -126,7 +125,7 @@
 .admin-sidebar nav a { font-weight: 500; }
 .admin-sidebar nav a[aria-current="page"] { font-weight: 600; }
 .admin-user strong { font-weight: 600; }
-.admin-user button, .admin-button, .admin-button-secondary, .admin-danger, .admin-button-danger { font-weight: 600; }
+.admin-button, .admin-button-secondary, .admin-danger, .admin-button-danger { font-weight: 600; }
 .admin-field { font-weight: 500; font-size: .94rem; }
 .admin-field input, .admin-field select, .admin-field textarea { font-weight: 400; border-color: #d7e3ef; }
 .admin-field small { font-weight: 400; }
@@ -153,10 +152,8 @@
 .editor-list-head strong, .editor-block-row .name strong { font-weight: 600; }
 .editor-mini, .editor-add, .editor-upload, .editor-palette button { font-weight: 600; }
 
-/* Sair sempre visível: no menu, no topo do painel e no editor */
-.admin-sidebar nav .admin-nav-logout{background:#fff;color:#082d54;border:0;text-align:left;padding:11px 12px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
-.admin-sidebar nav .admin-nav-logout:hover{background:#fefd04}
-.admin-sidebar nav .admin-nav-logout:disabled,.admin-topbar-logout:disabled{opacity:.6;cursor:wait}
+/* Um único Sair por tela: no topo do painel (e na barra do editor) */
+.admin-topbar-logout:disabled{opacity:.6;cursor:wait}
 .admin-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 0 14px;background:#f3f6fa}
 .admin-topbar-user{color:#526b82;font-size:.92rem}
 .admin-topbar-logout{background:#082d54;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}

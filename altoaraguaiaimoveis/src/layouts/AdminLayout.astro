@@ -41,11 +41,9 @@ if (user && await hasPermission(user, "users", "manage")) nav.push(["/admin/usua
                 <a href={href} aria-current={path === href || (href !== "/admin/" && path.startsWith(href)) ? "page" : undefined}>{label}</a>
               ))}
               <a href="/" target="_blank" rel="noopener">Ver o site ↗</a>
-              <button type="button" class="admin-nav-logout" data-logout>Sair</button>
             </nav>
             <div class="admin-user">
               <strong>{user.name}</strong><span>{user.email} · {user.role === "super_admin" ? "Super administrador" : user.role === "admin" ? "Administrador" : "Usuário"}</span>
-              <button type="button" data-logout>Sair</button>
             </div>
           </>
         )}
