@@ -41,8 +41,17 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
 ---
 <AdminLayout title="Usuários" user={user}>
   <h1>Usuários</h1>
-  <p class="admin-lead">Ao adicionar, o sistema envia um convite por e-mail com o endereço do painel, o login e uma senha temporária; no primeiro acesso a pessoa define a própria senha. Se o e-mail falhar, o convite fica pendente aqui, com o motivo, para reenviar.</p>
+  <p class="admin-lead">Ao adicionar, você define a senha inicial da pessoa — ou deixa vazio para usar a senha padrão <strong>123456</strong>. O sistema mostra um resumo pronto para copiar e enviar pelo WhatsApp; no primeiro acesso a pessoa é obrigada a trocar a senha. Não depende de e-mail.</p>
   <div class="admin-alert" data-status role="alert" hidden></div>
+  <section class="admin-card" data-access-summary hidden>
+    <h2>Acesso pronto para enviar</h2>
+    <p class="admin-muted">Copie e mande para o usuário (WhatsApp etc.). A senha inicial só aparece agora, neste momento — depois ela não é exibida de novo. Se perder, use “Redefinir senha inicial” na lista abaixo.</p>
+    <textarea data-access-summary-text rows="8" readonly style="width:100%"></textarea>
+    <div class="admin-actions">
+      <button class="admin-button" type="button" data-copy-summary>Copiar resumo</button>
+      <button class="admin-button-secondary" type="button" data-reload-users>Atualizar lista de usuários</button>
+    </div>
+  </section>
   <section class="admin-card">
     <h2>Adicionar usuário</h2>
     <form class="admin-form" data-user-form>
@@ -54,7 +63,9 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
           <option value="admin">Administrador — todos os imóveis</option>
           {user.role === "super_admin" && <option value="super_admin">Super administrador</option>}
         </select></label>
+        <label class="admin-field">Senha inicial (opcional)<input name="initialPassword" autocomplete="off" placeholder="Deixe vazio para usar 123456" /></label>
       </div>
+      <p class="admin-muted">A senha inicial é de uso único: ao entrar, a pessoa troca pela senha dela. Você recebe o resumo pronto para enviar manualmente.</p>
       {user.role === "super_admin" && (
         <details>
           <summary>Mais opções: módulos e setores (opcional)</summary>
@@ -66,7 +77,7 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         </details>
       )}
       <div class="admin-actions">
-        <button class="admin-button" type="submit">Adicionar usuário e enviar convite</button>
+        <button class="admin-button" type="submit">Adicionar usuário</button>
       </div>
     </form>
   </section>
@@ -76,14 +87,18 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         <strong>{item.name}</strong> <span class="admin-badge">{roleLabel(item.role)}</span>
         {item.active ? <span class="admin-badge ok">Ativo</span> : <span class="admin-badge warn">Desativado</span>}
         {item.must_change_password
-          ? <span class="admin-badge warn">Convite {item.invite_status === "sent" ? "enviado" : "pendente"}</span>
+          ? <span class="admin-badge warn">Aguardando primeiro acesso / troca de senha</span>
           : <span class="admin-badge ok">Senha própria definida</span>}
         <p class="admin-muted">{item.email} · {item.properties_count} imóvel(is) próprios</p>
-        {item.must_change_password && item.invite_status !== "sent" && (
-          <p class="admin-muted">Convite ainda não entregue. Confira o SMTP em E-mail e clique em “Reenviar convite”.{item.invite_error ? ` Motivo: ${item.invite_error}` : ""}</p>
+        {item.must_change_password && (
+          <p class="admin-muted">Entregue a senha inicial manualmente (WhatsApp etc.). Se não tiver mais a senha, redefina abaixo e envie o novo resumo.</p>
         )}
         <div class="admin-actions">
-          {item.must_change_password && <button class="admin-button-secondary" type="button" data-resend-invite>Reenviar convite</button>}
+          {item.id !== user.id && <>
+            <input data-reset-password autocomplete="off" placeholder="Nova senha inicial (vazio = 123456)" />
+            <button class="admin-button-secondary" type="button" data-reset-initial>Redefinir senha inicial</button>
+          </>}
+          {item.must_change_password && <button class="admin-button-secondary" type="button" data-resend-invite>Enviar convite por e-mail (opcional)</button>}
           {item.id !== user.id && <button class="admin-button-secondary" type="button" data-delete-user data-name={item.name} data-properties={item.properties_count}>Excluir usuário</button>}
         </div>
         <details>
@@ -126,6 +141,23 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
       sessionStorage.setItem("users-flash",JSON.stringify({ok,message}));
       window.location.reload();
     };
+    const summaryBox=document.querySelector<HTMLElement>("[data-access-summary]");
+    const summaryText=document.querySelector<HTMLTextAreaElement>("[data-access-summary-text]");
+    const showSummary=(summary:string)=>{
+      if(!summaryBox||!summaryText)return;
+      summaryText.value=summary;
+      summaryBox.hidden=false;
+      summaryBox.scrollIntoView({behavior:"smooth",block:"nearest"});
+    };
+    document.querySelector("[data-copy-summary]")?.addEventListener("click",async(event)=>{
+      const button=event.currentTarget as HTMLButtonElement;
+      if(!summaryText)return;
+      summaryText.select();
+      try{await navigator.clipboard.writeText(summaryText.value);button.textContent="Resumo copiado ✓";}
+      catch{document.execCommand("copy");button.textContent="Resumo copiado ✓";}
+      setTimeout(()=>{button.textContent="Copiar resumo";},3000);
+    });
+    document.querySelector("[data-reload-users]")?.addEventListener("click",()=>window.location.reload());
     const send=async(method:string,body:unknown,url="/api/admin/users/")=>{
       const response=await fetch(url,{method,headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});
       const result=await response.json().catch(()=>({}));
@@ -135,19 +167,24 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
       event.preventDefault();
       const form=event.currentTarget as HTMLFormElement;
       const button=form.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if(button){button.disabled=true;button.textContent="Adicionando e enviando convite…";}
+      if(button){button.disabled=true;button.textContent="Adicionando…";}
       const data=new FormData(form);
       const payload={...Object.fromEntries(data.entries()),permissions:data.getAll("permissions"),scopes:data.getAll("scopes")};
       try{
         const {ok,result}=await send("POST",payload);
-        if(ok)reloadWithFlash(result.inviteStatus==="sent",result.message||"Usuário criado.");
-        else{
+        if(ok){
+          // Sem recarregar: o resumo com a senha inicial fica na tela para copiar.
+          showStatus(true,result.message||"Usuário criado.");
+          if(result.summary)showSummary(result.summary);
+          form.reset();
+          if(button){button.disabled=false;button.textContent="Adicionar usuário";}
+        }else{
           showStatus(false,result.error||"Não foi possível adicionar.");
-          if(button){button.disabled=false;button.textContent="Adicionar usuário e enviar convite";}
+          if(button){button.disabled=false;button.textContent="Adicionar usuário";}
         }
       }catch{
         showStatus(false,"Falha de rede ao adicionar. Tente novamente.");
-        if(button){button.disabled=false;button.textContent="Adicionar usuário e enviar convite";}
+        if(button){button.disabled=false;button.textContent="Adicionar usuário";}
       }
     });
     document.querySelectorAll<HTMLElement>("[data-user-card]").forEach((card)=>{
@@ -160,14 +197,28 @@ const roleLabel = (role:string)=>role==="super_admin"?"Super administrador":role
         if(ok)reloadWithFlash(true,"Acesso salvo.");
         else showStatus(false,result.error||"Não foi possível salvar.");
       });
+      card.querySelector("[data-reset-initial]")?.addEventListener("click",async(event)=>{
+        const button=event.currentTarget as HTMLButtonElement;
+        const input=card.querySelector<HTMLInputElement>("[data-reset-password]");
+        if(!confirm("Redefinir a senha inicial deste usuário? A senha atual deixa de valer e ele terá que trocar a senha no próximo acesso."))return;
+        button.disabled=true;button.textContent="Redefinindo…";
+        const {ok,result}=await send("PUT",{id,resetPassword:true,initialPassword:input?.value||""});
+        if(ok){
+          showStatus(true,result.message||"Senha inicial redefinida.");
+          if(result.summary)showSummary(result.summary);
+          if(input)input.value="";
+        }else showStatus(false,result.error||"Não foi possível redefinir a senha.");
+        button.disabled=false;button.textContent="Redefinir senha inicial";
+      });
       card.querySelector("[data-resend-invite]")?.addEventListener("click",async(event)=>{
         const button=event.currentTarget as HTMLButtonElement;
-        button.disabled=true;button.textContent="Reenviando convite…";
+        if(!confirm("Enviar convite por e-mail gera uma nova senha temporária e invalida a senha inicial atual. Continuar?"))return;
+        button.disabled=true;button.textContent="Enviando convite…";
         const {ok,result}=await send("POST",{id},"/api/admin/users/invite/");
-        if(ok&&result.inviteStatus==="sent")reloadWithFlash(true,result.message||"Convite reenviado.");
+        if(ok&&result.inviteStatus==="sent")reloadWithFlash(true,result.message||"Convite enviado.");
         else{
-          showStatus(false,result.message||result.error||"Não foi possível reenviar o convite.");
-          button.disabled=false;button.textContent="Reenviar convite";
+          showStatus(false,result.message||result.error||"Não foi possível enviar o convite. A senha inicial manual continua sendo o caminho principal: redefina a senha e envie o resumo.");
+          button.disabled=false;button.textContent="Enviar convite por e-mail (opcional)";
         }
       });
       card.querySelector("[data-delete-user]")?.addEventListener("click",async(event)=>{

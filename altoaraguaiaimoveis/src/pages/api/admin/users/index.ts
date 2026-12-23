@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
-import { audit, hashPassword, MIN_PASSWORD_LENGTH } from "../../../../lib/server/auth";
-import { generateTemporaryPassword } from "../../../../lib/email-model";
-import { createInviteToken, ensureEmailTables, sendUserInvite } from "../../../../lib/server/email";
+import { audit, hashPassword } from "../../../../lib/server/auth";
+import { buildAccessSummary, isDefaultInitialPassword, resolveInitialPassword } from "../../../../lib/access-model";
+import { ensureEmailTables } from "../../../../lib/server/email";
 import { isResponse, requireAdmin } from "../../../../lib/server/admin-api";
 import { ACTIONS, MODULES, requirePermission } from "../../../../lib/server/permissions";
 import { requireDb } from "../../../../lib/server/env";
@@ -9,6 +9,9 @@ import { errorJson, json, readJson } from "../../../../lib/server/http";
 
 async function saveGrants(actor: any, userId: string, body: Record<string, unknown>) {
   if (actor.role !== "super_admin") return;
+  // Só altera módulos/setores quando eles vêm no pedido; ações como
+  // ativar/desativar ou redefinir senha não podem apagar as concessões.
+  if (!Array.isArray(body.permissions) && !Array.isArray(body.scopes)) return;
   const db = await requireDb();
   const permissions = Array.isArray(body.permissions) ? body.permissions.map(String) : [];
   const scopes = Array.isArray(body.scopes) ? body.scopes.map(String) : [];
@@ -66,17 +69,22 @@ export const POST: APIRoute = async ({ request }) => {
     return errorJson("Já existe um usuário com este e-mail.", 409);
   }
   const id = crypto.randomUUID();
-  const temporaryPassword = generateTemporaryPassword();
+  // Senha inicial definida pelo admin ou, se vazia, a padrão 123456.
+  // É de uso único: o primeiro login obriga a troca. Sem depender de e-mail.
+  const initialPassword = resolveInitialPassword(body.initialPassword);
   await db.prepare("INSERT INTO admin_users(id,email,name,password_hash,role,must_change_password) VALUES(?,?,?,?,?,1)")
-    .bind(id, email, name, await hashPassword(temporaryPassword), role).run();
+    .bind(id, email, name, await hashPassword(initialPassword), role).run();
   await saveGrants(user, id, body);
-  const invite = await createInviteToken(id, user.id);
-  const delivery = await sendUserInvite({
-    userId: id, name, email, temporaryPassword, token: invite.token,
-    expiresAt: invite.expiresAt, origin: new URL(request.url).origin,
+  await audit(user.id, "create", "user", id, {
+    role, accessDelivery: "manual", usedDefaultPassword: isDefaultInitialPassword(initialPassword),
   });
-  await audit(user.id, "create", "user", id, { role, inviteStatus: delivery.status });
-  return json({ ok: true, id, inviteStatus: delivery.status, message: delivery.message }, 201);
+  const origin = new URL(request.url).origin;
+  return json({
+    ok: true, id, name, email, initialPassword,
+    panelUrl: `${origin}/admin/`,
+    summary: buildAccessSummary({ name, email, initialPassword, origin }),
+    message: "Usuário criado. Copie o resumo abaixo e envie para ele (WhatsApp etc.). No primeiro acesso ele troca a senha.",
+  }, 201);
 };
 
 export const PUT: APIRoute = async ({ request }) => {
@@ -86,7 +94,7 @@ export const PUT: APIRoute = async ({ request }) => {
   const body = await readJson(request);
   const id = String(body.id || "");
   const db = await requireDb();
-  const target = await db.prepare("SELECT id,role,active FROM admin_users WHERE id=?").bind(id).first<any>();
+  const target = await db.prepare("SELECT id,name,email,role,active FROM admin_users WHERE id=?").bind(id).first<any>();
   if (!target) return errorJson("Usuário não encontrado.", 404);
   const role = body.role === "super_admin" && user.role === "super_admin" ? "super_admin"
     : body.role === "admin" ? "admin" : body.role === "editor" ? "editor" : target.role;
@@ -101,11 +109,16 @@ export const PUT: APIRoute = async ({ request }) => {
     const admins = await db.prepare("SELECT COUNT(*) AS total FROM admin_users WHERE role='super_admin' AND active=1").first<any>();
     if (Number(admins?.total || 0) <= 1) return errorJson("Mantenha pelo menos um super administrador ativo.", 422);
   }
-  const password = String(body.password || "");
-  if (password && password.length < MIN_PASSWORD_LENGTH) return errorJson("Use uma senha com pelo menos 8 caracteres.", 422);
-  if (password) {
+  // Redefinir a senha inicial (padrão 123456 ou definida pelo admin), com
+  // troca obrigatória no próximo login e resumo copiável para envio manual.
+  const wantsReset = body.resetPassword === true || body.initialPassword !== undefined || Boolean(body.password);
+  if (wantsReset && id === user.id) {
+    return errorJson("Para trocar a sua própria senha, use a tela de troca de senha.", 422);
+  }
+  const initialPassword = wantsReset ? resolveInitialPassword(body.initialPassword ?? body.password) : "";
+  if (wantsReset) {
     await db.prepare("UPDATE admin_users SET role=?,active=?,password_hash=?,must_change_password=1,updated_at=datetime('now') WHERE id=?")
-      .bind(role, active, await hashPassword(password), id).run();
+      .bind(role, active, await hashPassword(initialPassword), id).run();
     await db.prepare("DELETE FROM admin_sessions WHERE user_id=?").bind(id).run();
   } else {
     await db.prepare("UPDATE admin_users SET role=?,active=?,updated_at=datetime('now') WHERE id=?")
@@ -113,8 +126,18 @@ export const PUT: APIRoute = async ({ request }) => {
     if (!active) await db.prepare("DELETE FROM admin_sessions WHERE user_id=?").bind(id).run();
   }
   await saveGrants(user, id, body);
-  await audit(user.id, "update", "user", id, { role, active: Boolean(active), passwordReset: Boolean(password) });
-  return json({ ok: true });
+  await audit(user.id, "update", "user", id, {
+    role, active: Boolean(active), passwordReset: wantsReset,
+    ...(wantsReset ? { accessDelivery: "manual", usedDefaultPassword: isDefaultInitialPassword(initialPassword) } : {}),
+  });
+  if (!wantsReset) return json({ ok: true });
+  const origin = new URL(request.url).origin;
+  return json({
+    ok: true, id, name: target.name, email: target.email, initialPassword,
+    panelUrl: `${origin}/admin/`,
+    summary: buildAccessSummary({ name: target.name, email: target.email, initialPassword, origin }),
+    message: "Senha inicial redefinida. Copie o resumo abaixo e envie para ele (WhatsApp etc.). No próximo acesso ele troca a senha.",
+  });
 };
 
 export const DELETE: APIRoute = async ({ request }) => {
