@@ -1,19 +1,71 @@
 ---
 import { categories, portal } from '../data/site';
+import SearchBox from './SearchBox.astro';
 interface Props { active?: string }
 const { active } = Astro.props;
+const cat = (slug: string) => categories.find(c => c.slug === slug)!;
+// Summarized menu with submenus (Francélio, 2026-12-26): not all 11 flat.
+const menu = [
+  { label: 'Capa', href: '/', slug: 'capa' },
+  { label: 'Matérias', href: '/cat/materias/', slug: 'materias' },
+  { label: 'Denúncias', href: '/cat/denuncias/', slug: 'denuncias' },
+  { label: 'Destaque', href: '/cat/destaque/', slug: 'destaque' },
+  { label: 'Documentos Reveladores', href: '/cat/documentos-reveladores/', slug: 'documentos-reveladores' },
+  { label: 'Situação', href: '/cat/situacao/', slug: 'situacao' },
+  { label: 'Opinião', href: '/cat/opiniao/', slug: 'opiniao' },
+  { label: 'Mídia', slug: 'midia', children: [cat('videos'), cat('audios')] },
+  { label: 'Poder Público', slug: 'poder-publico', children: [cat('olho-vivo-na-prefeitura'), cat('olho-vivo-na-camara'), cat('orientacoes-da-cgu')] },
+];
+const waIcon = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z';
 ---
-<div class="topbar"><div class="wrap">
-  <span>Alto Araguaia · Mato Grosso — {portal.archiveNote}</span>
-  <span><a href="/cat/materias/">Matérias</a> · <a href="/cat/denuncias/">Denúncias</a> · <a href="/cat/documentos-reveladores/">Documentos</a></span>
-</div></div>
 <header class="masthead"><div class="wrap">
   <a class="logo" href="/" aria-label="SOS Alto Araguaia — capa"><img src="/brand/logo.png" alt="SOS Alto Araguaia" /></a>
-  <img src="/brand/slogan.png" alt="Slogan do SOS Alto Araguaia" style="height:54px;width:auto" />
+  <img class="slogan-img" src="/brand/slogan.png" alt="Slogan do SOS Alto Araguaia" />
   <div class="spacer"></div>
-  <a class="whats" href="#contato"><img src="/images/whatsapp.png" alt="" /> WhatsApp do portal</a>
+  <SearchBox />
+  <a class="whats" href={portal.whatsappUrl} target="_blank" rel="noopener" aria-label={`WhatsApp do portal: ${portal.whatsappDisplay}`}>
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={waIcon} /></svg>
+    <span class="whats-num">{portal.whatsappDisplay}</span>
+  </a>
 </div></header>
 <nav class="nav" aria-label="Editorias"><div class="wrap">
-  <a href="/" class={active === 'capa' ? 'active' : ''}>Capa</a>
-  {categories.map(c => <a href={`/cat/${c.slug}/`} class={active === c.slug ? 'active' : ''}>{c.name}</a>)}
+  {menu.map(item => item.children ? (
+    <div class="has-sub">
+      <button type="button" class:list={['nav-item', { active: item.children.some(c => c.slug === active) }]} aria-haspopup="true" aria-expanded="false" data-sub-btn>
+        {item.label}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="submenu" data-submenu>
+        {item.children.map(c => (
+          <a href={`/cat/${c.slug}/`} class={active === c.slug ? 'active' : ''}>
+            {c.name}<span class="sub-count">{c.count}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <a href={item.href} class:list={['nav-item', { active: active === item.slug }]}>{item.label}</a>
+  ))}
 </div></nav>
+<a class="whats-float" href={portal.whatsappUrl} target="_blank" rel="noopener" aria-label={`Falar no WhatsApp: ${portal.whatsappDisplay}`}>
+  <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={waIcon} /></svg>
+</a>
+
+<script>
+  // Submenus: hover on desktop (CSS), click/tap toggles (mobile accordion).
+  document.querySelectorAll<HTMLElement>('.has-sub').forEach((wrap) => {
+    const btn = wrap.querySelector<HTMLButtonElement>('[data-sub-btn]')!;
+    btn.addEventListener('click', () => {
+      const open = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      document.querySelectorAll('.has-sub.open').forEach((o) => {
+        if (o !== wrap) o.classList.remove('open');
+      });
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.has-sub')) {
+      document.querySelectorAll('.has-sub.open').forEach((o) => o.classList.remove('open'));
+    }
+  });
+</script>

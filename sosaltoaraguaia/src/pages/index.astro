@@ -1,22 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
-import { latest, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
-const [hero, ...side] = latest;
+import HeroSlider from '../components/HeroSlider.astro';
+import { latest, heroSlides, infoLinks, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
+const side = latest.slice(1);
 ---
 <Layout title="SOS Alto Araguaia — fiscalização cidadã de Alto Araguaia, MT" active="capa">
   <div class="wrap">
     <section class="hero">
       <div class="hero-grid">
-        <a class="hero-main" href={`/${hero.slug}/`} data-reveal>
-          <img class="bg" src={hero.image} alt={hero.title} />
-          <div class="shade"></div>
-          <div class="txt">
-            <span class="badge">Matéria mais recente · {fmtDate(hero.date)}</span>
-            <h1>{hero.title}</h1>
-            <p>{hero.excerpt}</p>
-          </div>
-        </a>
+        <div data-reveal><HeroSlider slides={heroSlides} /></div>
         <div class="hero-side">
           {side.slice(0, 3).map((p, i) => (
             <a class="side-card" href={`/${p.slug}/`} data-reveal style={`--d:${0.1 + i * 0.08}s`}>
@@ -39,9 +32,22 @@ const [hero, ...side] = latest;
         {gestoes.map((g, i) => (
           <article class="gestao" data-reveal style={`--d:${i * 0.1}s`}>
             <div class="head"><p class="eyebrow">Prefeitura e Câmara</p><h3>{g.periodo}</h3><p class="sub">{g.subtitulo}</p></div>
-            <div class="imgs">
-              <img src={g.prefeitoImg} alt={g.periodo} loading="lazy" />
-              {g.imagens.map(src => <img src={src} alt={g.periodo} loading="lazy" />)}
+            <div class="gestao-photos">
+              <figure class="prefeito">
+                <a href={g.prefeitoImg} target="_blank" rel="noopener" title="Ver foto completa">
+                  <img src={g.prefeitoImg} alt={`Prefeito — ${g.periodo}`} loading="lazy" />
+                </a>
+                <figcaption>Prefeito</figcaption>
+              </figure>
+              <div class="vereadores">
+                <p class="vlabel">Vereadores</p>
+                {g.imagens.map(src => (
+                  <a href={src} target="_blank" rel="noopener" title="Ver foto completa dos vereadores">
+                    <img src={src} alt={`Vereadores — ${g.periodo}`} loading="lazy" />
+                  </a>
+                ))}
+                <p class="vhint">Toque numa foto para ver completa, sem corte.</p>
+              </div>
             </div>
           </article>
         ))}
@@ -54,7 +60,7 @@ const [hero, ...side] = latest;
     </section>
 
     <section class="block">
-      <div class="grid two">
+      <div class="denuncias-audios">
         <div>
           <div class="sec-head" data-reveal><h2>Denúncias</h2><a class="more" href="/cat/denuncias/">Ver editoria →</a></div>
           {denuncias.map((p, i) => (
@@ -67,9 +73,15 @@ const [hero, ...side] = latest;
               </div>
             </article>
           ))}
+          <div class="denuncia-callout" data-reveal>
+            <h3>Tem uma denúncia?</h3>
+            <p>Envie fotos, documentos e áudios pelo WhatsApp do portal. Fiscalização cidadã se faz com prova.</p>
+            <a href="https://wa.me/5566996772204?text=Ol%C3%A1%2C%20estou%20vindo%20do%20site%20SOS%20Alto%20Araguaia" target="_blank" rel="noopener">Enviar pelo WhatsApp · (66) 99677-2204</a>
+          </div>
         </div>
         <div>
           <div class="sec-head" data-reveal><h2>Áudios</h2><a class="more" href="/cat/audios/">Ver editoria →</a></div>
+          <div class="audios-grid">
           {audios.map((p, i) => (
             <article class="card audio-card" data-reveal style={`--d:${i * 0.06}s; margin-bottom:1rem`}>
               <div class="body">
@@ -80,6 +92,7 @@ const [hero, ...side] = latest;
               </div>
             </article>
           ))}
+          </div>
         </div>
       </div>
     </section>
@@ -102,13 +115,39 @@ const [hero, ...side] = latest;
       </div>
     </section>
 
+
     <section class="block">
-      <div class="sec-head" data-reveal><h2>Campanhas da capa</h2><span class="count">mantidas como no portal atual</span></div>
-      <div class="campaign">
-        <a href="/cat/materias/" data-reveal><img src="/images/banner-nao-reeleja.jpg" alt="Não reeleja ninguém" loading="lazy" /></a>
-        <a href="https://www.altoaraguaiaimoveis.com.br" target="_blank" rel="noopener" data-reveal style="--d:.08s"><img src="/images/banner-imoveis.png" alt="Alto Araguaia Imóveis" loading="lazy" /></a>
-        <a href="/cat/materias/" data-reveal><img src="/images/banner-nao-erreis.png" alt="Não erreis" loading="lazy" /></a>
-        <a href="/cat/documentos-reveladores/" data-reveal style="--d:.08s"><img src="/images/post-historia.png" alt="SOS Alto Araguaia" loading="lazy" /></a>
+      <div class="sec-head" data-reveal><h2>Informações e fiscalização</h2><span class="count">os links da capa original, todos mantidos</span></div>
+      <nav class="info-links" aria-label="Informações e fiscalização">
+        {infoLinks.map((l, i) => (
+          <a href={l.href} data-reveal style={`--d:${i * 0.04}s`}>
+            <span>{l.label}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        ))}
+      </nav>
+    </section>
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>Campanhas da capa</h2><span class="count">completas, sem corte, como no portal atual</span></div>
+      <div class="campaign-stack">
+        <a class="campaign-card reeleja" href="/cat/materias/" data-reveal>
+          <img src="/images/banner-nao-reeleja.jpg" alt="Não reeleja ninguém — este é o único jeito democrático de moralizar e dar dignidade à política, à Prefeitura e à Câmara Municipal de Alto Araguaia" loading="lazy" />
+        </a>
+        <a class="campaign-card wide" href="https://www.altoaraguaiaimoveis.com.br" target="_blank" rel="noopener" data-reveal>
+          <img src="/images/banner-imoveis.png" alt="Alto Araguaia Imóveis — vender, alugar, doar, arrendar, emprestar — altoaraguaiaimoveis.com.br" loading="lazy" />
+        </a>
+        <div class="campaign-card wide ultima-pedra" data-reveal>
+          <a class="up-main" href="http://www.viciotemcura.com" target="_blank" rel="noopener" aria-label="A Última Pedra — vícios têm cura — você tem algum familiar que está perdido no mundo dos vícios?">
+            <img src="/images/banner-ultima-pedra-fundo.jpg" alt="A Última Pedra — vícios têm cura. Você tem algum familiar que está perdido no mundo dos vícios? Parabólica canal 30 ou 31" loading="lazy" />
+          </a>
+          <a class="up-youtube" href="https://www.youtube.com/channel/UCD8ighA1eepLv0Ye7p_NPEg" target="_blank" rel="noopener" aria-label="Canal no YouTube">
+            <img src="/images/banner-youtube.gif" alt="YouTube" loading="lazy" />
+          </a>
+          <a class="up-cura" href="http://www.viciotemcura.com" target="_blank" rel="noopener" aria-label="Vício tem cura — viciotemcura.com">
+            <img src="/images/banner-viciotemcura.png" alt="Vício tem cura" loading="lazy" />
+          </a>
+        </div>
       </div>
     </section>
 
@@ -121,6 +160,9 @@ const [hero, ...side] = latest;
           </a>
         ))}
       </div>
+      <a class="nao-erreis" href="/cat/materias/" data-reveal>
+        <img src="/images/banner-nao-erreis.png" alt="Não erreis: Deus não se deixa escarnecer; porque tudo que o homem semear, isso também ceifará — Gálatas 6:7" loading="lazy" />
+      </a>
       <div class="preview-note" data-reveal>
         <strong>Prévia do novo portal:</strong> layout novo com conteúdo real amostrado do acervo (332 matérias, 22 páginas, ~1.495 arquivos, 2014–2019).
         A importação completa entra com o backup do WordPress ou a liberação do servidor — aí o portal ganha painel de publicação próprio

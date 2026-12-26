@@ -136,3 +136,78 @@ footer a{display:block;padding:.22rem 0;font-size:.92rem}footer a:hover{color:#f
 .prose .align-center{clear:both;width:100%}
 .prose::after{content:"";display:block;clear:both}
 @media(max-width:640px){.prose .align-right,.prose .align-left{float:none;width:100%;margin:.6rem 0 1rem}}
+
+/* gestões: prefeito + vereadores — todas as fotos completas, sem corte */
+.gestao-photos{display:grid;grid-template-columns:170px 1fr;gap:1.2rem;padding:.6rem 1.6rem 1.6rem;align-items:start}
+.gestao-photos figure{margin:0}
+.gestao-photos .prefeito a{display:block;background:#fff;border-radius:10px;padding:.45rem}
+.gestao-photos .prefeito img{width:100%;height:auto;object-fit:contain;border-radius:6px}
+.gestao-photos figcaption,.gestao-photos .vlabel{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffb3c0;margin:.55rem 0 .4rem;text-align:center}
+.gestao-photos .vlabel{text-align:left;margin-top:0}
+.gestao-photos .vereadores a{display:block;background:#fff;border-radius:10px;padding:.4rem;margin-bottom:.7rem;transition:transform .25s}
+.gestao-photos .vereadores a:hover{transform:translateY(-2px)}
+.gestao-photos .vereadores img{width:100%;height:auto;object-fit:contain;border-radius:6px}
+.gestao-photos .vhint{font-size:.78rem;color:#b9b2a4;margin:0}
+@media(max-width:640px){.gestao-photos{grid-template-columns:120px 1fr;padding:.6rem 1rem 1.2rem;gap:.8rem}}
+
+/* campanhas da capa: imagens completas (contain, aspecto natural), sem corte */
+.campaign-stack{display:flex;flex-direction:column;gap:1.4rem}
+.campaign-card{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;transition:transform .25s,box-shadow .25s}
+a.campaign-card:hover{transform:translateY(-3px)}
+.campaign-card img{width:100%;height:auto;object-fit:contain;margin:0 auto}
+.campaign-card.reeleja img{max-width:560px}
+.campaign-card.wide{padding:.6rem}
+.ultima-pedra{position:relative;padding:0;overflow:hidden;background:#5c0a0a}
+.ultima-pedra .up-main{display:block}
+.ultima-pedra .up-main img{width:100%;height:auto}
+.ultima-pedra .up-youtube{position:absolute;left:33.6%;top:45.6%;width:64.8%}
+.ultima-pedra .up-cura{position:absolute;left:44.3%;top:74.2%;width:44.9%}
+.ultima-pedra .up-youtube img,.ultima-pedra .up-cura img{width:100%;height:auto}
+.nao-erreis{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:.8rem 1rem;margin-top:1.6rem}
+.nao-erreis img{width:100%;height:auto;object-fit:contain}
+
+/* clean light header (Francélio: too much black; no top info bar) */
+.masthead{background:#fff;border-bottom:1px solid var(--line)}
+.masthead .wrap{gap:1.1rem;padding-top:.9rem;padding-bottom:.9rem}
+.logo img{height:72px}
+.slogan-img{height:48px;width:auto}
+.whats{background:#128c4a;color:#fff;font-weight:800;padding:.62rem 1.05rem;border-radius:999px;display:inline-flex;align-items:center;gap:.5rem;box-shadow:0 6px 18px rgba(18,140,74,.28);white-space:nowrap}
+.whats:hover{transform:translateY(-2px)}
+.whats-float{position:fixed;right:18px;bottom:18px;z-index:90;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px rgba(18,140,74,.4);transition:transform .2s}
+.whats-float:hover{transform:scale(1.07)}
+.nav{background:#fff;box-shadow:0 6px 18px rgba(20,16,8,.07);border-bottom:2px solid var(--ink)}
+.nav .wrap{display:flex;gap:.15rem;overflow:visible;flex-wrap:wrap}
+.nav-item{color:var(--ink);font-weight:700;font-size:.9rem;padding:.78rem .8rem;white-space:nowrap;border:0;border-bottom:3px solid transparent;background:none;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
+.nav-item:hover,.nav-item.active{color:var(--red);border-bottom-color:var(--red)}
+.has-sub{position:relative}
+.submenu{position:absolute;top:100%;left:0;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 18px 40px rgba(20,16,8,.16);padding:.45rem;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s,transform .2s,visibility 0s linear .2s;z-index:70}
+.has-sub:hover .submenu,.has-sub:focus-within .submenu,.has-sub.open .submenu{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
+.submenu a{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem .75rem;border-radius:8px;font-weight:700;font-size:.9rem;color:var(--ink)}
+.submenu a:hover,.submenu a.active{background:#fdf3f4;color:var(--red)}
+.sub-count{background:#f3efe6;color:var(--muted);font-size:.72rem;font-weight:800;border-radius:999px;padding:.12rem .5rem}
+@media(max-width:900px){
+  .masthead .wrap{gap:.7rem}
+  .logo img{height:56px}.slogan-img{display:none}
+  .searchbox{order:3;flex-basis:100%;max-width:none}
+  .whats{padding:.55rem .85rem}.whats-num{font-size:.88rem}
+  .nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .submenu{position:fixed;left:12px;right:12px;top:auto;border-radius:12px}
+}
+
+/* denúncias + áudios: balanced columns, no blank void */
+.denuncias-audios{display:grid;grid-template-columns:1fr 1.25fr;gap:2.2rem;align-items:start}
+.audios-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.audios-grid .audio-card{margin-bottom:0!important}
+.audios-grid .card p{-webkit-line-clamp:3}
+.denuncia-callout{margin-top:1.2rem;background:var(--ink);color:#f3efe6;border-radius:var(--radius);padding:1.3rem 1.4rem}
+.denuncia-callout h3{color:#fff;font-size:1.3rem;margin-bottom:.4rem}
+.denuncia-callout p{margin:0 0 .9rem;color:#d8d2c4;font-size:.92rem}
+.denuncia-callout a{display:inline-flex;align-items:center;gap:.5rem;background:#128c4a;color:#fff;font-weight:800;padding:.6rem 1rem;border-radius:999px}
+@media(max-width:900px){.denuncias-audios,.audios-grid{grid-template-columns:1fr}}
+
+/* original cover information links */
+.info-links{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.info-links a{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:.95rem 1.15rem;font-family:var(--serif);font-weight:700;font-size:1.05rem;box-shadow:0 4px 16px rgba(20,16,8,.05);transition:transform .2s,box-shadow .2s}
+.info-links a:hover{transform:translateY(-2px);box-shadow:var(--shadow);color:var(--red)}
+.info-links svg{flex:none;color:var(--red)}
+@media(max-width:700px){.info-links{grid-template-columns:1fr}}

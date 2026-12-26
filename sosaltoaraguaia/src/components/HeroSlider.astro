@@ -1,0 +1,225 @@
+---
+import { fmtDate, type Post } from '../data/site';
+interface Props { slides: Post[] }
+const { slides } = Astro.props;
+---
+<section class="hero-slider" data-hero-slider aria-roledescription="carrossel" aria-label="Matérias principais da capa" tabindex="0">
+  <div class="slides">
+    {slides.map((p, i) => (
+      <a
+        class:list={['slide', { active: i === 0 }]}
+        href={`/${p.slug}/`}
+        data-slide
+        aria-hidden={i === 0 ? 'false' : 'true'}
+        tabindex={i === 0 ? 0 : -1}
+        aria-label={`${i + 1} de ${slides.length}: ${p.title}`}
+      >
+        <div class="photo">
+          <img class="backdrop" src={p.image} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
+          <img class="fg" src={p.image} alt={p.title} loading={i === 0 ? 'eager' : 'lazy'} />
+        </div>
+        <div class="txt">
+          <span class="badge">{p.category} · {fmtDate(p.date)}</span>
+          <h1>{p.title}</h1>
+          {p.excerpt && <p>{p.excerpt}</p>}
+          <span class="read">Ler a matéria →</span>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <button class="arrow prev" type="button" data-prev aria-label="Matéria anterior">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button class="arrow next" type="button" data-next aria-label="Próxima matéria">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+
+  <div class="controls">
+    <div class="dots" role="tablist" aria-label="Escolher matéria do slide">
+      {slides.map((p, i) => (
+        <button
+          type="button"
+          class:list={['dot', { active: i === 0 }]}
+          data-dot={i}
+          aria-label={`Ir para: ${p.title}`}
+          aria-current={i === 0 ? 'true' : 'false'}
+        ></button>
+      ))}
+    </div>
+    <span class="counter" data-counter aria-live="polite">1 / {slides.length}</span>
+  </div>
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+</section>
+
+<style>
+  .hero-slider{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);min-height:560px;background:#1a1512;
+    outline-offset:3px;touch-action:pan-y;
+  }
+  .hero-slider:focus-visible{outline:3px solid var(--red)}
+  .slides{position:absolute;inset:0}
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;transform:scale(1.015);
+    transition:opacity .8s ease,transform 1.2s cubic-bezier(.22,.8,.3,1),visibility 0s linear .8s;
+  }
+  .slide.active{
+    opacity:1;visibility:visible;transform:none;z-index:1;
+    transition:opacity .8s ease,transform 1.2s cubic-bezier(.22,.8,.3,1);
+  }
+  /* Photo shown COMPLETE (contain, natural aspect — never stretched/cropped)
+     over a blurred fill of itself; headline sits in its own panel below,
+     so title and photo never fight. */
+  .slide .photo{position:relative;flex:1;overflow:hidden;background:#241a14}
+  .slide img.backdrop{
+    position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);
+    object-fit:cover;filter:blur(22px) brightness(.72) saturate(1.1);
+  }
+  .slide img.fg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    object-position:center;
+  }
+  .slide.active img.fg{animation:kenburns 7s ease-out forwards}
+  @keyframes kenburns{from{transform:scale(1.025)}to{transform:scale(1)}}
+  .slide .txt{
+    position:relative;padding:1.35rem 1.8rem 3.1rem;color:#fff;
+    background:linear-gradient(180deg,#211712,#14100d);
+    border-top:3px solid var(--red);
+  }
+  .slide h1{font-size:clamp(1.9rem,4vw,3rem);font-weight:800;margin:.45rem 0 .5rem;text-wrap:balance}
+  .slide p{
+    color:#efe8d8;margin:0;max-width:620px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .slide .read{
+    display:inline-block;margin-top:.8rem;font-weight:800;font-size:.86rem;
+    color:#fff;border-bottom:2px solid var(--red);padding-bottom:.12rem;
+  }
+  .slide.active .txt > *{animation:rise .7s cubic-bezier(.22,.8,.3,1) both}
+  .slide.active .txt > *:nth-child(2){animation-delay:.07s}
+  .slide.active .txt > *:nth-child(3){animation-delay:.14s}
+  .slide.active .txt > *:nth-child(4){animation-delay:.21s}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  .arrow{top:34%!important;
+    position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+    width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+    background:rgba(12,9,6,.45);color:#fff;display:grid;place-items:center;cursor:pointer;
+    backdrop-filter:blur(6px);transition:background .2s,transform .2s;
+  }
+  .arrow:hover{background:var(--red);transform:translateY(-50%) scale(1.06)}
+  .arrow:focus-visible,.dot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .arrow.prev{left:.9rem}.arrow.next{right:.9rem}
+
+  .controls{
+    position:absolute;left:1.8rem;right:1.8rem;bottom:1.05rem;z-index:3;
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  }
+  .dots{display:flex;gap:.45rem}
+  .dot{
+    width:26px;height:5px;border:0;border-radius:999px;padding:0;cursor:pointer;
+    background:rgba(255,255,255,.38);transition:background .25s,width .25s;
+  }
+  .dot:hover{background:rgba(255,255,255,.75)}
+  .dot.active{background:var(--red);width:42px}
+  .counter{color:rgba(255,255,255,.85);font-size:.78rem;font-weight:800;letter-spacing:.08em}
+  .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);z-index:4}
+  .progress span{display:block;height:100%;width:0;background:var(--red)}
+  .progress span.run{animation:fill 6s linear forwards}
+  .progress span.paused{animation-play-state:paused}
+  @keyframes fill{from{width:0}to{width:100%}}
+
+  @media(max-width:900px){
+    .hero-slider{min-height:500px}
+    .slide .txt{padding:1.1rem 1.25rem 3rem}
+    .controls{left:1.25rem;right:1.25rem}
+    .arrow{top:34%!important;width:38px;height:38px}
+    .arrow.prev{left:.6rem}.arrow.next{right:.6rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .slide,.slide.active img.fg,.slide.active .txt > *{transition:none;animation:none}
+    .progress span.run{animation:none;width:0}
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero-slider]').forEach((root) => {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    const counter = root.querySelector<HTMLElement>('[data-counter]');
+    const progress = root.querySelector<HTMLElement>('[data-progress]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DURATION = 6000;
+    let index = 0;
+    let timer: number | undefined;
+    let paused = false;
+
+    function restartProgress() {
+      if (!progress || reduced) return;
+      progress.classList.remove('run', 'paused');
+      void progress.offsetWidth; // restart CSS animation
+      progress.classList.add('run');
+      if (paused) progress.classList.add('paused');
+    }
+    function schedule() {
+      window.clearTimeout(timer);
+      if (reduced || paused || slides.length < 2) return;
+      timer = window.setTimeout(() => go(index + 1), DURATION);
+    }
+    function go(next: number) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === index;
+        s.classList.toggle('active', on);
+        s.setAttribute('aria-hidden', String(!on));
+        s.tabIndex = on ? 0 : -1;
+      });
+      dots.forEach((d, i) => {
+        d.classList.toggle('active', i === index);
+        d.setAttribute('aria-current', String(i === index));
+      });
+      if (counter) counter.textContent = `${index + 1} / ${slides.length}`;
+      restartProgress();
+      schedule();
+    }
+    function setPaused(value: boolean) {
+      if (paused === value) return;
+      paused = value;
+      progress?.classList.toggle('paused', paused);
+      if (paused) window.clearTimeout(timer);
+      else schedule();
+    }
+
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(index - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(index + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+
+    root.addEventListener('mouseenter', () => setPaused(true));
+    root.addEventListener('mouseleave', () => setPaused(false));
+    root.addEventListener('focusin', () => setPaused(true));
+    root.addEventListener('focusout', () => setPaused(false));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+    });
+
+    // Swipe (touch/pointer): horizontal drag changes slide, vertical scroll untouched.
+    let startX: number | null = null;
+    root.addEventListener('pointerdown', (e) => { startX = e.clientX; setPaused(true); });
+    root.addEventListener('pointerup', (e) => {
+      if (startX !== null) {
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 48) go(index + (dx < 0 ? 1 : -1));
+      }
+      startX = null;
+      setPaused(false);
+    });
+    root.addEventListener('pointercancel', () => { startX = null; setPaused(false); });
+
+    document.addEventListener('visibilitychange', () => setPaused(document.hidden));
+    restartProgress();
+    schedule();
+  });
+</script>
