@@ -2,9 +2,12 @@
 import { fmtDate, type Post } from '../data/site';
 interface Props { post: Post; delay?: number }
 const { post, delay = 0 } = Astro.props;
+// CMS rule: matéria with YouTube video and no cover photo uses the video
+// thumbnail as cover automatically (like the old WP plugin).
+const cover = post.image ?? (post.youtube ? `https://i.ytimg.com/vi/${post.youtube}/hqdefault.jpg` : undefined);
 ---
 <article class="card" data-reveal style={`--d:${delay}s`}>
-  {post.image && <a class="thumb" href={`/${post.slug}/`}><img src={post.image} alt={post.title} loading="lazy" /></a>}
+  {cover && <a class="thumb" href={`/${post.slug}/`}><img src={cover} alt={post.title} loading="lazy" /></a>}
   <div class="body">
     <div class="meta"><span class="cat">{post.category}</span><span>{fmtDate(post.date)}</span></div>
     <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>

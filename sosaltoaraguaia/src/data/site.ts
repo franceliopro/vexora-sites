@@ -57,8 +57,8 @@ export const denuncias: Post[] = [
 ];
 
 export const videos: Post[] = [
-  { slug: 'fim-da-farra-da-cultura', title: 'FIM da farra da *CULTURA*', date: '2018-05-09', category: 'Vídeos', image: '/images/post-cultura.jpg', youtube: '3se4Z8j7o6c', excerpt: '' },
-  { slug: 'mt100-a-vergonha-dos-nossos-politicos', title: 'MT100 a vergonha dos nossos POLÍTICOS locais', date: '2018-04-26', category: 'Vídeos', image: '/images/post-mt100.jpg', youtube: 'VkhsADfQZ_Q', excerpt: '' },
+  { slug: 'fim-da-farra-da-cultura', title: 'FIM da farra da *CULTURA*', date: '2018-05-09', category: 'Vídeos', youtube: '3se4Z8j7o6c', excerpt: '' },
+  { slug: 'mt100-a-vergonha-dos-nossos-politicos', title: 'MT100 a vergonha dos nossos POLÍTICOS locais', date: '2018-04-26', category: 'Vídeos', youtube: 'VkhsADfQZ_Q', excerpt: '' },
   { slug: 'maia-desobedece-a-deus', title: 'Memórias de uma renúncia', date: '2016-02-24', category: 'Áudios', youtube: 'Fn1n6mVDxOs', excerpt: 'MAS POR QUE RENUNCIOU? QUAL SERIA O ALVO A SER ATINGIDO? Quem bate esquece, quem apanha jamais esquece…' },
 ];
 

@@ -126,3 +126,13 @@ footer a{display:block;padding:.22rem 0;font-size:.92rem}footer a:hover{color:#f
   .logo img{height:64px}.slogan{font-size:1.05rem}
   .hero-main{min-height:340px}
 }
+
+/* rich-text image alignment (CMS requirement: left/right/center in body) */
+.prose figure{margin:.4rem 0 1rem}
+.prose figure img{border-radius:12px;width:100%}
+.prose figcaption{font-size:.82rem;color:var(--muted);margin-top:.4rem;text-align:center}
+.prose .align-right{float:right;width:min(46%,340px);margin:.4rem 0 1rem 1.4rem}
+.prose .align-left{float:left;width:min(46%,340px);margin:.4rem 1.4rem 1rem 0}
+.prose .align-center{clear:both;width:100%}
+.prose::after{content:"";display:block;clear:both}
+@media(max-width:640px){.prose .align-right,.prose .align-left{float:none;width:100%;margin:.6rem 0 1rem}}

@@ -19,3 +19,5 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
 - Modular: components per section, central data in `src/data/site.ts`.
 - Fully navigable preview: cover → editoria (`/cat/<slug>/`) → matéria (`/<slug>/`, same URLs as WordPress).
 - CMS requirement (Francélio, 2026-12-26): pasting a YouTube URL into the rich-text editor auto-transforms into a responsive 16:9 embedded player in the published matéria — no plugin/manual embed code, like WordPress did. Same spirit for MP3 audio player. Shown working in the Vídeos matéria samples in this preview.
+- CMS requirement (Francélio, 2026-12-26): matéria with a YouTube video and no cover photo automatically uses the video thumbnail (`i.ytimg.com/vi/<id>/hqdefault.jpg`) as cover in listings — like his old WP plugin. Shown in Vídeos cards.
+- CMS requirement: rich-text editor inserts images/videos inside the body at the chosen position with alignment left / right / center (text wraps floated images), with caption. Demonstrated in the sample matéria.
