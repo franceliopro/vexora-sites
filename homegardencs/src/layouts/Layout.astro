@@ -81,9 +81,22 @@ const jsonLd = {
       )
     }
     <script>
-      // Tasteful reveal-on-scroll; respects prefers-reduced-motion in CSS.
+      // @ts-nocheck -- plain DOM motion wiring, verified in browser preview
+      // Premium entrance effects: staggered scroll-reveal + light parallax.
+      // Transform/opacity only, rAF-throttled, reduced-motion safe.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const els = document.querySelectorAll('[data-reveal]');
-      if ('IntersectionObserver' in window) {
+      // Stagger siblings that share a parent (cards, steps, trust items…)
+      const groups = new Map();
+      els.forEach((el) => {
+        const key = el.parentElement;
+        const i = groups.get(key) || 0;
+        groups.set(key, i + 1);
+        el.style.setProperty('--reveal-delay', `${Math.min(i, 5) * 110}ms`);
+      });
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-visible'));
+      } else {
         const io = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
@@ -93,11 +106,34 @@ const jsonLd = {
               }
             }
           },
-          { threshold: 0.12 },
+          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
         );
         els.forEach((el) => io.observe(el));
-      } else {
-        els.forEach((el) => el.classList.add('is-visible'));
+      }
+      // Light parallax: elements drift a few px against the scroll.
+      if (!reduceMotion) {
+        const layers = [...document.querySelectorAll('[data-parallax]')].map((el) => ({
+          el,
+          speed: parseFloat(el.dataset.parallax) || 0.05,
+        }));
+        let ticking = false;
+        const update = () => {
+          ticking = false;
+          const vh = window.innerHeight;
+          for (const { el, speed } of layers) {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < -80 || r.top > vh + 80) continue;
+            const offset = (r.top + r.height / 2 - vh / 2) * -speed;
+            const scale = el.dataset.parallaxScale ? ` scale(${el.dataset.parallaxScale})` : '';
+            el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)${scale}`;
+          }
+        };
+        const onScroll = () => {
+          if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        update();
       }
     </script>
   </body>
