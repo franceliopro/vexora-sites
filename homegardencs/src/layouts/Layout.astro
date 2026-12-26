@@ -3,9 +3,9 @@ import { business } from '../data/site';
 import NovaVexoraChatbot from '../components/NovaVexoraChatbot.astro';
 import '../styles/global.css';
 
-const title = 'Home & Garden Cleaning Services | House & Commercial Cleaning in Columbus, OH';
+const title = 'Home & Garden Cleaning Services | Commercial & Facility Cleaning in Columbus, OH';
 const description =
-  'Professional residential and commercial cleaning in Columbus, OH since 2022. House cleaning, deep cleaning, garden cleaning and commercial cleaning — always punctual, always smiling. Get a free quote.';
+  'Professional commercial, janitorial and facility cleaning in Columbus, OH since 2022 — event venues, clubs, offices and retail, plus deep, house and garden cleaning. Always punctual, always smiling. Get a free quote.';
 const canonical = 'https://homegardencs.com/';
 
 const jsonLd = {
@@ -47,10 +47,10 @@ const jsonLd = {
     },
   ],
   makesOffer: [
-    'House Cleaning',
-    'Deep Cleaning',
-    'Garden Cleaning',
     'Commercial Cleaning',
+    'Deep Cleaning',
+    'House Cleaning',
+    'Garden Cleaning',
   ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
 };
 ---

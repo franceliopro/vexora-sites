@@ -1,7 +1,7 @@
 # Home & Garden Cleaning Services — homegardencs.com
 
 Premium Astro static rebuild of the WordPress site at homegardencs.com
-(residential & commercial cleaning, Columbus, OH, since 2022), for
+(Columbus, OH, since 2022), for
 Cloudflare Pages. **Preview only** until Francélio approves the domain
 switch — the live WordPress site and DNS are untouched.
 
@@ -86,10 +86,19 @@ recovered via the WordPress Photon CDN proxy at original 480×458.
 
 ## Stock photo credit
 
-Hero photo (`public/images/hero.jpg`): "A Woman Cleaning a Kitchen"
-by Liliana Drew on Pexels
-(https://www.pexels.com/photo/a-woman-cleaning-a-kitchen-9462746/),
+Hero photo (`public/images/hero.jpg`): "Male employee cleaning
+floor in restaurant" by Andrea Piacquadio on Pexels
+(https://www.pexels.com/photo/male-employee-cleaning-floor-in-restaurant-3769711/),
 Pexels License — free to use commercially, no attribution required;
 credit recorded here anyway. It replaces the previous site's stock
 hero image at the owner's request. The before/after photos and the
 official logo are the business's own and are kept as-is.
+
+## Positioning note (2026-12-26)
+
+The owner has shifted focus from residential schedules to the
+business side: event venues, clubs and corporate/administrative
+environments (commercial / janitorial & facility cleaning). The site
+leads with commercial messaging and commercial-first services;
+house/deep/garden remain listed until the final service list is
+confirmed with the owner.
