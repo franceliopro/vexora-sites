@@ -26,13 +26,28 @@ export const images = {
 };
 
 export const trustItems = [
-  { title: `Since ${business.since}`, text: 'Serving Columbus homes & businesses' },
+  { title: `Since ${business.since}`, text: 'Serving Columbus businesses & venues' },
   { title: 'Columbus, OH', text: 'Local team, local pride' },
-  { title: 'Home + Garden', text: 'Inside and out, one team' },
-  { title: 'Residential & Commercial', text: 'Houses, offices & retail' },
+  { title: 'Commercial First', text: 'Offices, clubs & event spaces' },
+  { title: 'Janitorial & Facility', text: 'Scheduled care, spotless results' },
 ];
 
+// Commercial/facility cleaning leads (owner's current focus: event
+// venues, clubs, corporate environments). House/deep/garden remain
+// listed pending the final service list confirmation with the owner.
 export const services = [
+  {
+    name: 'Commercial Cleaning',
+    blurb:
+      'Janitorial and facility cleaning for offices, clubs, event venues and retail — a pristine environment your clients and guests notice.',
+    points: ['Offices, clubs & event venues', 'Before/after-event resets', 'Consistent, scheduled service'],
+  },
+  {
+    name: 'Deep Cleaning',
+    blurb:
+      'A comprehensive, top-to-bottom clean that reaches every nook and cranny. Perfect for venue turnovers, move-ins, move-outs and seasonal resets.',
+    points: ['Venue & office turnovers', 'Seasonal deep reset', 'Hard-to-reach areas included'],
+  },
   {
     name: 'House Cleaning',
     blurb:
@@ -40,22 +55,10 @@ export const services = [
     points: ['Kitchens & bathrooms detailed', 'Floors, surfaces & dusting', 'Recurring visits available'],
   },
   {
-    name: 'Deep Cleaning',
-    blurb:
-      'A comprehensive, top-to-bottom clean that reaches every nook and cranny. Perfect for move-ins, move-outs and seasonal resets.',
-    points: ['Move-in / move-out ready', 'Seasonal deep reset', 'Hard-to-reach areas included'],
-  },
-  {
     name: 'Garden Cleaning',
     blurb:
       'Professional garden maintenance and cleaning, so your outdoor spaces stay as beautiful and welcoming as the inside.',
     points: ['Outdoor areas refreshed', 'Paths, patios & beds tidied', 'Curb appeal, handled'],
-  },
-  {
-    name: 'Commercial Cleaning',
-    blurb:
-      'Reliable cleaning for offices, retail spaces and commercial properties — a pristine environment your clients notice.',
-    points: ['Offices & retail spaces', 'Consistent, scheduled service', 'Professional presentation'],
   },
 ];
 
@@ -109,15 +112,15 @@ export const steps = [
 export const faqs = [
   {
     q: 'Which areas do you serve?',
-    a: 'We clean residential and commercial properties in Columbus, OH. Share your address or ZIP code in the quote request and we will confirm coverage.',
+    a: 'We clean commercial spaces — offices, clubs, event venues and retail — across Columbus, OH, and still care for homes and gardens. Share your address or ZIP code in the quote request and we will confirm coverage.',
   },
   {
     q: 'What is the difference between house cleaning and deep cleaning?',
     a: 'House cleaning is regular maintenance that keeps a lived-in home spotless. Deep cleaning is a comprehensive, top-to-bottom reset — ideal for move-ins, move-outs and seasonal refreshes.',
   },
   {
-    q: 'Do you clean both homes and businesses?',
-    a: 'Yes. We care for houses and gardens as well as offices, retail spaces and other commercial properties.',
+    q: 'Do you clean both businesses and homes?',
+    a: 'Yes — commercial and facility cleaning is our main focus today, and we still care for houses and gardens. Tell us about your space and we will confirm.',
   },
   {
     q: 'How do I get a price?',
