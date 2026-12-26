@@ -32,6 +32,10 @@ export const categories: Category[] = [
 export interface Post {
   slug: string; title: string; date: string; category: string;
   excerpt: string; image?: string; youtube?: string; audio?: string;
+  /** Optional replacement cover (16:9) for the hero slider — Francélio will
+      supply a new 16:9 cover image; just set `cover: '/images/<file>'` on the
+      post here (or in the CMS later) and the slider uses it instead of `image`. */
+  cover?: string;
   /** Cover hero slider flag — in the CMS panel this is the 'destaque na capa' toggle. */
   destaque?: boolean;
 }
@@ -45,11 +49,6 @@ export const latest: Post[] = [
   { slug: 'feliz-ano-novo', title: 'Feliz Ano Novo !', date: '2018-01-03', category: 'Matérias', excerpt: '' },
 ];
 
-// Cover hero slider: the same five matérias as the original WonderPlugin slide
-// (Vem pro parque / Nossos votos / Prefeitos e Empresa / Políticos que não
-// fizeram nada por MT / Gostaríamos de escrever uma nova história).
-// In the full CMS, slides = posts with the destaque flag, ordered by date.
-export const heroSlides: Post[] = latest.filter(p => p.destaque && p.image);
 
 export const destaques: Post[] = [
   { slug: 'pessoas-vivendo-na-feira', title: 'Pessoas vivendo na feira', date: '2014-04-22', category: 'Destaque', image: '/images/dest-feira.jpg', excerpt: 'Até quando a prefeitura vai permitir que pessoas continuem vivendo neste local? Além do prédio ter sido construído num lugar inadequado, fora dos padrões da vigilância sanitária, ele oferece alto risco à população…' },
@@ -59,6 +58,13 @@ export const destaques: Post[] = [
   { slug: 'predio-publico-esteve-abandonado', title: 'Prédio esteve abandonado', date: '2014-04-22', category: 'Destaque', image: '/images/dest-predio.jpg', excerpt: 'Por que esperaram tanto tempo? qual a justificativa por manterem esse prédio por décadas abandonado?' },
   { slug: 'mais-dinheiro-publico-no-lixo', title: 'Mais dinheiro público no lixo', date: '2014-04-22', category: 'Destaque', image: '/images/dest-dinheiro.jpg', excerpt: 'Quando a prefeitura vai edificar obras de qualidade para população? porque os prefeitos não são responsabilizados pelas obras mal edificadas?' },
 ];
+
+// Cover hero slider: the five matérias of the original WonderPlugin slide
+// (Vem pro parque / Nossos votos / Prefeitos e Empresa / Políticos que não
+// fizeram nada por MT / Gostaríamos de escrever uma nova história) plus one
+// real Destaque matéria (Francélio, 2026-12-26: a 6th slide so the thumbs
+// sit slightly smaller). In the full CMS, slides = posts flagged destaque.
+export const heroSlides: Post[] = [...latest.filter(p => p.destaque && p.image), destaques[0]];
 
 export const denuncias: Post[] = [
   { slug: 'projeto-da-camara-que-deu-aumento-de-quase-100-do-assessor-juridico', title: 'Projeto da Câmara que deu quase 100% ao Assessor Jurídico', date: '2014-09-08', category: 'Denúncias', excerpt: 'SÓ NÃO TIVERAM ÊXITO NA FAÇANHA (CRIME), DEVIDO NOSSA DENÚNCIA E OUTRAS QUE CHEGARAM AO MINISTÉRIO PÚBLICO, DAÍ A IMPORTÂNCIA DE FAZERMOS DENÚNCIAS AOS ÓRGÃOS FISCALIZADORES.' },
