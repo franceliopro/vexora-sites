@@ -204,3 +204,10 @@ a.campaign-card:hover{transform:translateY(-3px)}
 .denuncia-callout p{margin:0 0 .9rem;color:#d8d2c4;font-size:.92rem}
 .denuncia-callout a{display:inline-flex;align-items:center;gap:.5rem;background:#128c4a;color:#fff;font-weight:800;padding:.6rem 1rem;border-radius:999px}
 @media(max-width:900px){.denuncias-audios,.audios-grid{grid-template-columns:1fr}}
+
+/* original cover information links */
+.info-links{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.info-links a{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:.95rem 1.15rem;font-family:var(--serif);font-weight:700;font-size:1.05rem;box-shadow:0 4px 16px rgba(20,16,8,.05);transition:transform .2s,box-shadow .2s}
+.info-links a:hover{transform:translateY(-2px);box-shadow:var(--shadow);color:var(--red)}
+.info-links svg{flex:none;color:var(--red)}
+@media(max-width:700px){.info-links{grid-template-columns:1fr}}

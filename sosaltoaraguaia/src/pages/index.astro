@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
 import HeroSlider from '../components/HeroSlider.astro';
-import { latest, heroSlides, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
+import { latest, heroSlides, infoLinks, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
 const side = latest.slice(1);
 ---
 <Layout title="SOS Alto Araguaia — fiscalização cidadã de Alto Araguaia, MT" active="capa">
@@ -113,6 +113,19 @@ const side = latest.slice(1);
           </article>
         ))}
       </div>
+    </section>
+
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>Informações e fiscalização</h2><span class="count">os links da capa original, todos mantidos</span></div>
+      <nav class="info-links" aria-label="Informações e fiscalização">
+        {infoLinks.map((l, i) => (
+          <a href={l.href} data-reveal style={`--d:${i * 0.04}s`}>
+            <span>{l.label}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        ))}
+      </nav>
     </section>
 
     <section class="block">

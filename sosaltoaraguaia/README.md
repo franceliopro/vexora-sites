@@ -54,3 +54,15 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
   wa.me/5566996772204?text=Olá, estou vindo do site SOS Alto Araguaia.
 - Denúncias/Áudios section rebalanced (áudios 2-col grid + denúncia callout)
   so no blank void remains.
+- Cover audit (nothing removed): logo, slogan, WhatsApp (66) 99677-2204,
+  hero slider (5 original matérias), Destaque, Gestão 2017/2020 + 2013/2016
+  (prefeito + vereadores photos complete), Matérias, Denúncias, Áudios,
+  Vídeos, information links (Brasileiro reclama do quê?, Dados Comparativos,
+  Data Folha, Mapa de Alto Araguaia, Salários e Benefícios: Moral ou Imoral?,
+  Onde foi investido o dinheiro?, Você sabia?, Solução, Documentos
+  Reveladores, Orientações da CGU — exact texts/links from original home
+  "menu-meio"), campaigns (Não reeleja ninguém, Alto Araguaia Imóveis,
+  A Última Pedra/viciotemcura.com), institutional banners (MP-MT, CNJ, MPF,
+  Transparência Brasil, Amarribo, MCCE, Avaaz, MNBD, MNBD-RJ, Instituto
+  Brasil Verdade), Não erreis (Gálatas 6:7) near footer, editorias menu
+  (summarized with submenus, all 11 reachable), search.

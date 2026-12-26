@@ -124,3 +124,19 @@ export const searchIndex = [...new Map(allPosts.map(p => [p.slug, p])).values()]
   excerpt: p.excerpt,
   thumb: p.image ?? (p.youtube ? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg` : ''),
 }));
+
+// Original cover "menu-meio" information links — nothing from the cover removed.
+// Preview links point to the original pages; in the full migration they become
+// internal pages with the same slugs.
+export const infoLinks = [
+  { label: 'Brasileiro reclama do quê?', href: 'https://sosaltoaraguaia.com.br/brasileiro-reclama-do-que/' },
+  { label: 'Dados Comparativos', href: 'https://sosaltoaraguaia.com.br/dados-comparativos/' },
+  { label: 'Data Folha', href: 'https://sosaltoaraguaia.com.br/data-folha/' },
+  { label: 'Mapa de Alto Araguaia', href: 'https://sosaltoaraguaia.com.br/mapa-de-alto-araguaia/' },
+  { label: 'Salários e Benefícios: Moral ou Imoral?', href: 'https://sosaltoaraguaia.com.br/salarios-beneficios-moral-imoral-ou-abuso/' },
+  { label: 'Onde foi investido o dinheiro?', href: 'https://sosaltoaraguaia.com.br/onde-foi-investido-o-dinheiro' },
+  { label: 'Você sabia?', href: 'https://sosaltoaraguaia.com.br/voce-sabia/' },
+  { label: 'Solução', href: 'https://sosaltoaraguaia.com.br/solucao' },
+  { label: 'Documentos Reveladores', href: '/cat/documentos-reveladores/' },
+  { label: 'Orientações da CGU', href: '/cat/orientacoes-da-cgu/' },
+];
