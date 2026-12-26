@@ -1,0 +1,47 @@
+---
+import { business } from '../data/site';
+---
+
+  <!-- Service area & hours -->
+  <section class="block area" id="area">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Service Area &amp; Hours</p>
+        <h2>Proudly cleaning Columbus, Ohio</h2>
+        <p>
+          Residential and commercial properties across Columbus — tell us where you are
+          in your quote request and we will confirm coverage for your address.
+        </p>
+      </div>
+      <div class="area-grid">
+        <div class="info-card" data-reveal>
+          <h3>Visit or write</h3>
+          <p>
+            <strong>{business.name}</strong><br />
+            {business.address}<br />
+            {business.city}, {business.state} {business.zip}
+          </p>
+          <p>Prefer to start online? The free quote form below is the fastest way to reach us.</p>
+          <a class="btn btn-primary" href="#quote">Get a Free Quote</a>
+        </div>
+        <div class="info-card" data-reveal>
+          <h3>Service hours</h3>
+          <ul>
+            {
+              business.hours.map((h) => (
+                <li>
+                  <strong>{h.days}</strong>
+                  <span>{h.time}</span>
+                </li>
+              ))
+            }
+            <li><strong>Sunday</strong><span>Closed</span></li>
+          </ul>
+          <p style="margin-top:18px">
+            Need a deep clean before a move or an event? Mention your date in the quote
+            request and we will do our best to fit you in.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
