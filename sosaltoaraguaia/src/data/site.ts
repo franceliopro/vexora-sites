@@ -47,7 +47,7 @@ export const latest: Post[] = [
   { slug: 'votos-vai-mudar-sua-vida', title: 'NOSSOS VOTOS, vão mudar sua vida?', date: '2019-01-01', category: 'Matérias', destaque: true, image: '/images/post-votos.jpg', excerpt: 'Vamos pensar juntos: se nós ENTRARMOS O ANO vestido de BRANCO, AMARELO, VERMELHO ou PRETO vai mudar a nossa vida? Meu amigo e minha amiga, sinceramente não vai mudar…' },
   { slug: 'prefeitos-vereadores-e-empresa-zombam-da-populacao', title: 'Prefeitos e Empresa, ZOMBAM da população', date: '2018-11-17', category: 'Matérias', destaque: true, image: '/images/post-zombam.jpg', excerpt: 'Enquanto as obras deviam estar em pleno andamento, infelizmente ainda não passou de promessa e conversa afiada. Foram vários anúncios este ano informando o início das obras de recuperação da MT-100, entre Alto Araguaia e Alto Taquari…' },
   { slug: 'politicos-que-nao-fizeram-nada-por-mt', title: 'Políticos que NÃO FIZERAM NADA POR MT', date: '2018-06-15', category: 'Matérias', destaque: true, image: '/images/post-mt.jpeg', excerpt: 'Não fizeram nada por MATO GROSSO e tão pouco pelo PAÍS, e as migalhas que fizeram por nós MATOGROSSENSES, não foram mais que obrigação…' },
-  { slug: 'gostariamos-de-escrever-uma-nova-historia', title: 'Gostaríamos de ESCREVER UMA NOVA HISTÓRIA', date: '2018-04-16', category: 'Matérias', destaque: true, image: '/images/post-historia.png', excerpt: 'Infelizmente, não será desta vez. Teremos que repetir os mesmos fatos do desastre da administração pública acontecidos nos últimos 04 mandatos da Prefeitura e Câmara Municipal de Alto Araguaia…' },
+  { slug: 'gostariamos-de-escrever-uma-nova-historia', title: 'Gostaríamos de ESCREVER UMA NOVA HISTÓRIA', date: '2018-04-16', category: 'Matérias', destaque: true, image: '/images/post-historia.png', cover: '/images/cover-sos.jpg', excerpt: 'Infelizmente, não será desta vez. Teremos que repetir os mesmos fatos do desastre da administração pública acontecidos nos últimos 04 mandatos da Prefeitura e Câmara Municipal de Alto Araguaia…' },
   { slug: 'feliz-ano-novo', title: 'Feliz Ano Novo !', date: '2018-01-03', category: 'Matérias', excerpt: '' },
 ];
 
@@ -66,14 +66,12 @@ export const destaques: Post[] = [
 // fizeram nada por MT / Gostaríamos de escrever uma nova história) plus one
 // real Destaque matéria (Francélio, 2026-12-26: a 6th slide so the thumbs
 // sit slightly smaller). In the full CMS, slides = posts flagged destaque.
-// Francélio's new 16:9 portal cover (2026-12-26, aerial city + SOS grandão,
-// "Desvendando a decadência da Administração Pública") opens the slider;
-// replaceable any time via this entry / the CMS cover field later.
-export const portalCover: Post = {
-  slug: '', href: '/', title: 'SOS Alto Araguaia — Desvendando a decadência da Administração Pública',
-  date: '2019-01-04', category: 'Capa', excerpt: '', image: '/images/cover-sos.jpg', hideText: true,
-};
-export const heroSlides: Post[] = [portalCover, ...latest.filter(p => p.destaque && p.image), destaques[0]];
+// 7 cover matérias (Francélio, 2026-12-26): the 5 original slide matérias
+// plus real Destaque matérias "Pessoas vivendo na feira" and "Usina,
+// promessas e promessas". The "Gostaríamos de ESCREVER UMA NOVA HISTÓRIA"
+// slide uses Francélio's new 16:9 cover art (aerial city, SOS grandão) via
+// its `cover` field — replaceable there / in the CMS later.
+export const heroSlides: Post[] = [...latest.filter(p => p.destaque && p.image), destaques[0], destaques[1]];
 
 export const denuncias: Post[] = [
   { slug: 'projeto-da-camara-que-deu-aumento-de-quase-100-do-assessor-juridico', title: 'Projeto da Câmara que deu quase 100% ao Assessor Jurídico', date: '2014-09-08', category: 'Denúncias', excerpt: 'SÓ NÃO TIVERAM ÊXITO NA FAÇANHA (CRIME), DEVIDO NOSSA DENÚNCIA E OUTRAS QUE CHEGARAM AO MINISTÉRIO PÚBLICO, DAÍ A IMPORTÂNCIA DE FAZERMOS DENÚNCIAS AOS ÓRGÃOS FISCALIZADORES.' },
