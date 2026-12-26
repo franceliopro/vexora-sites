@@ -35,7 +35,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.12;margin:0}
 .nav a:hover,.nav a.active{color:#fff;border-bottom-color:var(--red)}
 
 /* hero */
-.hero{padding:1.1rem 0 .4rem}
+.hero{padding:.8rem 0 .4rem}
 .hero-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:1.6rem}
 .hero-main{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-height:430px;display:flex;align-items:flex-end;background:#222}
 .hero-main img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}

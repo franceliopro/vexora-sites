@@ -72,9 +72,12 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
   the first fold; title + small summary horizontal across the bottom with
   ~26px side breathing room. The 3 duplicate cards below the slider were
   removed; a 6th slide (real Destaque "Pessoas vivendo na feira") was added so
-  thumbs sit slightly smaller. Francélio will supply a new 16:9 cover image
-  himself — replace via `cover` field on the post in `src/data/site.ts`
-  (slider prefers `cover` over `image`); CMS cover field later.
+  thumbs sit slightly smaller. Francélio supplied the new 16:9 cover image himself (aerial city, SOS
+  grandão, "Desvendando a decadência da Administração Pública") — it opens
+  the slider as `portalCover` in `src/data/site.ts` (overlay text hidden,
+  artwork carries the title); replaceable there / CMS cover field later.
+  Hero sized in dvh with clamps so image+title+thumbs fit the first fold
+  on smaller/larger screens.
 - Gestões composition (b): prefeito left at height matching the two stacked
   vereadores strips, no empty void, all complete/uncropped. Clicking any
   prefeito/vereadores photo opens a lightbox (`GestaoLightbox.astro`) with
