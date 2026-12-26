@@ -27,18 +27,22 @@ npm run build   # decodes photo assets, then astro build -> dist/
 Deploy preview: `wrangler pages deploy dist --project-name homegarden-cs`
 (Pages Functions in `functions/` are included automatically.)
 
-## Brand — official logo, vectorized
+## Brand — official logo, original artwork cleaned
 
-The logo on the current site is the client's official logo. It was
-recreated as clean SVG by tracing the original JPGs (threshold +
-VTracer spline trace + Scour), preserving symbol, script wordmark,
-ink color and blush ground character:
+The logo on the current site is the client's official logo: the
+circular house + garden symbol and the "Home & Garden" script
+wordmark. An earlier traced-SVG attempt deformed the thin script
+strokes, so the shipped logo is the ORIGINAL artwork at original
+quality with the blush background removed (alpha extraction +
+unmultiply, edges clean, symbol shown complete and uncropped):
 
-- `public/brand/logo-symbol.svg` — house/broom/garden circular symbol
-- `public/brand/logo-wordmark.svg` — "Home & Garden" script wordmark
-- `public/favicon.svg` — symbol on the brand blush rounded square
+- `public/brand/logo-symbol.webp` — house/broom/garden circular symbol
+- `public/brand/logo-wordmark.webp` — "Home & Garden" script wordmark
+- `public/favicon.png` — whole symbol on the brand blush rounded square
+- Stored as base64 in `assets-src/logo-*.webp.b64` / `favicon.png.b64`
+  (text-only GitHub connector), decoded by `scripts/decode-assets.mjs`.
 - Original JPGs kept as reference in `assets-src/logo-*-original.jpg.b64`
-  (decoded to `brand-original/` by `scripts/decode-assets.mjs`).
+  (decoded to `brand-original/`).
 
 Design tokens in `src/styles/global.css` derive from the logo
 (blush `#e9cfc2`, espresso ink, deep garden green).
@@ -48,19 +52,25 @@ Design tokens in `src/styles/global.css` derive from the logo
 Photos from the current site are stored as base64 text in `assets-src/`
 because the GitHub connector for this repo is text-only;
 `scripts/decode-assets.mjs` materializes them into `public/images/`
-before dev/build. Captured 2026-12-26: team photo (`img01`), carpet
-before/after pair, sofa before, window after. The sofa-after and
-window-before files were behind an intermittent bot challenge and
-could not be captured yet — recapture from the WordPress media library
-before launch if the full pairs are wanted.
+before dev/build. Captured 2026-12-26: all
+three before/after pairs (carpet, sofa, windows). The sofa-after and
+window-before files sat behind the origin's bot challenge and were
+recovered via the WordPress Photon CDN proxy at original 480×458.
 
 ## Facts & honesty rules
 
 - Only verified facts from the current site: services, address
   (3917 Cypress Club Way, Columbus, OH 43219), hours
   (Mon–Fri 8AM–6PM, Sat 9AM–4PM), since 2022.
-- No phone/email is published on the current site — none is invented
-  here. Add real contact data in `src/config.ts` when provided.
+- Phone/text published on the current site under "Text Messages":
+  +1 (614) 957-9721 (`sms:+16149579721`) — shown in header, hero,
+  contact, footer, mobile sticky bar and JSON-LD. No email or social
+  links are published there; none invented.
+- The current site's /booking/ page is an embedded Typebot
+  ("homegarden", host bot.reino.digital). The premium site mirrors
+  that function with its own quote/booking form (service, property,
+  preferred date, frequency) instead of embedding the third-party bot;
+  the Nova Véxora chatbot slot remains the future replacement.
 - Template Lorem Ipsum testimonials were dropped, not replaced with
   invented reviews.
 
@@ -73,3 +83,13 @@ before launch if the full pairs are wanted.
 - Nova Véxora chatbot slot: `novaVexoraChatbot` flag in `src/config.ts`, isolated
   component `src/components/NovaVexoraChatbot.astro` mounted in the
   layout. Disabled; no fake chatbot is rendered.
+
+## Stock photo credit
+
+Hero photo (`public/images/hero.jpg`): "A Woman Cleaning a Kitchen"
+by Liliana Drew on Pexels
+(https://www.pexels.com/photo/a-woman-cleaning-a-kitchen-9462746/),
+Pexels License — free to use commercially, no attribution required;
+credit recorded here anyway. It replaces the previous site's stock
+hero image at the owner's request. The before/after photos and the
+official logo are the business's own and are kept as-is.

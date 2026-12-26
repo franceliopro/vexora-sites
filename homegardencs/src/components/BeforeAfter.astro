@@ -8,54 +8,39 @@ import { results } from '../data/site';
       <div class="section-head" data-reveal>
         <p class="eyebrow">Before &amp; After</p>
         <h2>See the difference a deep clean makes</h2>
-        <p>Drag the handle to compare. Real results from the work we do every week in Columbus.</p>
+        <p>Drag each handle to compare. Real before-and-after photos from our own work in Columbus.</p>
       </div>
       <div class="ba-grid">
-        <div data-reveal>
-          <div class="ba" id="ba-carpet">
-            <img src={results.slider.before} alt={results.slider.beforeAlt} width="480" height="458" loading="lazy" />
-            <img class="after" src={results.slider.after} alt={results.slider.afterAlt} width="480" height="458" loading="lazy" />
-            <span class="ba-tag before">Before</span>
-            <span class="ba-tag after-tag">After</span>
-            <span class="ba-line"></span>
-            <span class="ba-handle" aria-hidden="true">‹›</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Compare carpet before and after cleaning"
-            />
+        {results.pairs.map((pair) => (
+          <div data-reveal>
+            <div class="ba" data-ba>
+              <img src={pair.before} alt={pair.beforeAlt} width="480" height="458" loading="lazy" />
+              <img class="after" src={pair.after} alt={pair.afterAlt} width="480" height="458" loading="lazy" />
+              <span class="ba-tag before">Before</span>
+              <span class="ba-tag after-tag">After</span>
+              <span class="ba-line"></span>
+              <span class="ba-handle" aria-hidden="true">‹›</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label={`Compare ${pair.title.toLowerCase()} before and after cleaning`}
+              />
+            </div>
+            <p class="ba-caption"><strong>{pair.title}.</strong> {pair.caption.split('— ')[1] ?? pair.caption}</p>
           </div>
-          <p class="ba-caption">{results.slider.caption}</p>
-        </div>
-        <div class="results-cards">
-          <article class="result-card" data-reveal>
-            <img src="/images/before02.jpg" alt="Sofa upholstery before a deep clean" width="480" height="458" loading="lazy" />
-            <div>
-              <h3>Sofa &amp; upholstery</h3>
-              <p>Fabric, cushions and the spots daily life leaves behind — detailed by hand.</p>
-            </div>
-          </article>
-          <article class="result-card" data-reveal>
-            <img src="/images/after03.jpg" alt="Commercial windows after cleaning, crystal clear" width="480" height="458" loading="lazy" />
-            <div>
-              <h3>Windows that disappear</h3>
-              <p>Glass, frames and sills finished streak-free, at home or at the office.</p>
-            </div>
-          </article>
-        </div>
+        ))}
       </div>
     </div>
   </section>
 
 <script>
   // @ts-nocheck -- plain DOM wiring, verified in browser preview
-  const ba = document.getElementById('ba-carpet');
-  if (ba) {
+  document.querySelectorAll('[data-ba]').forEach((ba) => {
     const range = ba.querySelector('input[type="range"]');
     const set = () => ba.style.setProperty('--split', `${range.value}%`);
     range.addEventListener('input', set);
     set();
-  }
+  });
 </script>
