@@ -1,0 +1,40 @@
+---
+import { business, images } from '../data/site';
+---
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div data-reveal>
+        <p class="eyebrow">Residential &amp; Commercial Cleaning · Columbus, OH</p>
+        <h1>A home that feels <em>fresh</em>, a garden that feels alive.</h1>
+        <p class="hero-lead">
+          Transform your home and garden with professional cleaning tailored to your
+          needs — comprehensive care for residential and commercial properties across
+          Columbus, always punctual, always smiling.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#quote">Get a Free Quote</a>
+          <a class="btn btn-ghost" href="#services">Explore Services</a>
+        </div>
+      </div>
+      <div class="hero-photo" data-reveal="right">
+        <img
+          class="main"
+          src={images.hero}
+          alt="Home & Garden Cleaning Services team cleaning a bright Columbus home"
+          width="870"
+          height="600"
+          fetchpriority="high"
+          data-parallax="0.035" data-parallax-scale="1.07"
+        />
+        <div class="hero-badge" data-parallax="-0.06">
+          <img src={images.logoSymbol} alt="" width="44" height="44" />
+          <div>
+            <strong>Since {business.since}</strong>
+            <span>Impeccable cleaning for homes &amp; businesses</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,17 @@
+---
+import { novaVexoraChatbot } from '../config';
+
+// Isolated Nova Véxora chatbot slot. Renders nothing while disabled.
+// When enabled, mount the widget script here and nowhere else.
+---
+
+{
+  novaVexoraChatbot.enabled && (
+    <>
+      <div id="nova-vexora-chatbot" data-company-id={novaVexoraChatbot.companyId} />
+      {novaVexoraChatbot.widgetScriptUrl && (
+        <script src={novaVexoraChatbot.widgetScriptUrl} defer />
+      )}
+    </>
+  )
+}

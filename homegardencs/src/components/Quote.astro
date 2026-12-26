@@ -1,0 +1,116 @@
+---
+import { services } from '../data/site';
+---
+
+  <!-- Quote -->
+  <section class="block quote" id="quote">
+    <div class="wrap quote-grid">
+      <div data-reveal>
+        <p class="eyebrow" style="color:var(--blush)">Free Quote</p>
+        <h2>Ready for a spotless space?</h2>
+        <p class="lead">
+          Tell us what you need and we will take it from there. No obligation — just a
+          clear quote for your home, garden or workplace in Columbus.
+        </p>
+        <ul>
+          <li>Residential &amp; commercial</li>
+          <li>One-time deep cleans or recurring care</li>
+          <li>Always punctual, always smiling</li>
+        </ul>
+      </div>
+      <form class="quote-form" id="quote-form" data-reveal="zoom" novalidate>
+        <h3>Request your free quote</h3>
+        <div class="form-row">
+          <div class="field">
+            <label for="q-name">Your name *</label>
+            <input id="q-name" name="name" type="text" autocomplete="name" required placeholder="Jane Smith" />
+          </div>
+          <div class="field">
+            <label for="q-contact">Phone or email *</label>
+            <input id="q-contact" name="contact" type="text" autocomplete="email" required placeholder="(614) 555-0100" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="q-service">Service *</label>
+            <select id="q-service" name="service" required>
+              <option value="">Choose a service…</option>
+              {services.map((s) => <option value={s.name}>{s.name}</option>)}
+              <option value="Not sure yet">Not sure yet</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-property">Property type</label>
+            <select id="q-property" name="property">
+              <option value="">Choose…</option>
+              <option>House</option>
+              <option>Apartment / Condo</option>
+              <option>Office</option>
+              <option>Retail / Commercial</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="q-message">Anything we should know?</label>
+          <textarea
+            id="q-message"
+            name="message"
+            placeholder="Size of the space, preferred date, pets, priorities…"></textarea>
+        </div>
+        <p class="form-status" id="quote-status" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit" id="quote-submit">Get My Free Quote</button>
+        <p class="form-note">
+          Preview note: this form is being finalized — requests are validated here and
+          delivery is switched on at launch.
+        </p>
+      </form>
+    </div>
+  </section>
+
+<script>
+  // @ts-nocheck -- plain DOM wiring, verified in browser preview
+  // Service cards pre-select the quote form service
+  document.querySelectorAll('[data-service]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const select = document.getElementById('q-service');
+      if (select) select.value = link.dataset.service;
+    });
+  });
+
+  // Quote form -> /api/quote (Pages Function; preview stub for now)
+  const form = document.getElementById('quote-form');
+  const status = document.getElementById('quote-status');
+  const submit = document.getElementById('quote-submit');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    if (!String(data.name || '').trim() || !String(data.contact || '').trim() || !data.service) {
+      status.className = 'form-status err';
+      status.textContent = 'Please add your name, a phone or email, and a service.';
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    try {
+      const res = await fetch('/api/quote', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) throw new Error(body.error || 'Something went wrong.');
+      status.className = 'form-status ok';
+      status.textContent = body.preview
+        ? 'Thanks! Your request looks good — this preview form goes live at launch, so please check back shortly.'
+        : 'Thanks! We received your request and will be in touch soon.';
+      form.reset();
+    } catch (err) {
+      status.className = 'form-status err';
+      status.textContent = err.message || 'Something went wrong. Please try again.';
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Get My Free Quote';
+    }
+  });
+</script>

@@ -1,5 +1,6 @@
 ---
-import { business, novaVexoraChatbot } from '../config';
+import { business } from '../data/site';
+import NovaVexoraChatbot from '../components/NovaVexoraChatbot.astro';
 import '../styles/global.css';
 
 const title = 'Home & Garden Cleaning Services | House & Commercial Cleaning in Columbus, OH';
@@ -73,13 +74,7 @@ const jsonLd = {
   </head>
   <body>
     <slot />
-    {
-      /* NOVA VÉXORA CHATBOT SLOT: widget mounts here when
-         novaVexoraChatbot.enabled is true (see src/config.ts). */
-      novaVexoraChatbot.enabled && (
-        <div id="nova-vexora-chatbot" data-company-id={novaVexoraChatbot.companyId} />
-      )
-    }
+    <NovaVexoraChatbot />
     <script>
       // @ts-nocheck -- plain DOM motion wiring, verified in browser preview
       // Premium entrance effects: staggered scroll-reveal + light parallax.

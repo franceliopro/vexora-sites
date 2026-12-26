@@ -1,0 +1,44 @@
+---
+import { business, services } from '../data/site';
+---
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <span class="symbol-chip">
+            <img class="symbol" src="/brand/logo-symbol.svg" alt="" width="64" height="64" loading="lazy" />
+          </span>
+          <span>
+            <img class="wordmark" src="/brand/logo-wordmark.svg" alt="Home & Garden" loading="lazy" />
+            <small>Cleaning Services</small>
+          </span>
+        </div>
+        <p style="max-width:22rem">
+          Professional residential and commercial cleaning in Columbus, OH — since
+          {business.since}. Always punctual, always smiling.
+        </p>
+      </div>
+      <div>
+        <h3>Services</h3>
+        <ul>
+          {services.map((s) => <li><a href="#services">{s.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li>{business.address}</li>
+          <li>{business.city}, {business.state} {business.zip}</li>
+          {business.hours.map((h) => <li>{h.days}: {h.time}</li>)}
+          <li><a href="#quote">Get a Free Quote →</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {new Date().getFullYear()} {business.name}. All rights reserved.</span>
+      <span>Columbus, Ohio</span>
+    </div>
+  </div>
+</footer>

@@ -5,6 +5,17 @@ Premium Astro static rebuild of the WordPress site at homegardencs.com
 Cloudflare Pages. **Preview only** until Francélio approves the domain
 switch — the live WordPress site and DNS are untouched.
 
+## Structure (modular)
+
+- `src/data/site.ts` — central content/data: business, services, hours,
+  address, images, results, steps, FAQs. Update content here, one place.
+- `src/components/` — one component per section: Header, Hero,
+  TrustStrip, Services, BeforeAfter, About, HowItWorks, ServiceArea,
+  Faq, Quote, Footer, plus isolated `NovaVexoraChatbot.astro`.
+- `src/pages/index.astro` — composition only.
+- `src/config.ts` — integration flags (Nova Véxora chatbot).
+- `src/styles/global.css` — design tokens + section styles + motion.
+
 ## Run
 
 ```sh
@@ -59,6 +70,6 @@ before launch if the full pairs are wanted.
   `{ ok: true, preview: true }` without storing/sending. Wire it to the
   real destination (Nova Véxora inbox / email) before launch and update
   the form note copy.
-- Nova Véxora chatbot slot: `novaVexoraChatbot` flag in `src/config.ts`
-  + marked mount point in `src/layouts/Layout.astro`. Disabled; no fake
-  chatbot is rendered.
+- Nova Véxora chatbot slot: `novaVexoraChatbot` flag in `src/config.ts`, isolated
+  component `src/components/NovaVexoraChatbot.astro` mounted in the
+  layout. Disabled; no fake chatbot is rendered.

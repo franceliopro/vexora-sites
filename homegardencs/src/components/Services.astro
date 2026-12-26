@@ -1,0 +1,36 @@
+---
+import { services } from '../data/site';
+---
+
+  <!-- Services -->
+  <section class="block" id="services">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">What We Offer</p>
+        <h2>Cleaning solutions tailored to your space</h2>
+        <p>
+          A wide range of services with exceptional quality and convenience — so your
+          home or business is always at its best, without you lifting a finger.
+        </p>
+      </div>
+      <div class="services">
+        {
+          services.map((s, i) => (
+            <article class="service-card" data-reveal>
+              <span class="service-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.name}</h3>
+              <p>{s.blurb}</p>
+              <ul>
+                {s.points.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+              <a class="service-link" href="#quote" data-service={s.name}>
+                Request this service →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
