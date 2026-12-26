@@ -8,6 +8,9 @@ export const portal = {
   domain: 'sosaltoaraguaia.com.br',
   tagline: 'Fiscalização cidadã de Alto Araguaia — MT',
   whatsappLabel: 'WhatsApp do portal',
+  // Number read from the original portal's whatsApp.png artwork.
+  whatsappDisplay: '(66) 99677-2204',
+  whatsappUrl: 'https://wa.me/5566996772204?text=' + encodeURIComponent('Olá, estou vindo do site SOS Alto Araguaia'),
   archiveNote: 'Acervo 2014–2019 · 332 matérias · 11 editorias',
 };
 
@@ -110,3 +113,14 @@ export function fmtDate(iso: string): string {
   const d = new Date(iso + 'T12:00:00');
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
+
+// Smart search index (preview: sampled matérias; full version queries D1, all 332).
+const allPosts = [...latest, ...destaques, ...denuncias, ...videos, ...audios];
+export const searchIndex = [...new Map(allPosts.map(p => [p.slug, p])).values()].map(p => ({
+  slug: p.slug,
+  title: p.title,
+  category: p.category,
+  dateLabel: fmtDate(p.date),
+  excerpt: p.excerpt,
+  thumb: p.image ?? (p.youtube ? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg` : ''),
+}));

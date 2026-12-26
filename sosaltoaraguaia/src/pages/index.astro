@@ -60,7 +60,7 @@ const side = latest.slice(1);
     </section>
 
     <section class="block">
-      <div class="grid two">
+      <div class="denuncias-audios">
         <div>
           <div class="sec-head" data-reveal><h2>Denúncias</h2><a class="more" href="/cat/denuncias/">Ver editoria →</a></div>
           {denuncias.map((p, i) => (
@@ -73,9 +73,15 @@ const side = latest.slice(1);
               </div>
             </article>
           ))}
+          <div class="denuncia-callout" data-reveal>
+            <h3>Tem uma denúncia?</h3>
+            <p>Envie fotos, documentos e áudios pelo WhatsApp do portal. Fiscalização cidadã se faz com prova.</p>
+            <a href="https://wa.me/5566996772204?text=Ol%C3%A1%2C%20estou%20vindo%20do%20site%20SOS%20Alto%20Araguaia" target="_blank" rel="noopener">Enviar pelo WhatsApp · (66) 99677-2204</a>
+          </div>
         </div>
         <div>
           <div class="sec-head" data-reveal><h2>Áudios</h2><a class="more" href="/cat/audios/">Ver editoria →</a></div>
+          <div class="audios-grid">
           {audios.map((p, i) => (
             <article class="card audio-card" data-reveal style={`--d:${i * 0.06}s; margin-bottom:1rem`}>
               <div class="body">
@@ -86,6 +92,7 @@ const side = latest.slice(1);
               </div>
             </article>
           ))}
+          </div>
         </div>
       </div>
     </section>

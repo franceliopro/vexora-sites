@@ -40,3 +40,17 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
   original Revolution Slider layers/positions) → http://www.viciotemcura.com
   (verified in original home content; not "vistotemcura"); near footer
   "Não erreis: Deus não se deixa escarnecer…" (Gálatas 6:7) full width.
+- Header clean/light (Francélio): top info bar removed entirely (archive info
+  lives in footer), no black bars — white masthead + white sticky menu, black
+  only as accent. Summarized menu with submenus: Capa, Matérias, Denúncias,
+  Destaque, Documentos Reveladores, Situação, Opinião, Mídia (Vídeos, Áudios),
+  Poder Público (Prefeitura Municipal, Câmara Municipal, Orientações da CGU);
+  counts in submenus, hover/click desktop, tap accordion mobile.
+- Smart live search in header: typing lists matching matérias (thumb, title,
+  editoria, date), accent-insensitive, keyboard navigable. Preview searches
+  sampled dataset; full version queries D1 across all 332.
+- WhatsApp clean: icon + number (66) 99677-2204 (read from original
+  whatsApp.png), header/footer/floating button →
+  wa.me/5566996772204?text=Olá, estou vindo do site SOS Alto Araguaia.
+- Denúncias/Áudios section rebalanced (áudios 2-col grid + denúncia callout)
+  so no blank void remains.

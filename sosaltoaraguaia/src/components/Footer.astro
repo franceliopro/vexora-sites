@@ -1,12 +1,13 @@
 ---
-import { categories } from '../data/site';
+import { categories, portal } from '../data/site';
 ---
 <footer id="contato"><div class="wrap">
   <div class="foot-grid">
     <div>
       <span class="foot-logo"><img src="/brand/logo.png" alt="SOS Alto Araguaia" /></span>
       <p>Fiscalização cidadã de Alto Araguaia — MT. Denúncias, documentos reveladores, áudios, vídeos e o acompanhamento das gestões municipais desde 2014.</p>
-      <p><strong>WhatsApp do portal</strong> — envie sua denúncia com fotos e documentos.</p>
+      <p><a href={portal.whatsappUrl} target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.5rem;background:#128c4a;color:#fff;font-weight:800;padding:.6rem 1rem;border-radius:999px">WhatsApp · {portal.whatsappDisplay}</a></p>
+      <p>Envie sua denúncia com fotos e documentos. {portal.archiveNote}.</p>
     </div>
     <div>
       <h4>Editorias</h4>
