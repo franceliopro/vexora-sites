@@ -136,3 +136,32 @@ footer a{display:block;padding:.22rem 0;font-size:.92rem}footer a:hover{color:#f
 .prose .align-center{clear:both;width:100%}
 .prose::after{content:"";display:block;clear:both}
 @media(max-width:640px){.prose .align-right,.prose .align-left{float:none;width:100%;margin:.6rem 0 1rem}}
+
+/* gestões: prefeito + vereadores — todas as fotos completas, sem corte */
+.gestao-photos{display:grid;grid-template-columns:170px 1fr;gap:1.2rem;padding:.6rem 1.6rem 1.6rem;align-items:start}
+.gestao-photos figure{margin:0}
+.gestao-photos .prefeito a{display:block;background:#fff;border-radius:10px;padding:.45rem}
+.gestao-photos .prefeito img{width:100%;height:auto;object-fit:contain;border-radius:6px}
+.gestao-photos figcaption,.gestao-photos .vlabel{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffb3c0;margin:.55rem 0 .4rem;text-align:center}
+.gestao-photos .vlabel{text-align:left;margin-top:0}
+.gestao-photos .vereadores a{display:block;background:#fff;border-radius:10px;padding:.4rem;margin-bottom:.7rem;transition:transform .25s}
+.gestao-photos .vereadores a:hover{transform:translateY(-2px)}
+.gestao-photos .vereadores img{width:100%;height:auto;object-fit:contain;border-radius:6px}
+.gestao-photos .vhint{font-size:.78rem;color:#b9b2a4;margin:0}
+@media(max-width:640px){.gestao-photos{grid-template-columns:120px 1fr;padding:.6rem 1rem 1.2rem;gap:.8rem}}
+
+/* campanhas da capa: imagens completas (contain, aspecto natural), sem corte */
+.campaign-stack{display:flex;flex-direction:column;gap:1.4rem}
+.campaign-card{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;transition:transform .25s,box-shadow .25s}
+a.campaign-card:hover{transform:translateY(-3px)}
+.campaign-card img{width:100%;height:auto;object-fit:contain;margin:0 auto}
+.campaign-card.reeleja img{max-width:560px}
+.campaign-card.wide{padding:.6rem}
+.ultima-pedra{position:relative;padding:0;overflow:hidden;background:#5c0a0a}
+.ultima-pedra .up-main{display:block}
+.ultima-pedra .up-main img{width:100%;height:auto}
+.ultima-pedra .up-youtube{position:absolute;left:33.6%;top:45.6%;width:64.8%}
+.ultima-pedra .up-cura{position:absolute;left:44.3%;top:74.2%;width:44.9%}
+.ultima-pedra .up-youtube img,.ultima-pedra .up-cura img{width:100%;height:auto}
+.nao-erreis{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:.8rem 1rem;margin-top:1.6rem}
+.nao-erreis img{width:100%;height:auto;object-fit:contain}

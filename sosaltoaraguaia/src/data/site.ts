@@ -29,16 +29,24 @@ export const categories: Category[] = [
 export interface Post {
   slug: string; title: string; date: string; category: string;
   excerpt: string; image?: string; youtube?: string; audio?: string;
+  /** Cover hero slider flag — in the CMS panel this is the 'destaque na capa' toggle. */
+  destaque?: boolean;
 }
 
 export const latest: Post[] = [
-  { slug: 'acoes-conscientes-e-aqui-vem-pro-parque-disfarcado-de-nautico', title: 'VEM PRO PARQUE disfarçado de NÁUTICO', date: '2019-01-04', category: 'Matérias', image: '/images/post-parque.png', excerpt: 'Nos governos municipais passados, milhões e milhões de reais foram gastos no FESTIVAL NÁUTICO em nome da CULTURA aqui, e no País a fora não foi diferente. O Poder Público assistindo tudo como se tivesse tudo certo…' },
-  { slug: 'votos-vai-mudar-sua-vida', title: 'NOSSOS VOTOS, vão mudar sua vida?', date: '2019-01-01', category: 'Matérias', image: '/images/post-votos.jpg', excerpt: 'Vamos pensar juntos: se nós ENTRARMOS O ANO vestido de BRANCO, AMARELO, VERMELHO ou PRETO vai mudar a nossa vida? Meu amigo e minha amiga, sinceramente não vai mudar…' },
-  { slug: 'prefeitos-vereadores-e-empresa-zombam-da-populacao', title: 'Prefeitos e Empresa, ZOMBAM da população', date: '2018-11-17', category: 'Matérias', image: '/images/post-zombam.jpg', excerpt: 'Enquanto as obras deviam estar em pleno andamento, infelizmente ainda não passou de promessa e conversa afiada. Foram vários anúncios este ano informando o início das obras de recuperação da MT-100, entre Alto Araguaia e Alto Taquari…' },
-  { slug: 'politicos-que-nao-fizeram-nada-por-mt', title: 'Políticos que NÃO FIZERAM NADA POR MT', date: '2018-06-15', category: 'Matérias', image: '/images/post-mt.jpeg', excerpt: 'Não fizeram nada por MATO GROSSO e tão pouco pelo PAÍS, e as migalhas que fizeram por nós MATOGROSSENSES, não foram mais que obrigação…' },
-  { slug: 'gostariamos-de-escrever-uma-nova-historia', title: 'Gostaríamos de ESCREVER UMA NOVA HISTÓRIA', date: '2018-04-16', category: 'Matérias', image: '/images/post-historia.png', excerpt: 'Infelizmente, não será desta vez. Teremos que repetir os mesmos fatos do desastre da administração pública acontecidos nos últimos 04 mandatos da Prefeitura e Câmara Municipal de Alto Araguaia…' },
+  { slug: 'acoes-conscientes-e-aqui-vem-pro-parque-disfarcado-de-nautico', title: 'VEM PRO PARQUE disfarçado de NÁUTICO', date: '2019-01-04', category: 'Matérias', destaque: true, image: '/images/post-parque.png', excerpt: 'Nos governos municipais passados, milhões e milhões de reais foram gastos no FESTIVAL NÁUTICO em nome da CULTURA aqui, e no País a fora não foi diferente. O Poder Público assistindo tudo como se tivesse tudo certo…' },
+  { slug: 'votos-vai-mudar-sua-vida', title: 'NOSSOS VOTOS, vão mudar sua vida?', date: '2019-01-01', category: 'Matérias', destaque: true, image: '/images/post-votos.jpg', excerpt: 'Vamos pensar juntos: se nós ENTRARMOS O ANO vestido de BRANCO, AMARELO, VERMELHO ou PRETO vai mudar a nossa vida? Meu amigo e minha amiga, sinceramente não vai mudar…' },
+  { slug: 'prefeitos-vereadores-e-empresa-zombam-da-populacao', title: 'Prefeitos e Empresa, ZOMBAM da população', date: '2018-11-17', category: 'Matérias', destaque: true, image: '/images/post-zombam.jpg', excerpt: 'Enquanto as obras deviam estar em pleno andamento, infelizmente ainda não passou de promessa e conversa afiada. Foram vários anúncios este ano informando o início das obras de recuperação da MT-100, entre Alto Araguaia e Alto Taquari…' },
+  { slug: 'politicos-que-nao-fizeram-nada-por-mt', title: 'Políticos que NÃO FIZERAM NADA POR MT', date: '2018-06-15', category: 'Matérias', destaque: true, image: '/images/post-mt.jpeg', excerpt: 'Não fizeram nada por MATO GROSSO e tão pouco pelo PAÍS, e as migalhas que fizeram por nós MATOGROSSENSES, não foram mais que obrigação…' },
+  { slug: 'gostariamos-de-escrever-uma-nova-historia', title: 'Gostaríamos de ESCREVER UMA NOVA HISTÓRIA', date: '2018-04-16', category: 'Matérias', destaque: true, image: '/images/post-historia.png', excerpt: 'Infelizmente, não será desta vez. Teremos que repetir os mesmos fatos do desastre da administração pública acontecidos nos últimos 04 mandatos da Prefeitura e Câmara Municipal de Alto Araguaia…' },
   { slug: 'feliz-ano-novo', title: 'Feliz Ano Novo !', date: '2018-01-03', category: 'Matérias', excerpt: '' },
 ];
+
+// Cover hero slider: the same five matérias as the original WonderPlugin slide
+// (Vem pro parque / Nossos votos / Prefeitos e Empresa / Políticos que não
+// fizeram nada por MT / Gostaríamos de escrever uma nova história).
+// In the full CMS, slides = posts with the destaque flag, ordered by date.
+export const heroSlides: Post[] = latest.filter(p => p.destaque && p.image);
 
 export const destaques: Post[] = [
   { slug: 'pessoas-vivendo-na-feira', title: 'Pessoas vivendo na feira', date: '2014-04-22', category: 'Destaque', image: '/images/dest-feira.jpg', excerpt: 'Até quando a prefeitura vai permitir que pessoas continuem vivendo neste local? Além do prédio ter sido construído num lugar inadequado, fora dos padrões da vigilância sanitária, ele oferece alto risco à população…' },

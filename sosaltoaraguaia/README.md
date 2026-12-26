@@ -21,3 +21,22 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
 - CMS requirement (Francélio, 2026-12-26): pasting a YouTube URL into the rich-text editor auto-transforms into a responsive 16:9 embedded player in the published matéria — no plugin/manual embed code, like WordPress did. Same spirit for MP3 audio player. Shown working in the Vídeos matéria samples in this preview.
 - CMS requirement (Francélio, 2026-12-26): matéria with a YouTube video and no cover photo automatically uses the video thumbnail (`i.ytimg.com/vi/<id>/hqdefault.jpg`) as cover in listings — like his old WP plugin. Shown in Vídeos cards.
 - CMS requirement: rich-text editor inserts images/videos inside the body at the chosen position with alignment left / right / center (text wraps floated images), with caption. Demonstrated in the sample matéria.
+- Cover hero slider (owner likes the original slide — kept, redesigned premium):
+  `HeroSlider.astro` with the same five matérias as the original WonderPlugin
+  slide (VEM PRO PARQUE disfarçado de NÁUTICO; NOSSOS VOTOS, vão mudar sua
+  vida?; Prefeitos e Empresa, ZOMBAM da população; Políticos que NÃO FIZERAM
+  NADA POR MT; Gostaríamos de ESCREVER UMA NOVA HISTÓRIA), original images,
+  arrows/dots/progress, auto-advance pausing on hover/focus/touch, swipe,
+  keyboard, reduced-motion respected. Slides come from the `destaque` flag in
+  `src/data/site.ts` — in the CMS panel that flag controls the cover slider.
+- Cover details (Francélio reviewing, 2026-12-26): slider taller, photo shown
+  complete (contain over blurred fill, never stretched/cropped), headline in
+  its own panel below the photo. Gestão 2017/2020 + 2013/2016 blocks show ALL
+  photos complete: prefeito portrait first, then vereadores composite strips
+  full-width (click opens full image) — none cropped. Campaign banners all
+  complete/contain: "Não reeleja ninguém"; Alto Araguaia Imóveis banner
+  (vender/alugar/doar/arrendar/emprestar) → altoaraguaiaimoveis.com.br;
+  "A Última Pedra" composite (bannersFundo + youtube.gif + viciotemcura.png,
+  original Revolution Slider layers/positions) → http://www.viciotemcura.com
+  (verified in original home content; not "vistotemcura"); near footer
+  "Não erreis: Deus não se deixa escarnecer…" (Gálatas 6:7) full width.
