@@ -8,7 +8,7 @@ const { slides } = Astro.props;
     {slides.map((p, i) => (
       <a
         class:list={['slide', { active: i === 0 }]}
-        href={`/${p.slug}/`}
+        href={p.href ?? `/${p.slug}/`}
         data-slide
         aria-hidden={i === 0 ? 'false' : 'true'}
         tabindex={i === 0 ? 0 : -1}
@@ -18,12 +18,12 @@ const { slides } = Astro.props;
           <img class="backdrop" src={p.cover ?? p.image} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
           <img class="fg" src={p.cover ?? p.image} alt={p.title} loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
-        <div class="txt">
+        {!p.hideText && <div class="txt">
           <span class="badge">{p.category} · {fmtDate(p.date)}</span>
           <h1>{p.title}</h1>
           {p.excerpt && <p>{p.excerpt}</p>}
           <span class="read">Ler a matéria →</span>
-        </div>
+        </div>}
       </a>
     ))}
   </div>
@@ -73,7 +73,7 @@ const { slides } = Astro.props;
   /* Trimmed ~48px from the bottom (Francélio) so hero + thumbs fit the
      first fold; the fg image keeps its full 16/9 height and is cropped
      by the shorter box — no distortion, un-squash correction preserved. */
-  .slide .photo{position:relative;flex:none;height:min(calc(100cqw * 9 / 16 - 48px),calc(100svh - 400px));min-height:320px;overflow:hidden;background:#241a14}
+  .slide .photo{position:relative;flex:none;height:clamp(300px,min(calc(100cqw * 9 / 16 - 50px),calc(100dvh - 335px)),640px);overflow:hidden;background:#241a14}
   .slide{position:absolute}
   .slide img.backdrop{
     position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);
@@ -134,7 +134,7 @@ const { slides } = Astro.props;
   @keyframes fill{from{width:0}to{width:100%}}
 
   @media(max-width:900px){
-    .slide .photo{height:min(calc(100cqw * 9 / 16 - 24px),calc(100svh - 430px));min-height:260px}
+    .slide .photo{height:clamp(240px,min(calc(100cqw * 9 / 16 - 24px),calc(100dvh - 440px)),480px)}
     .slide .txt{padding:3.5rem 20px 1rem}
     .controls-old{left:1.25rem;right:1.25rem}
     .arrow{top:42%!important;width:38px;height:38px}
@@ -240,7 +240,7 @@ const { slides } = Astro.props;
     .slide h1{font-size:1.45rem}
     .slide p{-webkit-line-clamp:1;font-size:.86rem}
     .slide .read{display:none}
-    .thumbs{grid-template-columns:repeat(6,1fr)!important}
+    .thumbs{grid-template-columns:repeat(7,1fr)!important}
     .thumb-btn span{display:none}
     .thumbs .counter{display:none}
   }

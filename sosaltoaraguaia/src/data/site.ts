@@ -36,6 +36,8 @@ export interface Post {
       supply a new 16:9 cover image; just set `cover: '/images/<file>'` on the
       post here (or in the CMS later) and the slider uses it instead of `image`. */
   cover?: string;
+  /** Portal cover slide: artwork already carries the title — hide overlay text. */
+  hideText?: boolean; href?: string;
   /** Cover hero slider flag — in the CMS panel this is the 'destaque na capa' toggle. */
   destaque?: boolean;
 }
@@ -64,7 +66,14 @@ export const destaques: Post[] = [
 // fizeram nada por MT / Gostaríamos de escrever uma nova história) plus one
 // real Destaque matéria (Francélio, 2026-12-26: a 6th slide so the thumbs
 // sit slightly smaller). In the full CMS, slides = posts flagged destaque.
-export const heroSlides: Post[] = [...latest.filter(p => p.destaque && p.image), destaques[0]];
+// Francélio's new 16:9 portal cover (2026-12-26, aerial city + SOS grandão,
+// "Desvendando a decadência da Administração Pública") opens the slider;
+// replaceable any time via this entry / the CMS cover field later.
+export const portalCover: Post = {
+  slug: '', href: '/', title: 'SOS Alto Araguaia — Desvendando a decadência da Administração Pública',
+  date: '2019-01-04', category: 'Capa', excerpt: '', image: '/images/cover-sos.jpg', hideText: true,
+};
+export const heroSlides: Post[] = [portalCover, ...latest.filter(p => p.destaque && p.image), destaques[0]];
 
 export const denuncias: Post[] = [
   { slug: 'projeto-da-camara-que-deu-aumento-de-quase-100-do-assessor-juridico', title: 'Projeto da Câmara que deu quase 100% ao Assessor Jurídico', date: '2014-09-08', category: 'Denúncias', excerpt: 'SÓ NÃO TIVERAM ÊXITO NA FAÇANHA (CRIME), DEVIDO NOSSA DENÚNCIA E OUTRAS QUE CHEGARAM AO MINISTÉRIO PÚBLICO, DAÍ A IMPORTÂNCIA DE FAZERMOS DENÚNCIAS AOS ÓRGÃOS FISCALIZADORES.' },
