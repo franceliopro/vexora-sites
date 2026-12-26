@@ -20,7 +20,7 @@
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -286,11 +286,31 @@ footer a:hover { color: #fff; }
 }
 @media (max-width: 860px) { .footer-grid { grid-template-columns: 1fr; } }
 
-/* Reveal */
-[data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s ease; }
-[data-reveal].is-visible { opacity: 1; transform: none; }
+/* Premium scroll motion: soft fade + rise + de-blur, staggered per
+   group via --reveal-delay (set in Layout script). Transform/opacity/
+   filter only — no layout animation, no libraries. */
+[data-reveal] {
+  opacity: 0; transform: translateY(30px); filter: blur(6px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal].is-visible { opacity: 1; transform: none; filter: none; will-change: auto; }
+[data-reveal='left'] { transform: translateX(-36px); }
+[data-reveal='right'] { transform: translateX(36px); }
+[data-reveal='zoom'] { transform: translateY(18px) scale(0.965); }
+[data-reveal='left'].is-visible, [data-reveal='right'].is-visible,
+[data-reveal='zoom'].is-visible { transform: none; }
+/* Subtle parallax layers (JS translates inner img/badge only). */
+[data-parallax] { will-change: transform; }
+.hero-photo { overflow: visible; }
+.hero-photo img.main { transform: scale(1.07); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
+  [data-parallax] { transform: none !important; }
+  .hero-photo img.main { transform: none; }
   .btn, .service-card { transition: none; }
 }

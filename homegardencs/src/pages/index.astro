@@ -67,7 +67,7 @@ const services = [
             <a class="btn btn-ghost" href="#services">Explore Services</a>
           </div>
         </div>
-        <div class="hero-photo" data-reveal>
+        <div class="hero-photo" data-reveal="right">
           <img
             class="main"
             src="/images/img01.jpg"
@@ -75,8 +75,9 @@ const services = [
             width="870"
             height="600"
             fetchpriority="high"
+            data-parallax="0.035" data-parallax-scale="1.07"
           />
-          <div class="hero-badge">
+          <div class="hero-badge" data-parallax="-0.06">
             <img src="/brand/logo-symbol.svg" alt="" width="44" height="44" />
             <div>
               <strong>Since {business.since}</strong>
@@ -90,10 +91,10 @@ const services = [
     <!-- Trust strip -->
     <div class="trust">
       <div class="wrap trust-inner">
-        <div class="trust-item"><strong>Since {business.since}</strong><span>Serving Columbus homes &amp; businesses</span></div>
-        <div class="trust-item"><strong>Columbus, OH</strong><span>Local team, local pride</span></div>
-        <div class="trust-item"><strong>Home + Garden</strong><span>Inside and out, one team</span></div>
-        <div class="trust-item"><strong>Residential &amp; Commercial</strong><span>Houses, offices &amp; retail</span></div>
+        <div class="trust-item" data-reveal><strong>Since {business.since}</strong><span>Serving Columbus homes &amp; businesses</span></div>
+        <div class="trust-item" data-reveal><strong>Columbus, OH</strong><span>Local team, local pride</span></div>
+        <div class="trust-item" data-reveal><strong>Home + Garden</strong><span>Inside and out, one team</span></div>
+        <div class="trust-item" data-reveal><strong>Residential &amp; Commercial</strong><span>Houses, offices &amp; retail</span></div>
       </div>
     </div>
 
@@ -180,12 +181,12 @@ const services = [
     <!-- About -->
     <section class="block" id="about">
       <div class="wrap about-grid">
-        <div class="about-logo-card" data-reveal>
+        <div class="about-logo-card" data-reveal="zoom">
           <img class="symbol" src="/brand/logo-symbol.svg" alt="Home & Garden Cleaning Services logo" width="300" height="300" loading="lazy" />
           <img class="wordmark" src="/brand/logo-wordmark.svg" alt="Home & Garden" loading="lazy" />
           <p>Cleaning Services</p>
         </div>
-        <div class="about-copy" data-reveal>
+        <div class="about-copy" data-reveal="right">
           <p class="eyebrow">About Our Company</p>
           <h2>We allow you to be lazy. We get it done.</h2>
           <p>
@@ -331,7 +332,7 @@ const services = [
             <li>Always punctual, always smiling</li>
           </ul>
         </div>
-        <form class="quote-form" id="quote-form" data-reveal novalidate>
+        <form class="quote-form" id="quote-form" data-reveal="zoom" novalidate>
           <h3>Request your free quote</h3>
           <div class="form-row">
             <div class="field">
