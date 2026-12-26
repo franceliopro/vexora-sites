@@ -89,7 +89,7 @@ const [hero, ...side] = latest;
       <div class="grid">
         {videos.map((p, i) => (
           <article class="card video-card" data-reveal style={`--d:${i * 0.06}s`}>
-            <a class="thumb" href={`https://www.youtube.com/watch?v=${p.youtube}`} target="_blank" rel="noopener">
+            <a class="thumb" href={`/${p.slug}/`}>
               <img src={p.image ?? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`} alt={p.title} loading="lazy" />
               <span class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span>
             </a>

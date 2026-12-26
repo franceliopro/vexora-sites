@@ -17,3 +17,5 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
   `scripts/decode-assets.mjs` before build. Images are the portal's own,
   fetched from its uploads (Photon CDN where Imunify challenged direct fetch).
 - Modular: components per section, central data in `src/data/site.ts`.
+- Fully navigable preview: cover → editoria (`/cat/<slug>/`) → matéria (`/<slug>/`, same URLs as WordPress).
+- CMS requirement (Francélio, 2026-12-26): pasting a YouTube URL into the rich-text editor auto-transforms into a responsive 16:9 embedded player in the published matéria — no plugin/manual embed code, like WordPress did. Same spirit for MP3 audio player. Shown working in the Vídeos matéria samples in this preview.
