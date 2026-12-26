@@ -1,0 +1,29 @@
+---
+import { categories } from '../data/site';
+---
+<footer id="contato"><div class="wrap">
+  <div class="foot-grid">
+    <div>
+      <span class="foot-logo"><img src="/brand/logo.png" alt="SOS Alto Araguaia" /></span>
+      <p>Fiscalização cidadã de Alto Araguaia — MT. Denúncias, documentos reveladores, áudios, vídeos e o acompanhamento das gestões municipais desde 2014.</p>
+      <p><strong>WhatsApp do portal</strong> — envie sua denúncia com fotos e documentos.</p>
+    </div>
+    <div>
+      <h4>Editorias</h4>
+      {categories.map(c => <a href={`/cat/${c.slug}/`}>{c.name} ({c.count})</a>)}
+    </div>
+    <div>
+      <h4>O portal</h4>
+      <a href="/">Capa</a>
+      <a href="/cat/materias/">Quem Somos</a>
+      <a href="/cat/materias/">Objetivo do Site</a>
+      <a href="/cat/materias/">Mapa de Alto Araguaia</a>
+      <a href="/cat/materias/">Política de Privacidade</a>
+      <a href="https://www.altoaraguaiaimoveis.com.br" target="_blank" rel="noopener">Alto Araguaia Imóveis</a>
+    </div>
+  </div>
+  <div class="copy">
+    <span>© SOS Alto Araguaia — sosaltoaraguaia.com.br</span>
+    <span>Prévia do novo portal · conteúdo real do acervo 2014–2019</span>
+  </div>
+</div></footer>
