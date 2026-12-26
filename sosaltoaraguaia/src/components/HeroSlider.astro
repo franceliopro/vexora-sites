@@ -1,5 +1,5 @@
 ---
-import { fmtDate, type Post } from '../data/site';
+import type { Post } from '../data/site';
 interface Props { slides: Post[] }
 const { slides } = Astro.props;
 ---
@@ -19,10 +19,8 @@ const { slides } = Astro.props;
           <img class="fg" src={p.cover ?? p.image} alt={p.title} loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
         {!p.hideText && <div class="txt">
-          <span class="badge">{p.category} · {fmtDate(p.date)}</span>
           <h1>{p.title}</h1>
           {p.excerpt && <p>{p.excerpt}</p>}
-          <span class="read">Ler a matéria →</span>
         </div>}
       </a>
     ))}
