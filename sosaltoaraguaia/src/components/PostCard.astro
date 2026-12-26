@@ -1,0 +1,13 @@
+---
+import { fmtDate, type Post } from '../data/site';
+interface Props { post: Post; delay?: number }
+const { post, delay = 0 } = Astro.props;
+---
+<article class="card" data-reveal style={`--d:${delay}s`}>
+  {post.image && <a class="thumb" href={`/${post.slug}/`}><img src={post.image} alt={post.title} loading="lazy" /></a>}
+  <div class="body">
+    <div class="meta"><span class="cat">{post.category}</span><span>{fmtDate(post.date)}</span></div>
+    <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
+    {post.excerpt && <p>{post.excerpt}</p>}
+  </div>
+</article>

@@ -1,0 +1,19 @@
+---
+import { categories, portal } from '../data/site';
+interface Props { active?: string }
+const { active } = Astro.props;
+---
+<div class="topbar"><div class="wrap">
+  <span>Alto Araguaia · Mato Grosso — {portal.archiveNote}</span>
+  <span><a href="/cat/materias/">Matérias</a> · <a href="/cat/denuncias/">Denúncias</a> · <a href="/cat/documentos-reveladores/">Documentos</a></span>
+</div></div>
+<header class="masthead"><div class="wrap">
+  <a class="logo" href="/" aria-label="SOS Alto Araguaia — capa"><img src="/brand/logo.png" alt="SOS Alto Araguaia" /></a>
+  <img src="/brand/slogan.png" alt="Slogan do SOS Alto Araguaia" style="height:54px;width:auto" />
+  <div class="spacer"></div>
+  <a class="whats" href="#contato"><img src="/images/whatsapp.png" alt="" /> WhatsApp do portal</a>
+</div></header>
+<nav class="nav" aria-label="Editorias"><div class="wrap">
+  <a href="/" class={active === 'capa' ? 'active' : ''}>Capa</a>
+  {categories.map(c => <a href={`/cat/${c.slug}/`} class={active === c.slug ? 'active' : ''}>{c.name}</a>)}
+</div></nav>

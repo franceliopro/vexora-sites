@@ -1,0 +1,131 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { latest, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
+const [hero, ...side] = latest;
+---
+<Layout title="SOS Alto Araguaia — fiscalização cidadã de Alto Araguaia, MT" active="capa">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <a class="hero-main" href={`/${hero.slug}/`} data-reveal>
+          <img class="bg" src={hero.image} alt={hero.title} />
+          <div class="shade"></div>
+          <div class="txt">
+            <span class="badge">Matéria mais recente · {fmtDate(hero.date)}</span>
+            <h1>{hero.title}</h1>
+            <p>{hero.excerpt}</p>
+          </div>
+        </a>
+        <div class="hero-side">
+          {side.slice(0, 3).map((p, i) => (
+            <a class="side-card" href={`/${p.slug}/`} data-reveal style={`--d:${0.1 + i * 0.08}s`}>
+              <div class="meta"><span class="cat">{p.category}</span><span>{fmtDate(p.date)}</span></div>
+              <h3>{p.title}</h3><p>{p.excerpt}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>Destaque</h2><span class="count">as matérias em destaque da capa</span><a class="more" href="/cat/destaque/">Ver editoria →</a></div>
+      <div class="grid">{destaques.map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>As gestões sob fiscalização</h2><span class="count">os blocos da capa, mantidos</span></div>
+      <div class="grid two">
+        {gestoes.map((g, i) => (
+          <article class="gestao" data-reveal style={`--d:${i * 0.1}s`}>
+            <div class="head"><p class="eyebrow">Prefeitura e Câmara</p><h3>{g.periodo}</h3><p class="sub">{g.subtitulo}</p></div>
+            <div class="imgs">
+              <img src={g.prefeitoImg} alt={g.periodo} loading="lazy" />
+              {g.imagens.map(src => <img src={src} alt={g.periodo} loading="lazy" />)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>Matérias</h2><span class="count">230 publicações no acervo</span><a class="more" href="/cat/materias/">Ver editoria →</a></div>
+      <div class="grid">{latest.slice(1, 4).map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
+    </section>
+
+    <section class="block">
+      <div class="grid two">
+        <div>
+          <div class="sec-head" data-reveal><h2>Denúncias</h2><a class="more" href="/cat/denuncias/">Ver editoria →</a></div>
+          {denuncias.map((p, i) => (
+            <article class="denuncia" data-reveal style={`--d:${i * 0.06}s`}>
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <div class="meta"><span class="cat">{p.category}</span><span>{fmtDate(p.date)}</span></div>
+                <h3><a href={`/${p.slug}/`}>{p.title}</a></h3>
+                {p.excerpt && <p>{p.excerpt}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div>
+          <div class="sec-head" data-reveal><h2>Áudios</h2><a class="more" href="/cat/audios/">Ver editoria →</a></div>
+          {audios.map((p, i) => (
+            <article class="card audio-card" data-reveal style={`--d:${i * 0.06}s; margin-bottom:1rem`}>
+              <div class="body">
+                <div class="meta"><span class="cat">{p.category}</span><span>{fmtDate(p.date)}</span></div>
+                <h3><a href={`/${p.slug}/`}>{p.title}</a></h3>
+                <p>{p.excerpt}</p>
+                <audio controls preload="none" src={p.audio}></audio>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>Vídeos</h2><span class="count">19 publicações no acervo</span><a class="more" href="/cat/videos/">Ver editoria →</a></div>
+      <div class="grid">
+        {videos.map((p, i) => (
+          <article class="card video-card" data-reveal style={`--d:${i * 0.06}s`}>
+            <a class="thumb" href={`https://www.youtube.com/watch?v=${p.youtube}`} target="_blank" rel="noopener">
+              <img src={p.image ?? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`} alt={p.title} loading="lazy" />
+              <span class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span>
+            </a>
+            <div class="body">
+              <div class="meta"><span class="cat">{p.category}</span><span>{fmtDate(p.date)}</span></div>
+              <h3>{p.title}</h3>{p.excerpt && <p>{p.excerpt}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head" data-reveal><h2>Campanhas da capa</h2><span class="count">mantidas como no portal atual</span></div>
+      <div class="campaign">
+        <a href="/cat/materias/" data-reveal><img src="/images/banner-nao-reeleja.jpg" alt="Não reeleja ninguém" loading="lazy" /></a>
+        <a href="https://www.altoaraguaiaimoveis.com.br" target="_blank" rel="noopener" data-reveal style="--d:.08s"><img src="/images/banner-imoveis.png" alt="Alto Araguaia Imóveis" loading="lazy" /></a>
+        <a href="/cat/materias/" data-reveal><img src="/images/banner-nao-erreis.png" alt="Não erreis" loading="lazy" /></a>
+        <a href="/cat/documentos-reveladores/" data-reveal style="--d:.08s"><img src="/images/post-historia.png" alt="SOS Alto Araguaia" loading="lazy" /></a>
+      </div>
+    </section>
+
+    <section class="block" style="padding-bottom:1rem">
+      <div class="sec-head" data-reveal><h2>Órgãos e movimentos</h2><span class="count">links institucionais da capa, todos mantidos</span></div>
+      <div class="banners">
+        {banners.map((b, i) => (
+          <a class="banner" href={b.href} target="_blank" rel="noopener" data-reveal style={`--d:${i * 0.04}s`}>
+            <img src={b.img} alt={b.name} loading="lazy" /><span>{b.name}</span>
+          </a>
+        ))}
+      </div>
+      <div class="preview-note" data-reveal>
+        <strong>Prévia do novo portal:</strong> layout novo com conteúdo real amostrado do acervo (332 matérias, 22 páginas, ~1.495 arquivos, 2014–2019).
+        A importação completa entra com o backup do WordPress ou a liberação do servidor — aí o portal ganha painel de publicação próprio
+        (título, resumo, foto de capa, editoria e texto rico) na conta Cloudflare do portal.
+      </div>
+    </section>
+  </div>
+</Layout>
