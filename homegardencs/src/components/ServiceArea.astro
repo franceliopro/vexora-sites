@@ -1,31 +1,41 @@
 ---
 import { business } from '../data/site';
+const mapsQuery = encodeURIComponent(
+  `${business.address}, ${business.city}, ${business.state} ${business.zip}`,
+);
 ---
 
-  <!-- Service area & hours -->
+  <!-- Get in touch -->
   <section class="block area" id="area">
     <div class="wrap">
       <div class="section-head" data-reveal>
-        <p class="eyebrow">Service Area &amp; Hours</p>
-        <h2>Proudly cleaning Columbus, Ohio</h2>
+        <p class="eyebrow">Get In Touch</p>
+        <h2>Schedule your cleaning today</h2>
         <p>
-          Residential and commercial properties across Columbus — tell us where you are
-          in your quote request and we will confirm coverage for your address.
+          Residential and commercial properties across Columbus, Ohio — text us, or
+          send the free quote form and we will confirm coverage for your address.
         </p>
       </div>
-      <div class="area-grid">
+      <div class="touch-grid">
         <div class="info-card" data-reveal>
-          <h3>Visit or write</h3>
+          <h3>Location</h3>
           <p>
             <strong>{business.name}</strong><br />
             {business.address}<br />
             {business.city}, {business.state} {business.zip}
           </p>
-          <p>Prefer to start online? The free quote form below is the fastest way to reach us.</p>
+          <p>Proudly cleaning Columbus and nearby neighborhoods.</p>
+        </div>
+        <div class="info-card" data-reveal>
+          <h3>Text Messages</h3>
+          <p class="contact-phone">
+            <a href={business.smsHref}>{business.phoneDisplay}</a>
+          </p>
+          <p>Text us anytime during service hours — tap the number to start a message.</p>
           <a class="btn btn-primary" href="#quote">Get a Free Quote</a>
         </div>
         <div class="info-card" data-reveal>
-          <h3>Service hours</h3>
+          <h3>Service Hours</h3>
           <ul>
             {
               business.hours.map((h) => (
@@ -38,10 +48,27 @@ import { business } from '../data/site';
             <li><strong>Sunday</strong><span>Closed</span></li>
           </ul>
           <p style="margin-top:18px">
-            Need a deep clean before a move or an event? Mention your date in the quote
-            request and we will do our best to fit you in.
+            Need a deep clean before a move or an event? Mention your date and we
+            will do our best to fit you in.
           </p>
         </div>
+      </div>
+      <div class="map-card" data-reveal="zoom">
+        <iframe
+          title={`Map — ${business.name}, ${business.address}, ${business.city}, ${business.state} ${business.zip}`}
+          src={`https://www.google.com/maps?q=${mapsQuery}&output=embed`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+        <a
+          class="map-link"
+          href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`}
+          target="_blank"
+          rel="noopener"
+        >
+          Open in Google Maps →
+        </a>
       </div>
     </div>
   </section>

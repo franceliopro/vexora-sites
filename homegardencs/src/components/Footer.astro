@@ -8,10 +8,10 @@ import { business, services } from '../data/site';
       <div>
         <div class="footer-brand">
           <span class="symbol-chip">
-            <img class="symbol" src="/brand/logo-symbol.svg" alt="" width="64" height="64" loading="lazy" />
+            <img class="symbol" src="/brand/logo-symbol.webp" alt="" width="76" height="75" loading="lazy" />
           </span>
           <span>
-            <img class="wordmark" src="/brand/logo-wordmark.svg" alt="Home & Garden" loading="lazy" />
+            <img class="wordmark" src="/brand/logo-wordmark.webp" alt="Home & Garden" loading="lazy" />
             <small>Cleaning Services</small>
           </span>
         </div>
@@ -29,6 +29,7 @@ import { business, services } from '../data/site';
       <div>
         <h3>Contact</h3>
         <ul>
+          <li><a href={business.smsHref}>Text: {business.phoneDisplay}</a></li>
           <li>{business.address}</li>
           <li>{business.city}, {business.state} {business.zip}</li>
           {business.hours.map((h) => <li>{h.days}: {h.time}</li>)}

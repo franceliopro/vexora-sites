@@ -1,12 +1,12 @@
 ---
-import { services } from '../data/site';
+import { business, services } from '../data/site';
 ---
 
   <!-- Quote -->
   <section class="block quote" id="quote">
     <div class="wrap quote-grid">
       <div data-reveal>
-        <p class="eyebrow" style="color:var(--blush)">Free Quote</p>
+        <p class="eyebrow" style="color:var(--blush)">Free Quote &amp; Booking</p>
         <h2>Ready for a spotless space?</h2>
         <p class="lead">
           Tell us what you need and we will take it from there. No obligation — just a
@@ -19,7 +19,7 @@ import { services } from '../data/site';
         </ul>
       </div>
       <form class="quote-form" id="quote-form" data-reveal="zoom" novalidate>
-        <h3>Request your free quote</h3>
+        <h3>Book your cleaning</h3>
         <div class="form-row">
           <div class="field">
             <label for="q-name">Your name *</label>
@@ -51,6 +51,23 @@ import { services } from '../data/site';
             </select>
           </div>
         </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="q-date">Preferred date</label>
+            <input id="q-date" name="preferredDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="q-frequency">How often?</label>
+            <select id="q-frequency" name="frequency">
+              <option value="">Choose…</option>
+              <option>One-time</option>
+              <option>Weekly</option>
+              <option>Every two weeks</option>
+              <option>Monthly</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+        </div>
         <div class="field">
           <label for="q-message">Anything we should know?</label>
           <textarea
@@ -61,8 +78,8 @@ import { services } from '../data/site';
         <p class="form-status" id="quote-status" role="status" aria-live="polite"></p>
         <button class="btn btn-primary" type="submit" id="quote-submit">Get My Free Quote</button>
         <p class="form-note">
-          Preview note: this form is being finalized — requests are validated here and
-          delivery is switched on at launch.
+          Prefer to text? <a href={business.smsHref}>Text us at {business.phoneDisplay}</a>.
+          Preview note: this form is being finalized — delivery is switched on at launch.
         </p>
       </form>
     </div>

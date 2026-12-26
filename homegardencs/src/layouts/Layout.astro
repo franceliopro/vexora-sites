@@ -14,8 +14,15 @@ const jsonLd = {
   name: business.name,
   description,
   url: canonical,
-  logo: 'https://homegardencs.com/brand/logo-symbol.svg',
+  logo: 'https://homegardencs.com/brand/logo-symbol.webp',
   foundingDate: String(business.since),
+  telephone: business.phoneDisplay,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: business.phoneDisplay,
+    contactType: 'customer service',
+    areaServed: 'US-OH',
+  },
   address: {
     '@type': 'PostalAddress',
     streetAddress: business.address,
@@ -56,12 +63,12 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content="https://homegardencs.com/images/img01.jpg" />
+    <meta property="og:image" content="https://homegardencs.com/images/hero.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#234237" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,7 +1,7 @@
 // Central content/data for the site — update services, hours, address
 // and images HERE, in one place. Facts verified from homegardencs.com
-// on 2026-12-26; do not invent contact data (no phone/email published
-// on the current site) or testimonials (real ones come later).
+// on 2026-12-26 (phone is published there under "Text Messages";
+// no email/social published). Do not invent testimonials.
 
 export const business = {
   name: 'Home & Garden Cleaning Services',
@@ -10,6 +10,9 @@ export const business = {
   address: '3917 Cypress Club Way',
   zip: '43219',
   since: 2022,
+  phoneDisplay: '+1 (614) 957-9721',
+  phoneHref: 'tel:+16149579721',
+  smsHref: 'sms:+16149579721',
   hours: [
     { days: 'Monday – Friday', time: '8:00 AM – 6:00 PM' },
     { days: 'Saturday', time: '9:00 AM – 4:00 PM' },
@@ -17,9 +20,9 @@ export const business = {
 };
 
 export const images = {
-  hero: '/images/img01.jpg',
-  logoSymbol: '/brand/logo-symbol.svg',
-  logoWordmark: '/brand/logo-wordmark.svg',
+  hero: '/images/hero.jpg',
+  logoSymbol: '/brand/logo-symbol.webp',
+  logoWordmark: '/brand/logo-wordmark.webp',
 };
 
 export const trustItems = [
@@ -57,26 +60,33 @@ export const services = [
 ];
 
 export const results = {
-  slider: {
-    title: 'Carpet cleaning',
-    caption: 'Carpet cleaning — stain lifted, pile refreshed, room bright again.',
-    before: '/images/before01.jpg',
-    after: '/images/after01.jpg',
-    beforeAlt: 'Carpet before cleaning, with a visible stain',
-    afterAlt: 'Same carpet after cleaning, stain removed',
-  },
-  cards: [
+  pairs: [
     {
-      title: 'Sofa & upholstery',
-      text: 'Fabric, cushions and the spots daily life leaves behind — detailed by hand.',
-      image: '/images/before02.jpg',
-      alt: 'Sofa upholstery before a deep clean',
+      id: 'carpet',
+      title: 'Carpet cleaning',
+      caption: 'Carpet cleaning — stain lifted, pile refreshed, room bright again.',
+      before: '/images/before01.jpg',
+      after: '/images/after01.jpg',
+      beforeAlt: 'Carpet before cleaning, with a visible stain',
+      afterAlt: 'Same carpet after cleaning, stain removed',
     },
     {
-      title: 'Windows that disappear',
-      text: 'Glass, frames and sills finished streak-free, at home or at the office.',
-      image: '/images/after03.jpg',
-      alt: 'Commercial windows after cleaning, crystal clear',
+      id: 'sofa',
+      title: 'Sofa & upholstery',
+      caption: 'Sofa & upholstery — fabric and cushions detailed by hand.',
+      before: '/images/before02.jpg',
+      after: '/images/after02.jpg',
+      beforeAlt: 'Sofa upholstery before a deep clean',
+      afterAlt: 'Same sofa after cleaning, fresh and bright',
+    },
+    {
+      id: 'windows',
+      title: 'Window cleaning',
+      caption: 'Window cleaning — glass finished streak-free, light pouring in.',
+      before: '/images/before03.jpg',
+      after: '/images/after03.jpg',
+      beforeAlt: 'Commercial windows before cleaning, dull and streaked',
+      afterAlt: 'Same windows after cleaning, crystal clear',
     },
   ],
 };
