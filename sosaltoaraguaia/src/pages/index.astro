@@ -8,9 +8,9 @@ const side = latest.slice(1);
 <Layout title="SOS Alto Araguaia — fiscalização cidadã de Alto Araguaia, MT" active="capa">
   <div class="wrap">
     <section class="hero">
-      <div class="hero-grid">
-        <div data-reveal><HeroSlider slides={heroSlides} /></div>
-        <div class="hero-side">
+      <div data-reveal><HeroSlider slides={heroSlides} /></div>
+      <div class="hero-grid" style="margin-top:1.2rem">
+        <div class="hero-side-row">
           {side.slice(0, 3).map((p, i) => (
             <a class="side-card" href={`/${p.slug}/`} data-reveal style={`--d:${0.1 + i * 0.08}s`}>
               <div class="meta"><span class="cat">{p.category}</span><span>{fmtDate(p.date)}</span></div>
@@ -28,7 +28,7 @@ const side = latest.slice(1);
 
     <section class="block">
       <div class="sec-head" data-reveal><h2>As gestões sob fiscalização</h2><span class="count">os blocos da capa, mantidos</span></div>
-      <div class="grid two">
+      <div class="gestoes-stack">
         {gestoes.map((g, i) => (
           <article class="gestao" data-reveal style={`--d:${i * 0.1}s`}>
             <div class="head"><p class="eyebrow">Prefeitura e Câmara</p><h3>{g.periodo}</h3><p class="sub">{g.subtitulo}</p></div>
