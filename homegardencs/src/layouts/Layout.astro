@@ -1,0 +1,104 @@
+---
+import { business, novaVexoraChatbot } from '../config';
+import '../styles/global.css';
+
+const title = 'Home & Garden Cleaning Services | House & Commercial Cleaning in Columbus, OH';
+const description =
+  'Professional residential and commercial cleaning in Columbus, OH since 2022. House cleaning, deep cleaning, garden cleaning and commercial cleaning — always punctual, always smiling. Get a free quote.';
+const canonical = 'https://homegardencs.com/';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: business.name,
+  description,
+  url: canonical,
+  logo: 'https://homegardencs.com/brand/logo-symbol.svg',
+  foundingDate: String(business.since),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: business.address,
+    addressLocality: business.city,
+    addressRegion: business.state,
+    postalCode: business.zip,
+    addressCountry: 'US',
+  },
+  areaServed: { '@type': 'City', name: 'Columbus, OH' },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '08:00',
+      closes: '18:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: 'Saturday',
+      opens: '09:00',
+      closes: '16:00',
+    },
+  ],
+  makesOffer: [
+    'House Cleaning',
+    'Deep Cleaning',
+    'Garden Cleaning',
+    'Commercial Cleaning',
+  ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content="https://homegardencs.com/images/img01.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#234237" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+    {
+      /* NOVA VÉXORA CHATBOT SLOT: widget mounts here when
+         novaVexoraChatbot.enabled is true (see src/config.ts). */
+      novaVexoraChatbot.enabled && (
+        <div id="nova-vexora-chatbot" data-company-id={novaVexoraChatbot.companyId} />
+      )
+    }
+    <script>
+      // Tasteful reveal-on-scroll; respects prefers-reduced-motion in CSS.
+      const els = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { threshold: 0.12 },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>
