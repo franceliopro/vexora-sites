@@ -66,3 +66,17 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
   Transparência Brasil, Amarribo, MCCE, Avaaz, MNBD, MNBD-RJ, Instituto
   Brasil Verdade), Não erreis (Gálatas 6:7) near footer, editorias menu
   (summarized with submenus, all 11 reachable), search.
+
+- Hero trimmed (Francélio, 2026-12-26): photo box cropped ~48px at the bottom
+  (image keeps full 16/9 height, no distortion) so hero + thumbnail strip fit
+  the first fold; title + small summary horizontal across the bottom with
+  ~26px side breathing room. The 3 duplicate cards below the slider were
+  removed; a 6th slide (real Destaque "Pessoas vivendo na feira") was added so
+  thumbs sit slightly smaller. Francélio will supply a new 16:9 cover image
+  himself — replace via `cover` field on the post in `src/data/site.ts`
+  (slider prefers `cover` over `image`); CMS cover field later.
+- Gestões composition (b): prefeito left at height matching the two stacked
+  vereadores strips, no empty void, all complete/uncropped. Clicking any
+  prefeito/vereadores photo opens a lightbox (`GestaoLightbox.astro`) with
+  slide navigation through that gestão's images — arrows, keyboard
+  (←/→/Esc), swipe, counter, close; full uncropped image.

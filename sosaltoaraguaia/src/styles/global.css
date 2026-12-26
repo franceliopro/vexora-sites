@@ -35,7 +35,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.12;margin:0}
 .nav a:hover,.nav a.active{color:#fff;border-bottom-color:var(--red)}
 
 /* hero */
-.hero{padding:2rem 0 1rem}
+.hero{padding:1.1rem 0 .4rem}
 .hero-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:1.6rem}
 .hero-main{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-height:430px;display:flex;align-items:flex-end;background:#222}
 .hero-main img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -135,17 +135,18 @@ footer a{display:block;padding:.22rem 0;font-size:.92rem}footer a:hover{color:#f
 @media(max-width:640px){.prose .align-right,.prose .align-left{float:none;width:100%;margin:.6rem 0 1rem}}
 
 /* gestões: prefeito + vereadores — todas as fotos completas, sem corte */
-.gestao-photos{display:grid;grid-template-columns:190px 1fr;gap:1.2rem;padding:.6rem 1.6rem 1.6rem;align-items:start}
-.gestao-photos figure{margin:0}
-.gestao-photos .prefeito a{display:block;background:#fff;border-radius:10px;padding:.45rem}
-.gestao-photos .prefeito img{width:100%;height:auto;object-fit:contain;border-radius:6px}
+.gestao-photos{display:grid;grid-template-columns:320px 1fr;gap:1.2rem;padding:.6rem 1.6rem 1.6rem;align-items:stretch}
+.gestao-photos figure{margin:0;display:flex;flex-direction:column}
+.gestao-photos .prefeito a{flex:1;display:grid;place-items:center;background:linear-gradient(180deg,#fff,#f3efe6);border-radius:10px;padding:.45rem;transition:transform .25s}
+.gestao-photos .prefeito a:hover{transform:translateY(-2px)}
+.gestao-photos .prefeito img{width:auto;max-width:100%;max-height:100%;height:auto;object-fit:contain;border-radius:6px}
 .gestao-photos figcaption,.gestao-photos .vlabel{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffb3c0;margin:.55rem 0 .4rem;text-align:center}
 .gestao-photos .vlabel{text-align:left;margin-top:0}
 .gestao-photos .vereadores a{display:block;background:#fff;border-radius:10px;padding:.4rem;margin-bottom:.7rem;transition:transform .25s}
 .gestao-photos .vereadores a:hover{transform:translateY(-2px)}
 .gestao-photos .vereadores img{width:100%;height:auto;object-fit:contain;border-radius:6px}
 .gestao-photos .vhint{font-size:.78rem;color:#b9b2a4;margin:0}
-@media(max-width:640px){.gestao-photos{grid-template-columns:120px 1fr;padding:.6rem 1rem 1.2rem;gap:.8rem}}
+@media(max-width:760px){.gestao-photos{grid-template-columns:1fr;padding:.6rem 1rem 1.2rem;gap:.8rem}.gestao-photos .prefeito{max-width:230px;margin:0 auto;width:100%}}
 
 /* campanhas da capa: imagens completas (contain, aspecto natural), sem corte */
 .campaign-stack{display:flex;flex-direction:column;gap:1.4rem}
@@ -218,7 +219,7 @@ a.campaign-card:hover{transform:translateY(-3px)}
 /* aspect audit 2026-12-26: no image is ever distorted — natural aspect
    everywhere; contain (complete) for banners/faixas/gestões/cards. */
 .gestoes-stack{display:grid;grid-template-columns:1fr;gap:1.4rem}
-@media(max-width:640px){.gestao-photos{grid-template-columns:1fr}.gestao-photos .prefeito{max-width:190px;margin:0 auto}}
+
 
 .hero-side-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
 @media(max-width:900px){.hero-side-row{grid-template-columns:1fr}}

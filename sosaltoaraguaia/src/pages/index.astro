@@ -2,23 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
 import HeroSlider from '../components/HeroSlider.astro';
+import GestaoLightbox from '../components/GestaoLightbox.astro';
 import { latest, heroSlides, infoLinks, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
-const side = latest.slice(1);
 ---
 <Layout title="SOS Alto Araguaia — fiscalização cidadã de Alto Araguaia, MT" active="capa">
   <div class="wrap">
     <section class="hero">
       <div data-reveal><HeroSlider slides={heroSlides} /></div>
-      <div class="hero-grid" style="margin-top:1.2rem">
-        <div class="hero-side-row">
-          {side.slice(0, 3).map((p, i) => (
-            <a class="side-card" href={`/${p.slug}/`} data-reveal style={`--d:${0.1 + i * 0.08}s`}>
-              <div class="meta"><span class="cat">{p.category}</span><span>{fmtDate(p.date)}</span></div>
-              <h3>{p.title}</h3><p>{p.excerpt}</p>
-            </a>
-          ))}
-        </div>
-      </div>
     </section>
 
     <section class="block">
@@ -34,19 +24,19 @@ const side = latest.slice(1);
             <div class="head"><p class="eyebrow">Prefeitura e Câmara</p><h3>{g.periodo}</h3><p class="sub">{g.subtitulo}</p></div>
             <div class="gestao-photos">
               <figure class="prefeito">
-                <a href={g.prefeitoImg} target="_blank" rel="noopener" title="Ver foto completa">
+                <a href={g.prefeitoImg} data-lightbox data-group={`gestao-${i}`} data-index="0" data-caption={`Prefeito — ${g.periodo}`} title="Ver foto completa">
                   <img src={g.prefeitoImg} alt={`Prefeito — ${g.periodo}`} loading="lazy" />
                 </a>
                 <figcaption>Prefeito</figcaption>
               </figure>
               <div class="vereadores">
                 <p class="vlabel">Vereadores</p>
-                {g.imagens.map(src => (
-                  <a href={src} target="_blank" rel="noopener" title="Ver foto completa dos vereadores">
+                {g.imagens.map((src, j) => (
+                  <a href={src} data-lightbox data-group={`gestao-${i}`} data-index={j + 1} data-caption={`Vereadores — ${g.periodo}`} title="Ver foto completa dos vereadores">
                     <img src={src} alt={`Vereadores — ${g.periodo}`} loading="lazy" />
                   </a>
                 ))}
-                <p class="vhint">Toque numa foto para ver completa, sem corte.</p>
+                <p class="vhint">Toque numa foto para abrir e navegar entre as fotos da gestão, completas e sem corte.</p>
               </div>
             </div>
           </article>
@@ -170,4 +160,5 @@ const side = latest.slice(1);
       </div>
     </section>
   </div>
+  <GestaoLightbox />
 </Layout>
