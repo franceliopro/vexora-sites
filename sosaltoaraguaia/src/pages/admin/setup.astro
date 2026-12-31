@@ -1,0 +1,39 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getDb } from '../../lib/db';
+import { hashPassword, setupTokenOk, userCount } from '../../lib/auth';
+export const prerender = false;
+let error = ''; let done = false;
+if ((await userCount()) > 0) return Astro.redirect('/admin/login/');
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const name = String(form.get('name') || '').trim();
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  const password = String(form.get('password') || '');
+  const token = String(form.get('token') || '');
+  if (!(await setupTokenOk(token))) error = 'Token de setup inválido ou secret ADMIN_SETUP_TOKEN não configurado no Pages.';
+  else if (!name || !email || password.length < 8) error = 'Preencha nome, e-mail e senha com pelo menos 8 caracteres.';
+  else {
+    const db = await getDb();
+    await db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)')
+      .bind(name, email, await hashPassword(password), 'super_admin').run();
+    done = true;
+  }
+}
+---
+<AdminLayout title="Primeiro admin">
+  <div class="card" style="max-width:520px;margin:2rem auto">
+    <h1>Criar o super administrador geral</h1>
+    <p class="hint">Exige o token guardado no secret <code>ADMIN_SETUP_TOKEN</code> do Pages (fora do código).
+    Depois de criar, remova ou rotacione o secret. A senha nunca passa pelo chat.</p>
+    {error && <p class="err">{error}</p>}
+    {done ? <p class="ok">Admin criado. <a href="/admin/login/">Entrar no painel</a></p> : (
+    <form method="post">
+      <label>Token de setup<input name="token" type="password" required autocomplete="off" /></label>
+      <label>Nome<input name="name" required /></label>
+      <label>E-mail (login)<input name="email" type="email" required /></label>
+      <label>Senha (mín. 8)<input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+      <p><button class="btn" type="submit">Criar admin</button></p>
+    </form>)}
+  </div>
+</AdminLayout>

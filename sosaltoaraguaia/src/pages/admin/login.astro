@@ -1,0 +1,33 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getDb } from '../../lib/db';
+import { verifyPassword, createSession, sessionCookie, userCount } from '../../lib/auth';
+export const prerender = false;
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  const password = String(form.get('password') || '');
+  const db = await getDb();
+  const user: any = db && await db.prepare('SELECT * FROM users WHERE email=? AND active=1').bind(email).first().catch(() => null);
+  if (user && await verifyPassword(password, user.password_hash)) {
+    const s = await createSession(user.id);
+    await db.prepare(`UPDATE users SET last_login_at=datetime('now') WHERE id=?`).bind(user.id).run();
+    return new Response(null, { status: 303, headers: { Location: '/admin/', 'Set-Cookie': sessionCookie(s.id, Astro.url.protocol === 'https:') } });
+  }
+  error = 'Login ou senha inválidos.';
+}
+const count = await userCount();
+---
+<AdminLayout title="Entrar">
+  <div class="card" style="max-width:440px;margin:2rem auto">
+    <h1>Painel do portal</h1>
+    {count === 0 && <p class="ok">Nenhum administrador ainda. <a href="/admin/setup/">Criar o primeiro admin</a> com o token de setup.</p>}
+    {error && <p class="err">{error}</p>}
+    <form method="post">
+      <label>E-mail (login)<input name="email" type="email" required autocomplete="username" /></label>
+      <label>Senha<input name="password" type="password" required autocomplete="current-password" /></label>
+      <p><button class="btn" type="submit">Entrar</button></p>
+    </form>
+  </div>
+</AdminLayout>

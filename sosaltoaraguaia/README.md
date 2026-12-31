@@ -86,3 +86,16 @@ MNBD, Instituto Brasil Verdade), Alto Araguaia Imóveis banner, editorias menu,
   prefeito/vereadores photo opens a lightbox (`GestaoLightbox.astro`) with
   slide navigation through that gestão's images — arrows, keyboard
   (←/→/Esc), swipe, counter, close; full uncropped image.
+
+## Portal definitivo (2026-12-31)
+Astro SSR dinâmico + D1 + painel CMS próprio em `/admin/` (matérias com
+título, slug, resenha, rich text com YouTube auto-embed e thumbnail como
+capa automática, foto de capa, categoria, destaque sim/não no hero
+independente da categoria + ordem, status/agendamento, autor, fonte, tags,
+SEO, legenda/crédito, relacionadas; editorias; páginas; File Manager de
+mídias; usuários/papéis/permissões por módulo com super admin geral, senha
+inicial + troca forçada e resumo copiável). Deploy no Pages
+`sos-alto-araguaia` da conta do dono, binding D1 `DB`. R2 ainda não ativado
+na conta: uploads ≤1,8 MB caem no fallback D1; ativar R2 + binding `MEDIA`
+liga o storage definitivo sem reescrever. Importação completa: ver
+`docs/IMPORTACAO-WORDPRESS.md`. Domínio/DNS só após validação.

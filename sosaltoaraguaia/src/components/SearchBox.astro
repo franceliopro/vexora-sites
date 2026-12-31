@@ -43,7 +43,7 @@ import { searchIndex } from '../data/site';
     const input = box.querySelector<HTMLInputElement>('[data-search-input]')!;
     const panel = box.querySelector<HTMLElement>('[data-search-results]')!;
     const dataEl = box.querySelector('[data-search-data]')!;
-    const items: any[] = JSON.parse(dataEl.textContent || '[]');
+    const items: any[] = JSON.parse(dataEl.textContent || '[]'); let timer:any;
     const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     let sel = -1;
     let current: any[] = [];
@@ -56,10 +56,10 @@ import { searchIndex } from '../data/site';
     function render(q: string) {
       const nq = norm(q.trim());
       if (nq.length < 2) { close(); return; }
-      current = items
-        .filter((p) => norm(`${p.title} ${p.category} ${p.excerpt}`).includes(nq))
-        .slice(0, 8);
-      sel = current.length ? 0 : -1;
+      current = items.filter((p) => norm(`${p.title} ${p.category} ${p.excerpt}`).includes(nq)).slice(0, 8);
+      clearTimeout(timer); timer=setTimeout(async()=>{ try{ const r=await fetch('/api/search/?q='+encodeURIComponent(q.trim())); if(r.ok){ const data=await r.json(); if(Array.isArray(data)&&data.length){ current=data; paint(); } } }catch{} },220);
+      paint(); }
+    function paint() { sel = current.length ? 0 : -1;
       panel.innerHTML = current.length
         ? current.map((p, i) => `
           <a href="/${p.slug}/" role="option" data-i="${i}" class="${i === sel ? 'sel' : ''}">

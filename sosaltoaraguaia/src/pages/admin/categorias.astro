@@ -1,0 +1,44 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getDb, slugify } from '../../lib/db';
+import { requireUser, checkCsrf, can, guardPasswordChange } from '../../lib/auth';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user,'categories','view')) return new Response('Sem permissão para este módulo.',{status:403});
+const db = await getDb(); let error = '';
+if (Astro.request.method === 'POST') {
+  if (!can(user,'categories','edit')) return new Response('Sem permissão para editar.',{status:403});
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada.';
+  else try {
+    const action = form.get('_action'); const id = Number(form.get('id'));
+    if (action === 'delete') await db.prepare('DELETE FROM categories WHERE id=?').bind(id).run();
+    else if (action === 'update') await db.prepare('UPDATE categories SET name=?,slug=?,description=?,sort_order=?,show_in_menu=?,updated_at=datetime(\'now\') WHERE id=?')
+      .bind(form.get('name'), slugify(String(form.get('slug') || form.get('name'))), form.get('description') || '', Number(form.get('sort_order')) || 0, form.get('show_in_menu') ? 1 : 0, id).run();
+    else await db.prepare('INSERT INTO categories(name,slug,description,sort_order) VALUES(?,?,?,?)')
+      .bind(form.get('name'), slugify(String(form.get('slug') || form.get('name'))), form.get('description') || '', Number(form.get('sort_order')) || 0).run();
+    return Astro.redirect('/admin/categorias/?ok=1');
+  } catch (e: any) { error = e.message; }
+}
+const { results: cats } = db ? await db.prepare(
+  `SELECT c.*,(SELECT COUNT(*) FROM posts p WHERE p.category_id=c.id) n FROM categories c ORDER BY sort_order,name`).all() : { results: [] };
+---
+<AdminLayout title="Editorias" user={user}><h1>Editorias / categorias</h1>
+{error && <p class="err">{error}</p>}
+<div class="card"><h3>Nova editoria</h3>
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} />
+<div class="row"><label>Nome<input name="name" required /></label><label>Slug<input name="slug" placeholder="/cat/slug/" /></label></div>
+<label>Descrição<input name="description" /></label>
+<p><button class="btn">Criar</button></p></form></div>
+{cats.map((c: any) => <div class="card">
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={c.id} />
+<div class="row"><label>Nome<input name="name" value={c.name} /></label><label>Slug (/cat/{c.slug}/)<input name="slug" value={c.slug} /></label></div>
+<div class="row"><label>Descrição<input name="description" value={c.description} /></label>
+<label>Ordem<input name="sort_order" type="number" value={c.sort_order} /></label></div>
+<label><input type="checkbox" name="show_in_menu" checked={!!c.show_in_menu} style="width:auto" /> Mostrar no menu · {c.n} matérias no banco · acervo legado: {c.legacy_count}</label>
+<div class="actions"><button class="btn" name="_action" value="update">Salvar</button>
+<button class="btn dark" name="_action" value="delete" onclick="return confirm('Excluir editoria? Matérias ficam sem editoria.')">Excluir</button></div>
+</form></div>)}
+</AdminLayout>

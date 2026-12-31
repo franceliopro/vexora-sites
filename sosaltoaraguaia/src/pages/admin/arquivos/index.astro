@@ -1,0 +1,142 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb, getEnv } from '../../../lib/db';
+import { requireUser, checkCsrf, can, guardPasswordChange } from '../../../lib/auth';
+import { storeFile, replaceFile, deleteStored, safeName } from '../../../lib/storage';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user,'files','view')) return new Response('Sem permissão para este módulo.',{status:403});
+const db = await getDb(); const env = await getEnv();
+let error = ''; let notice = '';
+if (Astro.request.method === 'POST') {
+  if (!can(user,'files','edit')) return new Response('Sem permissão para editar.',{status:403});
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada.';
+  else try {
+    const action = form.get('_action'); const id = Number(form.get('id'));
+    if (action === 'upload') {
+      const files = form.getAll('files') as File[];
+      for (const f of files.filter(f => f.size > 0)) await storeFile(f);
+      notice = 'Arquivo(s) enviado(s).';
+    } else if (action === 'register-url') {
+      const url = String(form.get('url') || '').trim();
+      if (!url) throw new Error('Informe a URL.');
+      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/)?.[1];
+      await db.prepare('INSERT INTO media(kind,url,filename,alt,caption,credit,youtube_id) VALUES(?,?,?,?,?,?,?)')
+        .bind(yt ? 'youtube' : (url.endsWith('.mp3') ? 'audio' : url.endsWith('.pdf') ? 'pdf' : 'image'),
+          url, safeName(url.split('/').pop() || 'arquivo'), form.get('alt') || '', form.get('caption') || '', form.get('credit') || '', yt || null).run();
+      notice = 'Mídia registrada.';
+    } else if (action === 'delete') {
+      const row: any = await db.prepare('SELECT * FROM media WHERE id=?').bind(id).first();
+      if (row) { await deleteStored(row); await db.prepare('DELETE FROM media WHERE id=?').bind(id).run(); }
+      notice = 'Arquivo excluído.';
+    } else if (action === 'rename') {
+      const row: any = await db.prepare('SELECT * FROM media WHERE id=?').bind(id).first();
+      const name = safeName(String(form.get('filename') || ''));
+      let url = row.url;
+      if (env.MEDIA && row.r2_key) {
+        const obj = await env.MEDIA.get(row.r2_key);
+        const newKey = row.r2_key.replace(/[^/]+$/, name);
+        if (obj) { await env.MEDIA.put(newKey, await obj.arrayBuffer()); await env.MEDIA.delete(row.r2_key); }
+        url = `/media/r2/${newKey}`;
+        await db.prepare('UPDATE media SET filename=?,r2_key=?,url=? WHERE id=?').bind(name, newKey, url, id).run();
+      } else {
+        url = row.url.replace(/[^/]+$/, name);
+        await db.prepare('UPDATE media SET filename=?,url=? WHERE id=?').bind(name, url, id).run();
+      }
+      notice = 'Renomeado. Atenção: matérias que usam a URL antiga precisam ser atualizadas.';
+    } else if (action === 'meta') {
+      await db.prepare('UPDATE media SET alt=?,caption=?,credit=? WHERE id=?')
+        .bind(form.get('alt') || '', form.get('caption') || '', form.get('credit') || '', id).run();
+      notice = 'Metadados salvos.';
+    } else if (action === 'replace') {
+      const f = form.get('file') as File;
+      if (!f || f.size === 0) throw new Error('Escolha o arquivo substituto.');
+      await replaceFile(id, f);
+      notice = 'Arquivo substituído mantendo a mesma URL.';
+    }
+  } catch (e: any) { error = e.message; }
+}
+const q = Astro.url.searchParams.get('q') || '';
+const folder = Astro.url.searchParams.get('pasta') || '';
+const { results: files } = db ? await db.prepare(
+  `SELECT id,kind,url,r2_key,mime,filename,alt,caption,credit,size_bytes,created_at,
+          substr(created_at,1,7) ym FROM media
+   WHERE (?='' OR filename LIKE ? OR alt LIKE ? OR caption LIKE ?)
+     AND (?='' OR r2_key LIKE ? OR substr(created_at,1,7)=?)
+   ORDER BY created_at DESC,id DESC LIMIT 200`)
+  .bind(q, `%${q}%`, `%${q}%`, `%${q}%`, folder, `%${folder.replace('-', '/')}%`, folder).all() : { results: [] };
+const { results: folders } = db ? await db.prepare(
+  `SELECT substr(created_at,1,7) ym,COUNT(*) n FROM media GROUP BY ym ORDER BY ym DESC`).all() : { results: [] };
+---
+<AdminLayout title="File Manager" user={user}>
+<h1>File Manager — arquivos do portal</h1>
+<p class="hint">Só arquivos de mídia do portal (importados/enviados). Código e segredos do sistema nunca aparecem aqui.
+Storage atual: <b>{env.MEDIA ? 'R2' : 'fallback D1 (R2 ainda não ativado na conta do dono; limite temporário 1,8 MB/arquivo)'}</b>.</p>
+{error && <p class="err">{error}</p>}{notice && <p class="ok">{notice}</p>}
+<div class="card"><h3>Enviar arquivos</h3>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value={user.csrf_token} />
+<input type="hidden" name="_action" value="upload" />
+<label>Arquivos (imagem, MP3, PDF…)<input type="file" name="files" multiple /></label>
+<label>…ou redimensionar imagem antes de enviar (largura máx. px)
+<input id="maxw" type="number" value="1600" style="max-width:160px" /></label>
+<p class="hint">Ao escolher imagem maior que a largura, ela é diminuída no navegador antes do envio.</p>
+<p><button class="btn">Enviar</button></p></form>
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="_action" value="register-url" />
+<div class="row"><label>Registrar por URL (imagem/MP3/PDF/YouTube)<input name="url" placeholder="https://…" /></label>
+<label>Texto alternativo<input name="alt" /></label></div>
+<p><button class="btn ghost">Registrar mídia</button></p></form></div>
+<div class="card">
+<form method="get" style="display:flex;gap:.5rem;flex-wrap:wrap">
+<input name="q" value={q} placeholder="Buscar arquivo…" style="max-width:320px" />
+<select name="pasta" style="max-width:220px"><option value="">Todas as pastas (ano/mês)</option>
+{folders.map((f: any) => <option value={f.ym} selected={folder === f.ym}>uploads/{f.ym.replace('-', '/')} ({f.n})</option>)}</select>
+<button class="btn ghost">Filtrar</button></form>
+<table><tr><th>Arquivo</th><th>Tipo</th><th>Tamanho</th><th>URL</th><th>Ações</th></tr>
+{files.map((f: any) => <tr>
+<td>{f.kind === 'image' && <img class="thumb" src={f.url} alt={f.alt} loading="lazy" />}
+{f.kind === 'audio' && <audio controls preload="none" src={f.url}></audio>}
+<br /><b>{f.filename}</b><br /><span class="hint">{f.r2_key || `uploads/${String(f.created_at).slice(0, 7).replace('-', '/')}`} · {String(f.created_at).slice(0, 10)}</span></td>
+<td>{f.kind}</td><td>{f.size_bytes ? `${(f.size_bytes / 1024).toFixed(0)} KB` : '—'}</td>
+<td><a href={f.url} target="_blank" rel="noopener">Ver</a> · <a href={f.url} download>Baixar</a><br /><span class="hint">{f.url}</span></td>
+<td>
+<details><summary>Editar / renomear / substituir</summary>
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={f.id} />
+<label>Alt<input name="alt" value={f.alt} /></label><label>Legenda<input name="caption" value={f.caption} /></label>
+<label>Crédito<input name="credit" value={f.credit} /></label>
+<button class="btn ghost" name="_action" value="meta">Salvar metadados</button></form>
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={f.id} />
+<label>Novo nome<input name="filename" value={f.filename} /></label>
+<button class="btn ghost" name="_action" value="rename">Renomear</button></form>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={f.id} />
+<label>Substituir (mantém URL)<input type="file" name="file" /></label>
+<button class="btn ghost" name="_action" value="replace">Substituir arquivo</button></form>
+</details>
+<form method="post" onsubmit="return confirm('Excluir este arquivo definitivamente?')">
+<input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={f.id} />
+<button class="btn dark" name="_action" value="delete">Excluir</button></form>
+</td></tr>)}
+</table>{files.length === 0 && <p class="hint">Nenhum arquivo ainda. Envie acima ou aguarde a importação dos uploads do WordPress.</p>}
+</div>
+<script>
+  // Redimensiona imagem no navegador antes do envio (diminuir imagem).
+  const input = document.querySelector<HTMLInputElement>('input[name=files]')!;
+  input.addEventListener('change', async () => {
+    const maxw = Number((document.getElementById('maxw') as HTMLInputElement).value) || 1600;
+    const out: File[] = [];
+    for (const file of Array.from(input.files || [])) {
+      if (!file.type.startsWith('image/') || file.type === 'image/gif') { out.push(file); continue; }
+      const bmp = await createImageBitmap(file).catch(() => null);
+      if (!bmp || bmp.width <= maxw) { out.push(file); continue; }
+      const canvas = document.createElement('canvas');
+      canvas.width = maxw; canvas.height = Math.round(bmp.height * maxw / bmp.width);
+      canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, 'image/jpeg', 0.85));
+      out.push(blob ? new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }) : file);
+    }
+    const dt = new DataTransfer(); out.forEach(f => dt.items.add(f)); input.files = dt.files;
+  });
+</script>
+</AdminLayout>

@@ -1,0 +1,37 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostForm from '../../../components/PostForm.astro';
+import { getDb } from '../../../lib/db';
+import { requireUser, checkCsrf, can, guardPasswordChange } from '../../../lib/auth';
+import { savePost } from '../../../lib/postSave';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user,'posts','edit')) return new Response('Sem permissão para este módulo.',{status:403});
+const db = await getDb(); const id = Number(Astro.params.id);
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada, recarregue.';
+  else if (form.get('_action') === 'delete') { if (!can(user,'posts','delete')) error='Sem permissão para excluir matérias.'; else {
+    await db.prepare('DELETE FROM posts WHERE id=?').bind(id).run();
+    return Astro.redirect('/admin/?excluida=1'); } }
+  else { try { await savePost(form, user, id); return Astro.redirect(`/admin/posts/${id}/?ok=1`); }
+    catch (e: any) { error = e.message; } }
+}
+const post: any = db && await db.prepare('SELECT * FROM posts WHERE id=?').bind(id).first();
+if (!post) return new Response('Matéria não encontrada', { status: 404 });
+const { results: categories } = await db.prepare('SELECT * FROM categories ORDER BY sort_order,name').all();
+---
+<AdminLayout title="Editar matéria" user={user}>
+  <h1>Editar matéria</h1>
+  {Astro.url.searchParams.get('ok') && <p class="ok">Salvo. <a href={`/${post.slug}/`} target="_blank">Ver no portal ↗</a></p>}
+  <PostForm post={post} categories={categories} csrf={user.csrf_token} error={error} />
+  <div class="card"><h3>Excluir</h3>
+    <form method="post" onsubmit="return confirm('Excluir esta matéria definitivamente?')">
+      <input type="hidden" name="_csrf" value={user.csrf_token} />
+      <input type="hidden" name="_action" value="delete" />
+      <button class="btn dark" type="submit">Excluir matéria</button>
+    </form></div>
+</AdminLayout>

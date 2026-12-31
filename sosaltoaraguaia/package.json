@@ -1,1 +1,30 @@
-{"dependencies":{"astro":"^7.4.0"},"description":"SOS Alto Araguaia (sosaltoaraguaia.com.br) — premium Astro news portal. TEMPORARY preview on Francelio Pro account; moves to the portal's own Cloudflare account with D1/R2/CMS in the full migration.","devDependencies":{"@astrojs/check":"^0.9.4","typescript":"^5.9.3"},"engines":{"node":">=22"},"name":"@vexorasuite/site-sosaltoaraguaia","private":true,"scripts":{"assets":"node scripts/decode-assets.mjs","build":"node scripts/decode-assets.mjs && astro build","check":"astro check","dev":"node scripts/decode-assets.mjs && astro dev --port 3211","preview":"astro preview --port 3211"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.11",
+    "astro": "^7.4.0"
+  },
+  "description": "SOS Alto Araguaia — portal de notícias dinâmico Astro SSR + D1 + painel CMS na conta Cloudflare do dono.",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "@vexorasuite/site-sosaltoaraguaia",
+  "private": true,
+  "scripts": {
+    "assets": "node scripts/decode-assets.mjs",
+    "build": "node scripts/decode-assets.mjs && astro build && node scripts/bundle-pages-worker.mjs",
+    "check": "astro check",
+    "dev": "node scripts/decode-assets.mjs && astro dev --port 3211",
+    "preview": "astro preview --port 3211",
+    "seed:generate": "node --experimental-strip-types scripts/generate-seed.mjs",
+    "db:migrate:remote": "wrangler d1 migrations apply sos-alto-araguaia --remote",
+    "deploy": "npm run build && wrangler pages deploy dist/client --project-name sos-alto-araguaia"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

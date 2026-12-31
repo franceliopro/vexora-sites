@@ -1,0 +1,89 @@
+---
+interface Props { post?: any; categories: any[]; csrf: string; error?: string }
+const { post = {}, categories, csrf, error } = Astro.props;
+const dt = post.published_at ? String(post.published_at).slice(0, 16).replace(' ', 'T') : '';
+---
+{error && <p class="err">{error}</p>}
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value={csrf} />
+  <div class="card">
+    <label>Título *<input name="title" required value={post.title ?? ''} /></label>
+    <div class="row">
+      <label>Slug (endereço /slug/)<input name="slug" value={post.slug ?? ''} placeholder="gerado do título se vazio" /></label>
+      <label>Categoria / editoria
+        <select name="category_id">{categories.map((c: any) => <option value={c.id} selected={post.category_id === c.id}>{c.name}</option>)}</select>
+      </label>
+    </div>
+    <label>Resenha / resumo<textarea name="excerpt" style="min-height:80px">{post.excerpt ?? ''}</textarea></label>
+    <label>Texto da matéria (rich text)
+      <textarea class="rich" name="body_html" placeholder="Escreva o texto. Cole só o link do YouTube numa linha: vira player automático. Imagem: <figure class=&quot;align-left|align-right|align-center&quot;><img src=&quot;URL&quot;><figcaption>legenda</figcaption></figure>">{post.body_html ?? ''}</textarea>
+    </label>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-insert="youtube">Inserir vídeo do YouTube</button>
+      <button type="button" class="btn ghost" data-insert="left">Imagem à esquerda</button>
+      <button type="button" class="btn ghost" data-insert="right">Imagem à direita</button>
+      <button type="button" class="btn ghost" data-insert="center">Imagem no centro</button>
+    </div>
+    <p class="hint">Sem foto de capa, a thumbnail do YouTube vira a capa automaticamente (como no WordPress). Foto manual sempre vence.</p>
+  </div>
+  <div class="card">
+    <h3>Foto de capa / thumbnail</h3>
+    {post.cover_url && <p><img class="thumb" src={post.cover_url} alt="" /></p>}
+    <label>Enviar foto de capa<input type="file" name="cover_file" accept="image/*" /></label>
+    <label>…ou URL da capa<input name="cover_url" value={post.cover_url ?? ''} placeholder="/images/... ou https://..." /></label>
+    <div class="row">
+      <label>Legenda da foto<input name="cover_caption" value={post.cover_caption ?? ''} /></label>
+      <label>Crédito da foto<input name="cover_credit" value={post.cover_credit ?? ''} /></label>
+    </div>
+    <div class="row">
+      <label>Vídeo do YouTube (link ou ID)<input name="youtube_id" value={post.youtube_id ?? ''} placeholder="detectado do texto se vazio" /></label>
+      <label>Áudio MP3 (URL)<input name="audio_url" value={post.audio_url ?? ''} /></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Publicação</h3>
+    <div class="row">
+      <label>Destaque na capa (slide/hero)?
+        <select name="destaque">
+          <option value="nao" selected={!post.destaque}>Não</option>
+          <option value="sim" selected={!!post.destaque}>Sim — entra no slide da capa</option>
+        </select>
+      </label>
+      <label>Ordem no destaque<input name="destaque_order" type="number" value={post.destaque_order ?? 0} /></label>
+    </div>
+    <p class="hint">Destaque é independente da categoria: qualquer matéria marcada “Sim” entra no hero.</p>
+    <div class="row">
+      <label>Status
+        <select name="status">
+          <option value="draft" selected={post.status === 'draft'}>Rascunho</option>
+          <option value="published" selected={!post.status || post.status === 'published'}>Publicado</option>
+          <option value="scheduled" selected={post.status === 'scheduled'}>Agendado</option>
+        </select>
+      </label>
+      <label>Data/hora de publicação<input name="published_at" type="datetime-local" value={dt} /></label>
+    </div>
+    <div class="row">
+      <label>Autor<input name="author" value={post.author ?? ''} /></label>
+      <label>Fonte<input name="source" value={post.source ?? ''} /></label>
+    </div>
+    <label>Tags / palavras-chave (vírgula)<input name="tags" value={post.tags ?? ''} /></label>
+    <label>Matérias relacionadas (slugs, vírgula)<input name="related_slugs" value={post.related_slugs ?? ''} /></label>
+    <div class="row">
+      <label>SEO — título<input name="seo_title" value={post.seo_title ?? ''} /></label>
+      <label>SEO — descrição<input name="seo_description" value={post.seo_description ?? ''} /></label>
+    </div>
+    <p><button class="btn" type="submit">Salvar matéria</button></p>
+  </div>
+</form>
+<script>
+  const ta = document.querySelector<HTMLTextAreaElement>('[name=body_html]')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach(b => b.addEventListener('click', () => {
+    const kind = b.dataset.insert;
+    let snippet = '';
+    if (kind === 'youtube') { const url = prompt('Cole o link do YouTube:'); if (!url) return; snippet = `\n${url}\n`; }
+    else { const url = prompt('URL da imagem (do File Manager ou externa):'); if (!url) return;
+      const cap = prompt('Legenda (opcional):') || '';
+      snippet = `\n<figure class="align-${kind}"><img src="${url}" alt="">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>\n`; }
+    ta.setRangeText(snippet, ta.selectionStart, ta.selectionEnd, 'end'); ta.focus();
+  }));
+</script>

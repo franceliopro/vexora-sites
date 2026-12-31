@@ -1,36 +1,29 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PostCard from '../../components/PostCard.astro';
-import { categories, latest, destaques, denuncias, videos, audios, type Post } from '../../data/site';
-
-export function getStaticPaths() {
-  return categories.map(c => ({ params: { slug: c.slug }, props: { category: c } }));
-}
-const { category } = Astro.props;
-const bySlug: Record<string, Post[]> = {
-  materias: latest, destaque: destaques, denuncias, videos, audios,
-};
-const posts = bySlug[category.slug] ?? [];
+import { listCategories, listPosts } from '../../lib/db';
+export const prerender = false;
+const slug = Astro.params.slug!;
+const cats = await listCategories();
+const category = cats.find((c: any) => c.slug === slug);
+if (!category) return new Response('Editoria não encontrada', { status: 404 });
+const page = Math.max(1, Number(Astro.url.searchParams.get('pagina')) || 1);
+const perPage = 12;
+const { posts, total } = await listPosts({ categorySlug: slug, limit: perPage, offset: (page - 1) * perPage });
+const pages = Math.max(1, Math.ceil(total / perPage));
 ---
-<Layout title={`${category.name} | SOS Alto Araguaia`} active={category.slug}>
-  <div class="wrap">
-    <section class="block">
-      <p class="eyebrow" data-reveal>Editoria</p>
-      <div class="sec-head" data-reveal>
-        <h2 style="font-size:2.4rem">{category.name}</h2>
-        <span class="count">{category.count} publicações no acervo · endereço mantido: /cat/{category.slug}/</span>
-      </div>
-      {posts.length > 0
-        ? <div class="grid">{posts.map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
-        : <div class="preview-note" data-reveal>
-            <strong>{category.name}:</strong> {category.count} publicações reais desta editoria entram na importação completa
-            (backup do WordPress ou liberação do servidor). Nesta prévia, as editorias Matérias, Destaque, Denúncias, Vídeos e Áudios
-            já mostram conteúdo real amostrado do acervo.
-          </div>}
-      <div class="preview-note" data-reveal>
-        <strong>Modelo da página da editoria:</strong> grade de matérias com capa, data e resumo, busca e paginação entram no portal final,
-        alimentadas pelo painel de publicação.
-      </div>
-    </section>
-  </div>
+<Layout title={`${category.name} | SOS Alto Araguaia`} active={slug}>
+  <div class="wrap"><section class="block">
+    <p class="eyebrow" data-reveal>Editoria</p>
+    <div class="sec-head" data-reveal><h2 style="font-size:2.4rem">{category.name}</h2>
+      <span class="count">{category.count} publicações no acervo · /cat/{slug}/</span></div>
+    {posts.length > 0
+      ? <div class="grid">{posts.map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
+      : <div class="preview-note" data-reveal>As matérias desta editoria entram na importação completa do WordPress.</div>}
+    {pages > 1 && <nav class="actions" style="margin-top:1.5rem;display:flex;gap:.6rem">
+      {page > 1 && <a href={`/cat/${slug}/?pagina=${page - 1}`}>← Anterior</a>}
+      <span>Página {page} de {pages}</span>
+      {page < pages && <a href={`/cat/${slug}/?pagina=${page + 1}`}>Próxima →</a>}
+    </nav>}
+  </section></div>
 </Layout>

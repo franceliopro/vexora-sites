@@ -1,0 +1,38 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb } from '../../../lib/db';
+import { requireUser, checkCsrf, hashPassword, verifyPassword } from '../../../lib/auth';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const current = String(form.get('current') || '');
+  const next = String(form.get('next') || '');
+  const confirm = String(form.get('confirm') || '');
+  const db = await getDb();
+  const row: any = await db.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada.';
+  else if (!(await verifyPassword(current, row.password_hash))) error = 'Senha atual/inicial incorreta.';
+  else if (next.length < 8) error = 'Nova senha com pelo menos 8 caracteres.';
+  else if (next === current) error = 'A nova senha não pode ser igual à senha inicial.';
+  else if (next !== confirm) error = 'Confirmação não confere.';
+  else {
+    await db.prepare('UPDATE users SET password_hash=?,must_change_password=0 WHERE id=?')
+      .bind(await hashPassword(next), user.id).run();
+    return Astro.redirect('/admin/?senha=1');
+  }
+}
+---
+<AdminLayout title="Trocar senha" user={user}>
+<div class="card" style="max-width:480px;margin:2rem auto">
+<h1>{user.must_change_password ? 'Primeiro acesso: crie sua senha' : 'Trocar senha'}</h1>
+<p class="hint">A senha inicial foi definida pelo administrador. Agora defina a sua, própria.</p>
+{error && <p class="err">{error}</p>}
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} />
+<label>Senha atual / inicial<input name="current" type="password" required autocomplete="current-password" /></label>
+<label>Nova senha<input name="next" type="password" required minlength="8" autocomplete="new-password" /></label>
+<label>Confirmar nova senha<input name="confirm" type="password" required autocomplete="new-password" /></label>
+<p><button class="btn">Salvar minha senha</button></p></form></div>
+</AdminLayout>

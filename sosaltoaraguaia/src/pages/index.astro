@@ -3,7 +3,20 @@ import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
 import HeroSlider from '../components/HeroSlider.astro';
 import GestaoLightbox from '../components/GestaoLightbox.astro';
-import { latest, heroSlides, infoLinks, destaques, denuncias, videos, audios, gestoes, banners, fmtDate } from '../data/site';
+import { infoLinks, gestoes, banners, fmtDate } from '../data/site';
+import { listPosts } from '../lib/db';
+export const prerender = false;
+const [hero, dest, mat, den, aud, vid] = await Promise.all([
+  listPosts({ destaque: true, limit: 7 }),
+  listPosts({ categorySlug: 'destaque', limit: 6 }),
+  listPosts({ categorySlug: 'materias', limit: 4 }),
+  listPosts({ categorySlug: 'denuncias', limit: 4 }),
+  listPosts({ categorySlug: 'audios', limit: 4 }),
+  listPosts({ categorySlug: 'videos', limit: 3 }),
+]);
+const heroSlides = hero.posts; const destaques = dest.posts;
+const latest = mat.posts; const denuncias = den.posts;
+const audios = aud.posts; const videos = vid.posts;
 ---
 <Layout title="SOS Alto Araguaia — fiscalização cidadã de Alto Araguaia, MT" active="capa">
   <div class="wrap">
@@ -46,7 +59,7 @@ import { latest, heroSlides, infoLinks, destaques, denuncias, videos, audios, ge
 
     <section class="block">
       <div class="sec-head" data-reveal><h2>Matérias</h2><span class="count">230 publicações no acervo</span><a class="more" href="/cat/materias/">Ver editoria →</a></div>
-      <div class="grid">{latest.slice(1, 4).map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
+      <div class="grid">{latest.slice(0, 3).map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
     </section>
 
     <section class="block">
@@ -154,9 +167,8 @@ import { latest, heroSlides, infoLinks, destaques, denuncias, videos, audios, ge
         <img src="/images/banner-nao-erreis.png" alt="Não erreis: Deus não se deixa escarnecer; porque tudo que o homem semear, isso também ceifará — Gálatas 6:7" loading="lazy" />
       </a>
       <div class="preview-note" data-reveal>
-        <strong>Prévia do novo portal:</strong> layout novo com conteúdo real amostrado do acervo (332 matérias, 22 páginas, ~1.495 arquivos, 2014–2019).
-        A importação completa entra com o backup do WordPress ou a liberação do servidor — aí o portal ganha painel de publicação próprio
-        (título, resumo, foto de capa, editoria e texto rico) na conta Cloudflare do portal.
+        <strong>Portal em migração:</strong> acervo real de 332 matérias, 22 páginas e ~1.495 arquivos (2014–2019).
+        A importação completa entra com o banco e os uploads do WordPress; o painel de publicação já está ativo em /admin/.
       </div>
     </section>
   </div>
