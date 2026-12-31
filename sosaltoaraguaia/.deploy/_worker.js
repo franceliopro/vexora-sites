@@ -4313,10 +4313,10 @@ var init_script_BFJ2YEZS = __esm({
   }
 });
 
-// dist/server/chunks/AdminLayout_CXZ_OBzR.mjs
+// dist/server/chunks/AdminLayout_COnStrNg.mjs
 var $$AdminLayout;
-var init_AdminLayout_CXZ_OBzR = __esm({
-  "dist/server/chunks/AdminLayout_CXZ_OBzR.mjs"() {
+var init_AdminLayout_COnStrNg = __esm({
+  "dist/server/chunks/AdminLayout_COnStrNg.mjs"() {
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
     globalThis.process ??= {};
@@ -4326,7 +4326,7 @@ var init_AdminLayout_CXZ_OBzR = __esm({
       const Astro = $$result.createAstro($$props, $$slots);
       Astro.self = $$AdminLayout;
       const { title: title2, user } = Astro.props;
-      return renderTemplate`<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title2} | Painel SOS Alto Araguaia</title>${renderHead($$result)}</head><body><header class="top"><b>SOS Alto Araguaia — Painel</b>${user && renderTemplate`${renderComponent($$result, "Fragment", Fragment, {}, { "default": ($$result2) => renderTemplate`<nav><a href="/admin/">Matérias</a><a href="/admin/posts/new/">Nova matéria</a><a href="/admin/categorias/">Editorias</a><a href="/admin/paginas/">Páginas</a><a href="/admin/arquivos/">File Manager</a><a href="/admin/usuarios/">Usuários e acessos</a><a href="/" target="_blank" rel="noopener">Ver o portal ↗</a></nav><form method="post" action="/admin/logout/"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><button class="btn ghost" type="submit">Sair (${user.name})</button></form>` })}`}</header><main class="wrap">${renderSlot($$result, $$slots["default"])}</main></body></html>`;
+      return renderTemplate`<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title2} | Painel SOS Alto Araguaia</title>${renderHead($$result)}</head><body><header class="top"><b>SOS Alto Araguaia — Painel</b>${user && renderTemplate`${renderComponent($$result, "Fragment", Fragment, {}, { "default": ($$result2) => renderTemplate`<nav><a href="/admin/">Matérias</a><a href="/admin/posts/new/">Nova matéria</a><a href="/admin/categorias/">Editorias</a><a href="/admin/paginas/">Páginas</a><a href="/admin/arquivos/">File Manager</a><a href="/admin/banners/">Banners</a><a href="/admin/usuarios/">Usuários e acessos</a><a href="/" target="_blank" rel="noopener">Ver o portal ↗</a></nav><form method="post" action="/admin/logout/"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><button class="btn ghost" type="submit">Sair (${user.name})</button></form>` })}`}</header><main class="wrap">${renderSlot($$result, $$slots["default"])}</main></body></html>`;
     }, "/src/layouts/AdminLayout.astro", void 0);
   }
 });
@@ -4882,7 +4882,7 @@ var init_db_eeLYNOGp = __esm({
   }
 });
 
-// dist/server/chunks/auth_Ch6DwnYr.mjs
+// dist/server/chunks/auth_DS0Vbp2_.mjs
 function b64(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let s2 = "";
@@ -4987,8 +4987,8 @@ function guardPasswordChange(user, pathname) {
   return !!user?.must_change_password && !pathname.startsWith("/admin/trocar-senha") && !pathname.startsWith("/admin/logout");
 }
 var enc, MODULES;
-var init_auth_Ch6DwnYr = __esm({
-  "dist/server/chunks/auth_Ch6DwnYr.mjs"() {
+var init_auth_DS0Vbp2 = __esm({
+  "dist/server/chunks/auth_DS0Vbp2_.mjs"() {
     init_db_eeLYNOGp();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
@@ -5009,6 +5009,10 @@ var init_auth_Ch6DwnYr = __esm({
       {
         key: "files",
         label: "File Manager"
+      },
+      {
+        key: "banners",
+        label: "Banners da capa"
       },
       {
         key: "users",
@@ -5085,21 +5089,21 @@ var init_storage_0hgEE7uY = __esm({
   }
 });
 
-// dist/server/chunks/index_BfZrQV6R.mjs
-var index_BfZrQV6R_exports = {};
-__export(index_BfZrQV6R_exports, {
+// dist/server/chunks/index_DX8nXsRk.mjs
+var index_DX8nXsRk_exports = {};
+__export(index_DX8nXsRk_exports, {
   page: () => page2
 });
 var arquivos_exports, $$Index, $$file, $$url, page2;
-var init_index_BfZrQV6R = __esm({
-  "dist/server/chunks/index_BfZrQV6R.mjs"() {
+var init_index_DX8nXsRk = __esm({
+  "dist/server/chunks/index_DX8nXsRk.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
     init_script_BFJ2YEZS();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     init_storage_0hgEE7uY();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
@@ -5195,27 +5199,112 @@ var init_index_BfZrQV6R = __esm({
   }
 });
 
-// dist/server/chunks/categorias_DTzKBxxp.mjs
-var categorias_DTzKBxxp_exports = {};
-__export(categorias_DTzKBxxp_exports, {
+// dist/server/chunks/index_BrtkPIJQ.mjs
+var index_BrtkPIJQ_exports = {};
+__export(index_BrtkPIJQ_exports, {
   page: () => page3
 });
-var categorias_exports, $$Categorias, $$file2, $$url2, page3;
-var init_categorias_DTzKBxxp = __esm({
-  "dist/server/chunks/categorias_DTzKBxxp.mjs"() {
+var banners_exports, $$Index2, $$file2, $$url2, page3;
+var init_index_BrtkPIJQ = __esm({
+  "dist/server/chunks/index_BrtkPIJQ.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
+    init_storage_0hgEE7uY();
+    globalThis.process ??= {};
+    globalThis.process.env ??= {};
+    banners_exports = /* @__PURE__ */ __exportAll({
+      default: () => $$Index2,
+      file: () => $$file2,
+      prerender: () => false,
+      url: () => $$url2
+    });
+    createAstro("https://sosaltoaraguaia.com.br");
+    $$Index2 = createComponent(async ($$result, $$props, $$slots) => {
+      const Astro = $$result.createAstro($$props, $$slots);
+      Astro.self = $$Index2;
+      const user = await requireUser(Astro.request);
+      if (!user) return Astro.redirect("/admin/login/");
+      if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect("/admin/trocar-senha/");
+      if (!can(user, "banners", "view")) return new Response("Sem permiss\xE3o para banners.", { status: 403 });
+      const db = await getDb();
+      let error3 = "";
+      if (Astro.request.method === "POST") {
+        if (!can(user, "banners", "edit")) return new Response("Sem permiss\xE3o para editar banners.", { status: 403 });
+        const form = await Astro.request.formData();
+        if (!checkCsrf(Astro.request, form, user)) error3 = "Sess\xE3o expirada.";
+        else try {
+          const action = form.get("_action");
+          const id = Number(form.get("id"));
+          if (action === "delete") {
+            if (!can(user, "banners", "delete")) throw new Error("Sem permiss\xE3o para excluir banners.");
+            await db.prepare("DELETE FROM banners WHERE id=?").bind(id).run();
+          } else {
+            let image = String(form.get("image_url") || "");
+            const file = form.get("image_file");
+            if (file && file.size > 0) image = (await storeFile(file, { caption: String(form.get("title") || "") })).url;
+            const vals = [
+              form.get("title"),
+              form.get("subtitle") || "",
+              form.get("position"),
+              image,
+              form.get("link_url") || "",
+              Number(form.get("sort_order") || 0),
+              form.get("active") ? 1 : 0
+            ];
+            if (action === "update") await db.prepare(`UPDATE banners SET title=?,subtitle=?,position=?,image_url=?,link_url=?,sort_order=?,active=?,updated_at=datetime('now') WHERE id=?`).bind(...vals, id).run();
+            else {
+              const key = slugify(String(form.get("title") || "banner")) + "-" + Date.now().toString(36);
+              await db.prepare("INSERT INTO banners(key,title,subtitle,position,image_url,link_url,sort_order,active) VALUES(?,?,?,?,?,?,?,?)").bind(key, ...vals).run();
+            }
+          }
+          return Astro.redirect("/admin/banners/?ok=1");
+        } catch (e2) {
+          error3 = e2.message;
+        }
+      }
+      const { results: banners2 } = db ? await db.prepare("SELECT * FROM banners ORDER BY position,sort_order,id").all() : { results: [] };
+      const positions = [
+        ["campanha", "Campanhas da capa"],
+        ["institucional", "\xD3rg\xE3os e movimentos"],
+        ["rodape", "Rodap\xE9 (N\xE3o erreis)"],
+        ["gestao", "Gest\xF5es (prefeito/vereadores)"]
+      ];
+      return renderTemplate`${renderComponent($$result, "AdminLayout", $$AdminLayout, {
+        "title": "Banners da capa",
+        "user": user
+      }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<h1>Banners e blocos da capa</h1><p class="hint">Troque imagem, link de destino, ordem/posição e ative/desative sem código. Imagens exibidas completas, sem corte nem distorção. Posições: campanhas (Não reeleja, Imóveis, Última Pedra), institucionais, rodapé e fotos das gestões.</p>${error3 && renderTemplate`<p class="err">${error3}</p>`}<div class="card"><h3>Novo banner</h3><form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><div class="row"><label>Título<input name="title" required></label><label>Posição<select name="position">${positions.map(([v, l]) => renderTemplate`<option${addAttribute(v, "value")}>${l}</option>`)}</select></label></div><div class="row"><label>Imagem (upload)<input name="image_file" type="file" accept="image/*"></label><label>ou URL da imagem<input name="image_url" placeholder="/images/..."></label></div><div class="row"><label>Link de destino<input name="link_url" placeholder="https://..."></label><label>Ordem<input name="sort_order" type="number" value="99"></label></div><label><input type="checkbox" name="active" checked style="width:auto"> Ativo na capa</label><p><button class="btn">Adicionar banner</button></p></form></div>${banners2.map((b) => renderTemplate`<div class="card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><input type="hidden" name="id"${addAttribute(b.id, "value")}><div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">${b.image_url && renderTemplate`<img${addAttribute(b.image_url, "src")}${addAttribute(b.title, "alt")} style="max-width:260px;max-height:120px;object-fit:contain;background:#fff;border:1px solid #ddd">`}<div style="flex:1;min-width:280px"><div class="row"><label>Título<input name="title"${addAttribute(b.title, "value")}></label><label>Posição<select name="position">${positions.map(([v, l]) => renderTemplate`<option${addAttribute(v, "value")}${addAttribute(b.position === v, "selected")}>${l}</option>`)}</select></label></div><div class="row"><label>Trocar imagem (upload)<input name="image_file" type="file" accept="image/*"></label><label>URL da imagem<input name="image_url"${addAttribute(b.image_url, "value")}></label></div><div class="row"><label>Link de destino<input name="link_url"${addAttribute(b.link_url, "value")}></label><label>Ordem<input name="sort_order" type="number"${addAttribute(b.sort_order, "value")}></label></div><label><input type="checkbox" name="active"${addAttribute(!!b.active, "checked")} style="width:auto"> Ativo na capa</label><input type="hidden" name="subtitle"${addAttribute(b.subtitle, "value")}><div class="actions"><button class="btn" name="_action" value="update">Salvar</button><button class="btn dark" name="_action" value="delete" onclick="return confirm('Excluir este banner da capa?')">Excluir</button></div></div></div></form></div>`)}` })}`;
+    }, "/src/pages/admin/banners/index.astro", void 0);
+    $$file2 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/banners/index.astro";
+    $$url2 = "/admin/banners/";
+    page3 = () => banners_exports;
+  }
+});
+
+// dist/server/chunks/categorias_CB-BU28L.mjs
+var categorias_CB_BU28L_exports = {};
+__export(categorias_CB_BU28L_exports, {
+  page: () => page4
+});
+var categorias_exports, $$Categorias, $$file3, $$url3, page4;
+var init_categorias_CB_BU28L = __esm({
+  "dist/server/chunks/categorias_CB-BU28L.mjs"() {
+    init_rolldown_runtime_DXqygftL();
+    init_compiler_Deu7_a5X();
+    init_astro_component_BSqb3B1p();
+    init_AdminLayout_COnStrNg();
+    init_db_eeLYNOGp();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     categorias_exports = /* @__PURE__ */ __exportAll({
       default: () => $$Categorias,
-      file: () => $$file2,
+      file: () => $$file3,
       prerender: () => false,
-      url: () => $$url2
+      url: () => $$url3
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Categorias = createComponent(async ($$result, $$props, $$slots) => {
@@ -5248,33 +5337,33 @@ var init_categorias_DTzKBxxp = __esm({
         "user": user
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<h1>Editorias / categorias</h1>${error3 && renderTemplate`<p class="err">${error3}</p>`}<div class="card"><h3>Nova editoria</h3><form method="post"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><div class="row"><label>Nome<input name="name" required></label><label>Slug<input name="slug" placeholder="/cat/slug/"></label></div><label>Descrição<input name="description"></label><p><button class="btn">Criar</button></p></form></div>${cats.map((c) => renderTemplate`<div class="card"><form method="post"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><input type="hidden" name="id"${addAttribute(c.id, "value")}><div class="row"><label>Nome<input name="name"${addAttribute(c.name, "value")}></label><label>Slug (/cat/${c.slug}/)<input name="slug"${addAttribute(c.slug, "value")}></label></div><div class="row"><label>Descrição<input name="description"${addAttribute(c.description, "value")}></label><label>Ordem<input name="sort_order" type="number"${addAttribute(c.sort_order, "value")}></label></div><label><input type="checkbox" name="show_in_menu"${addAttribute(!!c.show_in_menu, "checked")} style="width:auto"> Mostrar no menu · ${c.n} matérias no banco · acervo legado: ${c.legacy_count}</label><div class="actions"><button class="btn" name="_action" value="update">Salvar</button><button class="btn dark" name="_action" value="delete" onclick="return confirm('Excluir editoria? Matérias ficam sem editoria.')">Excluir</button></div></form></div>`)}` })}`;
     }, "/src/pages/admin/categorias.astro", void 0);
-    $$file2 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/categorias.astro";
-    $$url2 = "/admin/categorias/";
-    page3 = () => categorias_exports;
+    $$file3 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/categorias.astro";
+    $$url3 = "/admin/categorias/";
+    page4 = () => categorias_exports;
   }
 });
 
-// dist/server/chunks/login_COQkYe7Q.mjs
-var login_COQkYe7Q_exports = {};
-__export(login_COQkYe7Q_exports, {
-  page: () => page4
+// dist/server/chunks/login_DSdDDbQV.mjs
+var login_DSdDDbQV_exports = {};
+__export(login_DSdDDbQV_exports, {
+  page: () => page5
 });
-var login_exports, $$Login, $$file3, $$url3, page4;
-var init_login_COQkYe7Q = __esm({
-  "dist/server/chunks/login_COQkYe7Q.mjs"() {
+var login_exports, $$Login, $$file4, $$url4, page5;
+var init_login_DSdDDbQV = __esm({
+  "dist/server/chunks/login_DSdDDbQV.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     login_exports = /* @__PURE__ */ __exportAll({
       default: () => $$Login,
-      file: () => $$file3,
+      file: () => $$file4,
       prerender: () => false,
-      url: () => $$url3
+      url: () => $$url4
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Login = createComponent(async ($$result, $$props, $$slots) => {
@@ -5303,32 +5392,32 @@ var init_login_COQkYe7Q = __esm({
       const count2 = await userCount();
       return renderTemplate`${renderComponent($$result, "AdminLayout", $$AdminLayout, { "title": "Entrar" }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<div class="card" style="max-width:440px;margin:2rem auto"><h1>Painel do portal</h1>${count2 === 0 && renderTemplate`<p class="ok">Nenhum administrador ainda. <a href="/admin/setup/">Criar o primeiro admin</a> com o token de setup.</p>`}${error3 && renderTemplate`<p class="err">${error3}</p>`}<form method="post"><label>E-mail (login)<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="password" type="password" required autocomplete="current-password"></label><p><button class="btn" type="submit">Entrar</button></p></form></div>` })}`;
     }, "/src/pages/admin/login.astro", void 0);
-    $$file3 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/login.astro";
-    $$url3 = "/admin/login/";
-    page4 = () => login_exports;
+    $$file4 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/login.astro";
+    $$url4 = "/admin/login/";
+    page5 = () => login_exports;
   }
 });
 
-// dist/server/chunks/logout_BXWDmZiz.mjs
-var logout_BXWDmZiz_exports = {};
-__export(logout_BXWDmZiz_exports, {
-  page: () => page5
+// dist/server/chunks/logout_bUitbr0Z.mjs
+var logout_bUitbr0Z_exports = {};
+__export(logout_bUitbr0Z_exports, {
+  page: () => page6
 });
-var logout_exports, $$Logout, $$file4, $$url4, page5;
-var init_logout_BXWDmZiz = __esm({
-  "dist/server/chunks/logout_BXWDmZiz.mjs"() {
+var logout_exports, $$Logout, $$file5, $$url5, page6;
+var init_logout_bUitbr0Z = __esm({
+  "dist/server/chunks/logout_bUitbr0Z.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     logout_exports = /* @__PURE__ */ __exportAll({
       default: () => $$Logout,
-      file: () => $$file4,
+      file: () => $$file5,
       prerender: () => false,
-      url: () => $$url4
+      url: () => $$url5
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Logout = createComponent(async ($$result, $$props, $$slots) => {
@@ -5351,38 +5440,38 @@ var init_logout_BXWDmZiz = __esm({
         }
       });
     }, "/src/pages/admin/logout.astro", void 0);
-    $$file4 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/logout.astro";
-    $$url4 = "/admin/logout/";
-    page5 = () => logout_exports;
+    $$file5 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/logout.astro";
+    $$url5 = "/admin/logout/";
+    page6 = () => logout_exports;
   }
 });
 
-// dist/server/chunks/index_CM2-mWSX.mjs
-var index_CM2_mWSX_exports = {};
-__export(index_CM2_mWSX_exports, {
-  page: () => page6
+// dist/server/chunks/index_Cv1bQIuH.mjs
+var index_Cv1bQIuH_exports = {};
+__export(index_Cv1bQIuH_exports, {
+  page: () => page7
 });
-var paginas_exports, $$Index2, $$file5, $$url5, page6;
-var init_index_CM2_mWSX = __esm({
-  "dist/server/chunks/index_CM2-mWSX.mjs"() {
+var paginas_exports, $$Index3, $$file6, $$url6, page7;
+var init_index_Cv1bQIuH = __esm({
+  "dist/server/chunks/index_Cv1bQIuH.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     paginas_exports = /* @__PURE__ */ __exportAll({
-      default: () => $$Index2,
-      file: () => $$file5,
+      default: () => $$Index3,
+      file: () => $$file6,
       prerender: () => false,
-      url: () => $$url5
+      url: () => $$url6
     });
     createAstro("https://sosaltoaraguaia.com.br");
-    $$Index2 = createComponent(async ($$result, $$props, $$slots) => {
+    $$Index3 = createComponent(async ($$result, $$props, $$slots) => {
       const Astro = $$result.createAstro($$props, $$slots);
-      Astro.self = $$Index2;
+      Astro.self = $$Index3;
       const user = await requireUser(Astro.request);
       if (!user) return Astro.redirect("/admin/login/");
       if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect("/admin/trocar-senha/");
@@ -5410,9 +5499,9 @@ var init_index_CM2_mWSX = __esm({
         "user": user
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<h1>Páginas</h1>${error3 && renderTemplate`<p class="err">${error3}</p>`}<div class="card"><h3>${editing ? "Editar p\xE1gina" : "Nova p\xE1gina"}</h3><form method="post"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}>${editing && renderTemplate`<input type="hidden" name="id"${addAttribute(editing.id, "value")}>`}<div class="row"><label>Título<input name="title" required${addAttribute(editing?.title ?? "", "value")}></label><label>Slug<input name="slug"${addAttribute(editing?.slug ?? "", "value")}></label></div><label>Texto (rich text)<textarea class="rich" name="body_html">${editing?.body_html ?? ""}</textarea></label><div class="row"><label>SEO título<input name="seo_title"${addAttribute(editing?.seo_title ?? "", "value")}></label><label>Status<select name="status"><option value="published"${addAttribute(editing?.status !== "draft", "selected")}>Publicada</option><option value="draft"${addAttribute(editing?.status === "draft", "selected")}>Rascunho</option></select></label></div><label>SEO descrição<input name="seo_description"${addAttribute(editing?.seo_description ?? "", "value")}></label><p><button class="btn">Salvar página</button></p></form></div><div class="card"><table><tr><th>Título</th><th>Endereço</th><th>Status</th><th></th></tr>${pages.map((p) => renderTemplate`<tr><td>${p.title}</td><td>/${p.slug}/</td><td>${p.status}</td><td><a${addAttribute(`/admin/paginas/?edit=${p.id}`, "href")}>Editar</a><form method="post" style="display:inline" onsubmit="return confirm('Excluir página?')"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><input type="hidden" name="id"${addAttribute(p.id, "value")}><button class="btn dark" name="_action" value="delete">Excluir</button></form></td></tr>`)}</table></div>` })}`;
     }, "/src/pages/admin/paginas/index.astro", void 0);
-    $$file5 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/paginas/index.astro";
-    $$url5 = "/admin/paginas/";
-    page6 = () => paginas_exports;
+    $$file6 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/paginas/index.astro";
+    $$url6 = "/admin/paginas/";
+    page7 = () => paginas_exports;
   }
 });
 
@@ -5494,28 +5583,28 @@ var init_postSave_CaX_4kMn = __esm({
   }
 });
 
-// dist/server/chunks/new_YlHVdvuK.mjs
-var new_YlHVdvuK_exports = {};
-__export(new_YlHVdvuK_exports, {
-  page: () => page7
+// dist/server/chunks/new_8gYv7O2a.mjs
+var new_8gYv7O2a_exports = {};
+__export(new_8gYv7O2a_exports, {
+  page: () => page8
 });
-var new_exports, $$New, $$file6, $$url6, page7;
-var init_new_YlHVdvuK = __esm({
-  "dist/server/chunks/new_YlHVdvuK.mjs"() {
+var new_exports, $$New, $$file7, $$url7, page8;
+var init_new_8gYv7O2a = __esm({
+  "dist/server/chunks/new_8gYv7O2a.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_postSave_CaX_4kMn();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     new_exports = /* @__PURE__ */ __exportAll({
       default: () => $$New,
-      file: () => $$file6,
+      file: () => $$file7,
       prerender: () => false,
-      url: () => $$url6
+      url: () => $$url7
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$New = createComponent(async ($$result, $$props, $$slots) => {
@@ -5547,34 +5636,34 @@ var init_new_YlHVdvuK = __esm({
         "error": error3
       })}` })}`;
     }, "/src/pages/admin/posts/new.astro", void 0);
-    $$file6 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/posts/new.astro";
-    $$url6 = "/admin/posts/new/";
-    page7 = () => new_exports;
+    $$file7 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/posts/new.astro";
+    $$url7 = "/admin/posts/new/";
+    page8 = () => new_exports;
   }
 });
 
-// dist/server/chunks/_id__DfcdyIa5.mjs
-var id_DfcdyIa5_exports = {};
-__export(id_DfcdyIa5_exports, {
-  page: () => page8
+// dist/server/chunks/_id__CZI8xjMN.mjs
+var id_CZI8xjMN_exports = {};
+__export(id_CZI8xjMN_exports, {
+  page: () => page9
 });
-var _id__exports, $$Id, $$file7, $$url7, page8;
-var init_id_DfcdyIa5 = __esm({
-  "dist/server/chunks/_id__DfcdyIa5.mjs"() {
+var _id__exports, $$Id, $$file8, $$url8, page9;
+var init_id_CZI8xjMN = __esm({
+  "dist/server/chunks/_id__CZI8xjMN.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_postSave_CaX_4kMn();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     _id__exports = /* @__PURE__ */ __exportAll({
       default: () => $$Id,
-      file: () => $$file7,
+      file: () => $$file8,
       prerender: () => false,
-      url: () => $$url7
+      url: () => $$url8
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Id = createComponent(async ($$result, $$props, $$slots) => {
@@ -5616,33 +5705,33 @@ var init_id_DfcdyIa5 = __esm({
         "error": error3
       })}<div class="card"><h3>Excluir</h3><form method="post" onsubmit="return confirm('Excluir esta matéria definitivamente?')"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><input type="hidden" name="_action" value="delete"><button class="btn dark" type="submit">Excluir matéria</button></form></div>` })}`;
     }, "/src/pages/admin/posts/[id].astro", void 0);
-    $$file7 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/posts/[id].astro";
-    $$url7 = "/admin/posts/[id]/";
-    page8 = () => _id__exports;
+    $$file8 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/posts/[id].astro";
+    $$url8 = "/admin/posts/[id]/";
+    page9 = () => _id__exports;
   }
 });
 
-// dist/server/chunks/setup_CKM7aLKh.mjs
-var setup_CKM7aLKh_exports = {};
-__export(setup_CKM7aLKh_exports, {
-  page: () => page9
+// dist/server/chunks/setup_DUcKL-hg.mjs
+var setup_DUcKL_hg_exports = {};
+__export(setup_DUcKL_hg_exports, {
+  page: () => page10
 });
-var setup_exports, $$Setup, $$file8, $$url8, page9;
-var init_setup_CKM7aLKh = __esm({
-  "dist/server/chunks/setup_CKM7aLKh.mjs"() {
+var setup_exports, $$Setup, $$file9, $$url9, page10;
+var init_setup_DUcKL_hg = __esm({
+  "dist/server/chunks/setup_DUcKL-hg.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     setup_exports = /* @__PURE__ */ __exportAll({
       default: () => $$Setup,
-      file: () => $$file8,
+      file: () => $$file9,
       prerender: () => false,
-      url: () => $$url8
+      url: () => $$url9
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Setup = createComponent(async ($$result, $$props, $$slots) => {
@@ -5666,38 +5755,38 @@ var init_setup_CKM7aLKh = __esm({
       }
       return renderTemplate`${renderComponent($$result, "AdminLayout", $$AdminLayout, { "title": "Primeiro admin" }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<div class="card" style="max-width:520px;margin:2rem auto"><h1>Criar o super administrador geral</h1><p class="hint">Exige o token guardado no secret <code>ADMIN_SETUP_TOKEN</code> do Pages (fora do código). Depois de criar, remova ou rotacione o secret. A senha nunca passa pelo chat.</p>${error3 && renderTemplate`<p class="err">${error3}</p>`}${done ? renderTemplate`<p class="ok">Admin criado. <a href="/admin/login/">Entrar no painel</a></p>` : renderTemplate`<form method="post"><label>Token de setup<input name="token" type="password" required autocomplete="off"></label><label>Nome<input name="name" required></label><label>E-mail (login)<input name="email" type="email" required></label><label>Senha (mín. 8)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><p><button class="btn" type="submit">Criar admin</button></p></form>`}</div>` })}`;
     }, "/src/pages/admin/setup.astro", void 0);
-    $$file8 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/setup.astro";
-    $$url8 = "/admin/setup/";
-    page9 = () => setup_exports;
+    $$file9 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/setup.astro";
+    $$url9 = "/admin/setup/";
+    page10 = () => setup_exports;
   }
 });
 
-// dist/server/chunks/index_BS3xB1iG.mjs
-var index_BS3xB1iG_exports = {};
-__export(index_BS3xB1iG_exports, {
-  page: () => page10
+// dist/server/chunks/index_C7_kOXsX.mjs
+var index_C7_kOXsX_exports = {};
+__export(index_C7_kOXsX_exports, {
+  page: () => page11
 });
-var trocar_senha_exports, $$Index3, $$file9, $$url9, page10;
-var init_index_BS3xB1iG = __esm({
-  "dist/server/chunks/index_BS3xB1iG.mjs"() {
+var trocar_senha_exports, $$Index4, $$file10, $$url10, page11;
+var init_index_C7_kOXsX = __esm({
+  "dist/server/chunks/index_C7_kOXsX.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     trocar_senha_exports = /* @__PURE__ */ __exportAll({
-      default: () => $$Index3,
-      file: () => $$file9,
+      default: () => $$Index4,
+      file: () => $$file10,
       prerender: () => false,
-      url: () => $$url9
+      url: () => $$url10
     });
     createAstro("https://sosaltoaraguaia.com.br");
-    $$Index3 = createComponent(async ($$result, $$props, $$slots) => {
+    $$Index4 = createComponent(async ($$result, $$props, $$slots) => {
       const Astro = $$result.createAstro($$props, $$slots);
-      Astro.self = $$Index3;
+      Astro.self = $$Index4;
       const user = await requireUser(Astro.request);
       if (!user) return Astro.redirect("/admin/login/");
       let error3 = "";
@@ -5723,38 +5812,38 @@ var init_index_BS3xB1iG = __esm({
         "user": user
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<div class="card" style="max-width:480px;margin:2rem auto"><h1>${user.must_change_password ? "Primeiro acesso: crie sua senha" : "Trocar senha"}</h1><p class="hint">A senha inicial foi definida pelo administrador. Agora defina a sua, própria.</p>${error3 && renderTemplate`<p class="err">${error3}</p>`}<form method="post"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><label>Senha atual / inicial<input name="current" type="password" required autocomplete="current-password"></label><label>Nova senha<input name="next" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nova senha<input name="confirm" type="password" required autocomplete="new-password"></label><p><button class="btn">Salvar minha senha</button></p></form></div>` })}`;
     }, "/src/pages/admin/trocar-senha/index.astro", void 0);
-    $$file9 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/trocar-senha/index.astro";
-    $$url9 = "/admin/trocar-senha/";
-    page10 = () => trocar_senha_exports;
+    $$file10 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/trocar-senha/index.astro";
+    $$url10 = "/admin/trocar-senha/";
+    page11 = () => trocar_senha_exports;
   }
 });
 
-// dist/server/chunks/index_COkjeD8P.mjs
-var index_COkjeD8P_exports = {};
-__export(index_COkjeD8P_exports, {
-  page: () => page11
+// dist/server/chunks/index_Dgc8EYxU.mjs
+var index_Dgc8EYxU_exports = {};
+__export(index_Dgc8EYxU_exports, {
+  page: () => page12
 });
-var usuarios_exports, $$Index4, $$file10, $$url10, page11;
-var init_index_COkjeD8P = __esm({
-  "dist/server/chunks/index_COkjeD8P.mjs"() {
+var usuarios_exports, $$Index5, $$file11, $$url11, page12;
+var init_index_Dgc8EYxU = __esm({
+  "dist/server/chunks/index_Dgc8EYxU.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     usuarios_exports = /* @__PURE__ */ __exportAll({
-      default: () => $$Index4,
-      file: () => $$file10,
+      default: () => $$Index5,
+      file: () => $$file11,
       prerender: () => false,
-      url: () => $$url10
+      url: () => $$url11
     });
     createAstro("https://sosaltoaraguaia.com.br");
-    $$Index4 = createComponent(async ($$result, $$props, $$slots) => {
+    $$Index5 = createComponent(async ($$result, $$props, $$slots) => {
       const Astro = $$result.createAstro($$props, $$slots);
-      Astro.self = $$Index4;
+      Astro.self = $$Index5;
       const user = await requireUser(Astro.request);
       if (!user) return Astro.redirect("/admin/login/");
       if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect("/admin/trocar-senha/");
@@ -5830,38 +5919,38 @@ No primeiro acesso o sistema pede para voc\xEA criar sua pr\xF3pria senha.`;
         "user": user
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<h1>Usuários, papéis e permissões</h1><p class="hint">Você é o <b>super administrador geral</b>: decide o que cada um vê, edita e exclui, por módulo. Só super admin concede módulos/papéis e mexe em outro super admin. Ninguém exclui a si mesmo nem o último super admin.</p>${error3 && renderTemplate`<p class="err">${error3}</p>`}${summary && renderTemplate`<div class="card"><h3>Resumo pronto para copiar e enviar (WhatsApp)</h3><textarea id="summary" readonly style="min-height:130px">${summary}</textarea><p><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('summary').value)">Copiar resumo</button></p><p class="hint">Mostrado uma vez. A senha inicial força troca no primeiro acesso.</p></div>`}<div class="card"><h3>Novo usuário</h3><form method="post"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><div class="row"><label>Nome<input name="name" required></label><label>E-mail (login)<input name="email" type="email" required></label></div><div class="row"><label>Senha inicial/temporária (vazio = gerar)<input name="password" type="text" minlength="8"></label><label>Papel<select name="role"><option value="editor">Editor</option><option value="admin">Administrador</option><option value="super_admin">Super administrador</option></select></label></div><h4>Permissões por módulo</h4><table><tr><th>Módulo</th><th>Ver</th><th>Editar</th><th>Excluir</th></tr>${MODULES.map((m) => renderTemplate`<tr><td>${m.label}</td><td><input type="checkbox"${addAttribute(`perm_${m.key}_view`, "name")} checked style="width:auto"></td><td><input type="checkbox"${addAttribute(`perm_${m.key}_edit`, "name")} checked style="width:auto"></td><td><input type="checkbox"${addAttribute(`perm_${m.key}_delete`, "name")} style="width:auto"></td></tr>`)}</table><p><button class="btn">Criar usuário</button></p></form></div>${users.map((u) => renderTemplate`<div class="card"><form method="post"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><input type="hidden" name="id"${addAttribute(u.id, "value")}><div class="row"><label>Nome<input name="name"${addAttribute(u.name, "value")}></label><label>E-mail (login)<input name="email"${addAttribute(u.email, "value")}></label></div><div class="row"><label>Papel<select name="role"><option value="editor"${addAttribute(u.role === "editor", "selected")}>Editor</option><option value="admin"${addAttribute(u.role === "admin", "selected")}>Administrador</option><option value="super_admin"${addAttribute(u.role === "super_admin", "selected")}>Super administrador</option></select></label><label><input type="checkbox" name="active"${addAttribute(!!u.active, "checked")} style="width:auto"> Acesso ativo${u.must_change_password ? " \xB7 aguardando primeiro acesso/troca de senha" : ""} · último login: ${u.last_login_at || "nunca"}</label></div><table><tr><th>Módulo</th><th>Ver</th><th>Editar</th><th>Excluir</th></tr>${MODULES.map((m) => renderTemplate`<tr><td>${m.label}</td><td><input type="checkbox"${addAttribute(`perm_${m.key}_view`, "name")}${addAttribute(permOf(u, m.key, "view"), "checked")} style="width:auto"></td><td><input type="checkbox"${addAttribute(`perm_${m.key}_edit`, "name")}${addAttribute(permOf(u, m.key, "edit"), "checked")} style="width:auto"></td><td><input type="checkbox"${addAttribute(`perm_${m.key}_delete`, "name")}${addAttribute(permOf(u, m.key, "delete"), "checked")} style="width:auto"></td></tr>`)}</table><div class="actions"><button class="btn" name="_action" value="update">Salvar</button><button class="btn dark" name="_action" value="delete" onclick="return confirm('Excluir este usuário definitivamente?')">Excluir usuário</button></div></form><form method="post" style="margin-top:1rem"><input type="hidden" name="_csrf"${addAttribute(user.csrf_token, "value")}><input type="hidden" name="id"${addAttribute(u.id, "value")}><label>Resetar senha inicial (vazio = gerar)<input name="password" type="text" minlength="8"></label><button class="btn ghost" name="_action" value="reset">Resetar senha e gerar resumo</button></form></div>`)}` })}`;
     }, "/src/pages/admin/usuarios/index.astro", void 0);
-    $$file10 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/usuarios/index.astro";
-    $$url10 = "/admin/usuarios/";
-    page11 = () => usuarios_exports;
+    $$file11 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/usuarios/index.astro";
+    $$url11 = "/admin/usuarios/";
+    page12 = () => usuarios_exports;
   }
 });
 
-// dist/server/chunks/index_DFTy4vUU.mjs
-var index_DFTy4vUU_exports = {};
-__export(index_DFTy4vUU_exports, {
-  page: () => page12
+// dist/server/chunks/index_DXi0Re2U.mjs
+var index_DXi0Re2U_exports = {};
+__export(index_DXi0Re2U_exports, {
+  page: () => page13
 });
-var admin_exports, $$Index5, $$file11, $$url11, page12;
-var init_index_DFTy4vUU = __esm({
-  "dist/server/chunks/index_DFTy4vUU.mjs"() {
+var admin_exports, $$Index6, $$file12, $$url12, page13;
+var init_index_DXi0Re2U = __esm({
+  "dist/server/chunks/index_DXi0Re2U.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
-    init_AdminLayout_CXZ_OBzR();
+    init_AdminLayout_COnStrNg();
     init_db_eeLYNOGp();
-    init_auth_Ch6DwnYr();
+    init_auth_DS0Vbp2();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     admin_exports = /* @__PURE__ */ __exportAll({
-      default: () => $$Index5,
-      file: () => $$file11,
+      default: () => $$Index6,
+      file: () => $$file12,
       prerender: () => false,
-      url: () => $$url11
+      url: () => $$url12
     });
     createAstro("https://sosaltoaraguaia.com.br");
-    $$Index5 = createComponent(async ($$result, $$props, $$slots) => {
+    $$Index6 = createComponent(async ($$result, $$props, $$slots) => {
       const Astro = $$result.createAstro($$props, $$slots);
-      Astro.self = $$Index5;
+      Astro.self = $$Index6;
       const user = await requireUser(Astro.request);
       if (!user) return Astro.redirect("/admin/login/");
       if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect("/admin/trocar-senha/");
@@ -5875,16 +5964,16 @@ var init_index_DFTy4vUU = __esm({
         "user": user
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<h1>Matérias</h1><div class="actions"><a class="btn" href="/admin/posts/new/">Nova matéria</a><form method="get" style="display:flex;gap:.5rem"><input name="q"${addAttribute(q, "value")} placeholder="Buscar…"><button class="btn ghost">Buscar</button></form></div><div class="card" style="margin-top:1rem"><table><tr><th>Capa</th><th>Título</th><th>Editoria</th><th>Status</th><th>Destaque</th><th>Data</th><th></th></tr>${posts.map((p) => renderTemplate`<tr><td>${(p.cover_url || p.youtube_id) && renderTemplate`<img class="thumb"${addAttribute(p.cover_url || `https://i.ytimg.com/vi/${p.youtube_id}/hqdefault.jpg`, "src")} alt="">`}</td><td><b>${p.title}</b><br><span class="hint">/${p.slug}/</span></td><td>${p.cat}</td><td>${p.status}</td><td>${p.destaque ? `Sim (${p.destaque_order})` : "N\xE3o"}</td><td>${String(p.published_at || "").slice(0, 10)}</td><td><a${addAttribute(`/admin/posts/${p.id}/`, "href")}>Editar</a></td></tr>`)}</table>${posts.length === 0 && renderTemplate`<p class="hint">Nenhuma matéria no banco ainda.</p>`}</div>` })}`;
     }, "/src/pages/admin/index.astro", void 0);
-    $$file11 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/index.astro";
-    $$url11 = "/admin/";
-    page12 = () => admin_exports;
+    $$file12 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/admin/index.astro";
+    $$url12 = "/admin/";
+    page13 = () => admin_exports;
   }
 });
 
 // dist/server/chunks/search_CLrNKOMm.mjs
 var search_CLrNKOMm_exports = {};
 __export(search_CLrNKOMm_exports, {
-  page: () => page13
+  page: () => page14
 });
 async function GET2({ url }) {
   const q = url.searchParams.get("q") || "";
@@ -5902,7 +5991,7 @@ async function GET2({ url }) {
     thumb: coverOf(p) || ""
   })));
 }
-var search_exports, page13;
+var search_exports, page14;
 var init_search_CLrNKOMm = __esm({
   "dist/server/chunks/search_CLrNKOMm.mjs"() {
     init_rolldown_runtime_DXqygftL();
@@ -5913,7 +6002,7 @@ var init_search_CLrNKOMm = __esm({
       GET: () => GET2,
       prerender: () => false
     });
-    page13 = () => search_exports;
+    page14 = () => search_exports;
   }
 });
 
@@ -6014,9 +6103,9 @@ var init_PostCard_BWEGazab = __esm({
 // dist/server/chunks/_slug__CfEwZKZD.mjs
 var slug_CfEwZKZD_exports = {};
 __export(slug_CfEwZKZD_exports, {
-  page: () => page14
+  page: () => page15
 });
-var _slug__exports, $$Slug, $$file12, $$url12, page14;
+var _slug__exports, $$Slug, $$file13, $$url13, page15;
 var init_slug_CfEwZKZD = __esm({
   "dist/server/chunks/_slug__CfEwZKZD.mjs"() {
     init_rolldown_runtime_DXqygftL();
@@ -6028,9 +6117,9 @@ var init_slug_CfEwZKZD = __esm({
     globalThis.process.env ??= {};
     _slug__exports = /* @__PURE__ */ __exportAll({
       default: () => $$Slug,
-      file: () => $$file12,
+      file: () => $$file13,
       prerender: () => false,
-      url: () => $$url12
+      url: () => $$url13
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Slug = createComponent(async ($$result, $$props, $$slots) => {
@@ -6039,12 +6128,12 @@ var init_slug_CfEwZKZD = __esm({
       const slug = Astro.params.slug;
       const category = (await listCategories()).find((c) => c.slug === slug);
       if (!category) return new Response("Editoria n\xE3o encontrada", { status: 404 });
-      const page19 = Math.max(1, Number(Astro.url.searchParams.get("pagina")) || 1);
+      const page20 = Math.max(1, Number(Astro.url.searchParams.get("pagina")) || 1);
       const perPage = 12;
       const { posts, total } = await listPosts({
         categorySlug: slug,
         limit: perPage,
-        offset: (page19 - 1) * perPage
+        offset: (page20 - 1) * perPage
       });
       const pages = Math.max(1, Math.ceil(total / perPage));
       return renderTemplate`${renderComponent($$result, "Layout", $$Layout, {
@@ -6053,18 +6142,18 @@ var init_slug_CfEwZKZD = __esm({
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<div class="wrap"><section class="block"><p class="eyebrow" data-reveal>Editoria</p><div class="sec-head" data-reveal><h2 style="font-size:2.4rem">${category.name}</h2><span class="count">${category.count} publicações no acervo · /cat/${slug}/</span></div>${posts.length > 0 ? renderTemplate`<div class="grid">${posts.map((p, i2) => renderTemplate`${renderComponent($$result2, "PostCard", $$PostCard, {
         "post": p,
         "delay": i2 * 0.06
-      })}`)}</div>` : renderTemplate`<div class="preview-note" data-reveal>As matérias desta editoria entram na importação completa do WordPress.</div>`}${pages > 1 && renderTemplate`<nav class="actions" style="margin-top:1.5rem;display:flex;gap:.6rem">${page19 > 1 && renderTemplate`<a${addAttribute(`/cat/${slug}/?pagina=${page19 - 1}`, "href")}>← Anterior</a>`}<span>Página ${page19} de ${pages}</span>${page19 < pages && renderTemplate`<a${addAttribute(`/cat/${slug}/?pagina=${page19 + 1}`, "href")}>Próxima →</a>`}</nav>`}</section></div>` })}`;
+      })}`)}</div>` : renderTemplate`<div class="preview-note" data-reveal>As matérias desta editoria entram na importação completa do WordPress.</div>`}${pages > 1 && renderTemplate`<nav class="actions" style="margin-top:1.5rem;display:flex;gap:.6rem">${page20 > 1 && renderTemplate`<a${addAttribute(`/cat/${slug}/?pagina=${page20 - 1}`, "href")}>← Anterior</a>`}<span>Página ${page20} de ${pages}</span>${page20 < pages && renderTemplate`<a${addAttribute(`/cat/${slug}/?pagina=${page20 + 1}`, "href")}>Próxima →</a>`}</nav>`}</section></div>` })}`;
     }, "/src/pages/cat/[slug].astro", void 0);
-    $$file12 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/cat/[slug].astro";
-    $$url12 = "/cat/[slug]/";
-    page14 = () => _slug__exports;
+    $$file13 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/cat/[slug].astro";
+    $$url13 = "/cat/[slug]/";
+    page15 = () => _slug__exports;
   }
 });
 
 // dist/server/chunks/_.._CX4hpxCo.mjs
 var CX4hpxCo_exports = {};
 __export(CX4hpxCo_exports, {
-  page: () => page15
+  page: () => page16
 });
 async function GET3({ params }) {
   const env3 = await getEnv();
@@ -6076,7 +6165,7 @@ async function GET3({ params }) {
     "Cache-Control": "public, max-age=86400"
   } });
 }
-var ____key__exports, page15;
+var ____key__exports, page16;
 var init_CX4hpxCo = __esm({
   "dist/server/chunks/_.._CX4hpxCo.mjs"() {
     init_rolldown_runtime_DXqygftL();
@@ -6087,14 +6176,14 @@ var init_CX4hpxCo = __esm({
       GET: () => GET3,
       prerender: () => false
     });
-    page15 = () => ____key__exports;
+    page16 = () => ____key__exports;
   }
 });
 
 // dist/server/chunks/_filename__D2w6afxO.mjs
 var filename_D2w6afxO_exports = {};
 __export(filename_D2w6afxO_exports, {
-  page: () => page16
+  page: () => page17
 });
 async function GET4({ params }) {
   const db = await getDb();
@@ -6106,7 +6195,7 @@ async function GET4({ params }) {
     "Cache-Control": "public, max-age=86400"
   } });
 }
-var _filename__exports, page16;
+var _filename__exports, page17;
 var init_filename_D2w6afxO = __esm({
   "dist/server/chunks/_filename__D2w6afxO.mjs"() {
     init_rolldown_runtime_DXqygftL();
@@ -6117,16 +6206,16 @@ var init_filename_D2w6afxO = __esm({
       GET: () => GET4,
       prerender: () => false
     });
-    page16 = () => _filename__exports;
+    page17 = () => _filename__exports;
   }
 });
 
 // dist/server/chunks/_slug__-_p9edrl.mjs
 var slug_p9edrl_exports = {};
 __export(slug_p9edrl_exports, {
-  page: () => page17
+  page: () => page18
 });
-var _slug__exports2, $$Slug2, $$file13, $$url13, page17;
+var _slug__exports2, $$Slug2, $$file14, $$url14, page18;
 var init_slug_p9edrl = __esm({
   "dist/server/chunks/_slug__-_p9edrl.mjs"() {
     init_rolldown_runtime_DXqygftL();
@@ -6138,9 +6227,9 @@ var init_slug_p9edrl = __esm({
     globalThis.process.env ??= {};
     _slug__exports2 = /* @__PURE__ */ __exportAll({
       default: () => $$Slug2,
-      file: () => $$file13,
+      file: () => $$file14,
       prerender: () => false,
-      url: () => $$url13
+      url: () => $$url14
     });
     createAstro("https://sosaltoaraguaia.com.br");
     $$Slug2 = createComponent(async ($$result, $$props, $$slots) => {
@@ -6148,11 +6237,11 @@ var init_slug_p9edrl = __esm({
       Astro.self = $$Slug2;
       const slug = Astro.params.slug;
       const post = await getPost(slug);
-      const page19 = post ? null : await getPage(slug);
-      if (!post && !page19) return new Response("N\xE3o encontrado", { status: 404 });
+      const page20 = post ? null : await getPage(slug);
+      if (!post && !page20) return new Response("N\xE3o encontrado", { status: 404 });
       const related = post ? (await listPosts({ limit: 12 })).posts.filter((p) => p.slug !== slug).slice(0, 3) : [];
       const cover = post ? coverOf(post) : void 0;
-      const bodyHtml = post?.bodyHtml ? renderBody(post.bodyHtml) : page19 ? renderBody(page19.body_html) : "";
+      const bodyHtml = post?.bodyHtml ? renderBody(post.bodyHtml) : page20 ? renderBody(page20.body_html) : "";
       return renderTemplate`${post ? renderTemplate`${renderComponent($$result, "Layout", $$Layout, {
         "title": post.seoTitle || `${post.title} | SOS Alto Araguaia`,
         "description": post.seoDescription || post.excerpt,
@@ -6161,24 +6250,24 @@ var init_slug_p9edrl = __esm({
         "post": p,
         "delay": i2 * 0.06
       })}`)}</div></article>` })}` : renderTemplate`${renderComponent($$result, "Layout", $$Layout, {
-        "title": page19.seo_title || `${page19.title} | SOS Alto Araguaia`,
-        "description": page19.seo_description
-      }, { "default": ($$result2) => renderTemplate`<article class="article"><h1 data-reveal>${page19.title}</h1><div class="prose" data-reveal>${unescapeHTML(bodyHtml)}</div></article>` })}`}`;
+        "title": page20.seo_title || `${page20.title} | SOS Alto Araguaia`,
+        "description": page20.seo_description
+      }, { "default": ($$result2) => renderTemplate`<article class="article"><h1 data-reveal>${page20.title}</h1><div class="prose" data-reveal>${unescapeHTML(bodyHtml)}</div></article>` })}`}`;
     }, "/src/pages/[slug].astro", void 0);
-    $$file13 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/[slug].astro";
-    $$url13 = "/[slug]/";
-    page17 = () => _slug__exports2;
+    $$file14 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/[slug].astro";
+    $$url14 = "/[slug]/";
+    page18 = () => _slug__exports2;
   }
 });
 
-// dist/server/chunks/index_Da27yoxp.mjs
-var index_Da27yoxp_exports = {};
-__export(index_Da27yoxp_exports, {
-  page: () => page18
+// dist/server/chunks/index_CNPMcbmV.mjs
+var index_CNPMcbmV_exports = {};
+__export(index_CNPMcbmV_exports, {
+  page: () => page19
 });
-var $$HeroSlider, $$GestaoLightbox, pages_exports, $$Index6, $$file14, page18;
-var init_index_Da27yoxp = __esm({
-  "dist/server/chunks/index_Da27yoxp.mjs"() {
+var $$HeroSlider, $$GestaoLightbox, pages_exports, $$Index7, $$file15, page19;
+var init_index_CNPMcbmV = __esm({
+  "dist/server/chunks/index_CNPMcbmV.mjs"() {
     init_rolldown_runtime_DXqygftL();
     init_compiler_Deu7_a5X();
     init_astro_component_BSqb3B1p();
@@ -6199,12 +6288,12 @@ var init_index_Da27yoxp = __esm({
       return renderTemplate`${maybeRenderHead($$result)}<div class="lightbox" data-lightbox-root hidden role="dialog" aria-modal="true" aria-label="Foto completa da gestão" data-astro-cid-7p3oolpr><button class="lb-close" type="button" data-lb-close aria-label="Fechar" data-astro-cid-7p3oolpr>✕</button><button class="lb-arrow prev" type="button" data-lb-prev aria-label="Foto anterior" data-astro-cid-7p3oolpr><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-7p3oolpr><path d="M15 18l-6-6 6-6" data-astro-cid-7p3oolpr></path></svg></button><figure class="lb-stage" data-astro-cid-7p3oolpr><img data-lb-img alt="" data-astro-cid-7p3oolpr><figcaption data-astro-cid-7p3oolpr><span data-lb-caption data-astro-cid-7p3oolpr></span><span class="lb-counter" data-lb-counter data-astro-cid-7p3oolpr></span></figcaption></figure><button class="lb-arrow next" type="button" data-lb-next aria-label="Próxima foto" data-astro-cid-7p3oolpr><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-7p3oolpr><path d="M9 6l6 6-6 6" data-astro-cid-7p3oolpr></path></svg></button></div>${renderScript($$result, "/src/components/GestaoLightbox.astro?astro&type=script&index=0&lang.ts")}`;
     }, "/src/components/GestaoLightbox.astro", void 0);
     pages_exports = /* @__PURE__ */ __exportAll({
-      default: () => $$Index6,
-      file: () => $$file14,
+      default: () => $$Index7,
+      file: () => $$file15,
       prerender: () => false,
       url: () => ""
     });
-    $$Index6 = createComponent(async ($$result, $$props, $$slots) => {
+    $$Index7 = createComponent(async ($$result, $$props, $$slots) => {
       const [hero, dest, mat, den, aud, vid] = await Promise.all([
         listPosts({
           destaque: true,
@@ -6237,19 +6326,59 @@ var init_index_Da27yoxp = __esm({
       const denuncias2 = den.posts;
       const audios2 = aud.posts;
       const videos2 = vid.posts;
+      let dbBanners = [];
+      try {
+        const db = await getDb();
+        if (db) dbBanners = (await db.prepare("SELECT * FROM banners WHERE active=1 ORDER BY position,sort_order,id").all()).results;
+      } catch {
+      }
+      const camp = dbBanners.filter((b) => b.position === "campanha");
+      const inst = dbBanners.filter((b) => b.position === "institucional");
+      const rodape = dbBanners.find((b) => b.position === "rodape");
+      const gest = dbBanners.filter((b) => b.position === "gestao");
+      const bannerList = inst.length ? inst.map((b) => ({
+        name: b.title,
+        img: b.image_url,
+        href: b.link_url
+      })) : banners;
+      const gestaoList = gest.length ? [{
+        periodo: "Gest\xE3o 2017/2020",
+        subtitulo: "A\xE7\xF5es e manobras que preocupam",
+        prefeitoImg: gest.find((b) => b.key === "gestao2017-prefeito")?.image_url || gestoes[0].prefeitoImg,
+        imagens: gest.filter((b) => b.key.startsWith("gestao2017-") && b.key !== "gestao2017-prefeito").map((b) => b.image_url)
+      }, {
+        periodo: "Gest\xE3o 2013/2016",
+        subtitulo: "Marcada por incoer\xEAncias e abusos",
+        prefeitoImg: gest.find((b) => b.key === "gestao2013-prefeito")?.image_url || gestoes[1].prefeitoImg,
+        imagens: gest.filter((b) => b.key.startsWith("gestao2013-") && b.key !== "gestao2013-prefeito").map((b) => b.image_url)
+      }] : gestoes;
+      const campMain = camp.filter((b) => !b.key.startsWith("ultima-pedra") && b.key !== "viciotemcura");
+      const up = camp.find((b) => b.key === "ultima-pedra");
+      const upYt = camp.find((b) => b.key === "ultima-pedra-youtube");
+      const upCura = camp.find((b) => b.key === "viciotemcura");
       return renderTemplate`${renderComponent($$result, "Layout", $$Layout, {
         "title": "SOS Alto Araguaia \u2014 fiscaliza\xE7\xE3o cidad\xE3 de Alto Araguaia, MT",
         "active": "capa"
       }, { "default": ($$result2) => renderTemplate`${maybeRenderHead($$result2)}<div class="wrap"><section class="hero"><div data-reveal>${renderComponent($$result2, "HeroSlider", $$HeroSlider, { "slides": heroSlides })}</div></section><section class="block"><div class="sec-head" data-reveal><h2>Destaque</h2><span class="count">as matérias em destaque da capa</span><a class="more" href="/cat/destaque/">Ver editoria →</a></div><div class="grid">${destaques2.map((p, i2) => renderTemplate`${renderComponent($$result2, "PostCard", $$PostCard, {
         "post": p,
         "delay": i2 * 0.06
-      })}`)}</div></section><section class="block"><div class="sec-head" data-reveal><h2>As gestões sob fiscalização</h2><span class="count">os blocos da capa, mantidos</span></div><div class="gestoes-stack">${gestoes.map((g, i2) => renderTemplate`<article class="gestao" data-reveal${addAttribute(`--d:${i2 * 0.1}s`, "style")}><div class="head"><p class="eyebrow">Prefeitura e Câmara</p><h3>${g.periodo}</h3><p class="sub">${g.subtitulo}</p></div><div class="gestao-photos"><figure class="prefeito"><a${addAttribute(g.prefeitoImg, "href")} data-lightbox${addAttribute(`gestao-${i2}`, "data-group")} data-index="0"${addAttribute(`Prefeito \u2014 ${g.periodo}`, "data-caption")} title="Ver foto completa"><img${addAttribute(g.prefeitoImg, "src")}${addAttribute(`Prefeito \u2014 ${g.periodo}`, "alt")} loading="lazy"></a><figcaption>Prefeito</figcaption></figure><div class="vereadores"><p class="vlabel">Vereadores</p>${g.imagens.map((src, j) => renderTemplate`<a${addAttribute(src, "href")} data-lightbox${addAttribute(`gestao-${i2}`, "data-group")}${addAttribute(j + 1, "data-index")}${addAttribute(`Vereadores \u2014 ${g.periodo}`, "data-caption")} title="Ver foto completa dos vereadores"><img${addAttribute(src, "src")}${addAttribute(`Vereadores \u2014 ${g.periodo}`, "alt")} loading="lazy"></a>`)}<p class="vhint">Toque numa foto para abrir e navegar entre as fotos da gestão, completas e sem corte.</p></div></div></article>`)}</div></section><section class="block"><div class="sec-head" data-reveal><h2>Matérias</h2><span class="count">230 publicações no acervo</span><a class="more" href="/cat/materias/">Ver editoria →</a></div><div class="grid">${latest2.slice(0, 3).map((p, i2) => renderTemplate`${renderComponent($$result2, "PostCard", $$PostCard, {
+      })}`)}</div></section><section class="block"><div class="sec-head" data-reveal><h2>As gestões sob fiscalização</h2><span class="count">os blocos da capa, mantidos</span></div><div class="gestoes-stack">${gestaoList.map((g, i2) => renderTemplate`<article class="gestao" data-reveal${addAttribute(`--d:${i2 * 0.1}s`, "style")}><div class="head"><p class="eyebrow">Prefeitura e Câmara</p><h3>${g.periodo}</h3><p class="sub">${g.subtitulo}</p></div><div class="gestao-photos"><figure class="prefeito"><a${addAttribute(g.prefeitoImg, "href")} data-lightbox${addAttribute(`gestao-${i2}`, "data-group")} data-index="0"${addAttribute(`Prefeito \u2014 ${g.periodo}`, "data-caption")} title="Ver foto completa"><img${addAttribute(g.prefeitoImg, "src")}${addAttribute(`Prefeito \u2014 ${g.periodo}`, "alt")} loading="lazy"></a><figcaption>Prefeito</figcaption></figure><div class="vereadores"><p class="vlabel">Vereadores</p>${g.imagens.map((src, j) => renderTemplate`<a${addAttribute(src, "href")} data-lightbox${addAttribute(`gestao-${i2}`, "data-group")}${addAttribute(j + 1, "data-index")}${addAttribute(`Vereadores \u2014 ${g.periodo}`, "data-caption")} title="Ver foto completa dos vereadores"><img${addAttribute(src, "src")}${addAttribute(`Vereadores \u2014 ${g.periodo}`, "alt")} loading="lazy"></a>`)}<p class="vhint">Toque numa foto para abrir e navegar entre as fotos da gestão, completas e sem corte.</p></div></div></article>`)}</div></section><section class="block"><div class="sec-head" data-reveal><h2>Matérias</h2><span class="count">230 publicações no acervo</span><a class="more" href="/cat/materias/">Ver editoria →</a></div><div class="grid">${latest2.slice(0, 3).map((p, i2) => renderTemplate`${renderComponent($$result2, "PostCard", $$PostCard, {
         "post": p,
         "delay": i2 * 0.06
-      })}`)}</div></section><section class="block"><div class="denuncias-audios"><div><div class="sec-head" data-reveal><h2>Denúncias</h2><a class="more" href="/cat/denuncias/">Ver editoria →</a></div>${denuncias2.map((p, i2) => renderTemplate`<article class="denuncia" data-reveal${addAttribute(`--d:${i2 * 0.06}s`, "style")}><span class="num">${String(i2 + 1).padStart(2, "0")}</span><div><div class="meta"><span class="cat">${p.category}</span><span>${fmtDate(p.date)}</span></div><h3><a${addAttribute(`/${p.slug}/`, "href")}>${p.title}</a></h3>${p.excerpt && renderTemplate`<p>${p.excerpt}</p>`}</div></article>`)}<div class="denuncia-callout" data-reveal><h3>Tem uma denúncia?</h3><p>Envie fotos, documentos e áudios pelo WhatsApp do portal. Fiscalização cidadã se faz com prova.</p><a href="https://wa.me/5566996772204?text=Ol%C3%A1%2C%20estou%20vindo%20do%20site%20SOS%20Alto%20Araguaia" target="_blank" rel="noopener">Enviar pelo WhatsApp · (66) 99677-2204</a></div></div><div><div class="sec-head" data-reveal><h2>Áudios</h2><a class="more" href="/cat/audios/">Ver editoria →</a></div><div class="audios-grid">${audios2.map((p, i2) => renderTemplate`<article class="card audio-card" data-reveal${addAttribute(`--d:${i2 * 0.06}s; margin-bottom:1rem`, "style")}><div class="body"><div class="meta"><span class="cat">${p.category}</span><span>${fmtDate(p.date)}</span></div><h3><a${addAttribute(`/${p.slug}/`, "href")}>${p.title}</a></h3><p>${p.excerpt}</p><audio controls preload="none"${addAttribute(p.audio, "src")}></audio></div></article>`)}</div></div></div></section><section class="block"><div class="sec-head" data-reveal><h2>Vídeos</h2><span class="count">19 publicações no acervo</span><a class="more" href="/cat/videos/">Ver editoria →</a></div><div class="grid">${videos2.map((p, i2) => renderTemplate`<article class="card video-card" data-reveal${addAttribute(`--d:${i2 * 0.06}s`, "style")}><a class="thumb"${addAttribute(`/${p.slug}/`, "href")}><img${addAttribute(p.image ?? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`, "src")}${addAttribute(p.title, "alt")} loading="lazy"><span class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"></path></svg></span></span></a><div class="body"><div class="meta"><span class="cat">${p.category}</span><span>${fmtDate(p.date)}</span></div><h3>${p.title}</h3>${p.excerpt && renderTemplate`<p>${p.excerpt}</p>`}</div></article>`)}</div></section><section class="block"><div class="sec-head" data-reveal><h2>Informações e fiscalização</h2><span class="count">os links da capa original, todos mantidos</span></div><nav class="info-links" aria-label="Informações e fiscalização">${infoLinks.map((l, i2) => renderTemplate`<a${addAttribute(l.href, "href")} data-reveal${addAttribute(`--d:${i2 * 0.04}s`, "style")}><span>${l.label}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>`)}</nav></section><section class="block"><div class="sec-head" data-reveal><h2>Campanhas da capa</h2><span class="count">completas, sem corte, como no portal atual</span></div><div class="campaign-stack"><a class="campaign-card reeleja" href="/cat/materias/" data-reveal><img src="/images/banner-nao-reeleja.jpg" alt="Não reeleja ninguém — este é o único jeito democrático de moralizar e dar dignidade à política, à Prefeitura e à Câmara Municipal de Alto Araguaia" loading="lazy"></a><a class="campaign-card wide" href="https://www.altoaraguaiaimoveis.com.br" target="_blank" rel="noopener" data-reveal><img src="/images/banner-imoveis.png" alt="Alto Araguaia Imóveis — vender, alugar, doar, arrendar, emprestar — altoaraguaiaimoveis.com.br" loading="lazy"></a><div class="campaign-card wide ultima-pedra" data-reveal><a class="up-main" href="http://www.viciotemcura.com" target="_blank" rel="noopener" aria-label="A Última Pedra — vícios têm cura — você tem algum familiar que está perdido no mundo dos vícios?"><img src="/images/banner-ultima-pedra-fundo.jpg" alt="A Última Pedra — vícios têm cura. Você tem algum familiar que está perdido no mundo dos vícios? Parabólica canal 30 ou 31" loading="lazy"></a><a class="up-youtube" href="https://www.youtube.com/channel/UCD8ighA1eepLv0Ye7p_NPEg" target="_blank" rel="noopener" aria-label="Canal no YouTube"><img src="/images/banner-youtube.gif" alt="YouTube" loading="lazy"></a><a class="up-cura" href="http://www.viciotemcura.com" target="_blank" rel="noopener" aria-label="Vício tem cura — viciotemcura.com"><img src="/images/banner-viciotemcura.png" alt="Vício tem cura" loading="lazy"></a></div></div></section><section class="block" style="padding-bottom:1rem"><div class="sec-head" data-reveal><h2>Órgãos e movimentos</h2><span class="count">links institucionais da capa, todos mantidos</span></div><div class="banners">${banners.map((b, i2) => renderTemplate`<a class="banner"${addAttribute(b.href, "href")} target="_blank" rel="noopener" data-reveal${addAttribute(`--d:${i2 * 0.04}s`, "style")}><img${addAttribute(b.img, "src")}${addAttribute(b.name, "alt")} loading="lazy"><span>${b.name}</span></a>`)}</div><a class="nao-erreis" href="/cat/materias/" data-reveal><img src="/images/banner-nao-erreis.png" alt="Não erreis: Deus não se deixa escarnecer; porque tudo que o homem semear, isso também ceifará — Gálatas 6:7" loading="lazy"></a><div class="preview-note" data-reveal><strong>Portal em migração:</strong> acervo real de 332 matérias, 22 páginas e ~1.495 arquivos (2014–2019). A importação completa entra com o banco e os uploads do WordPress; o painel de publicação já está ativo em /admin/.</div></section></div>${renderComponent($$result2, "GestaoLightbox", $$GestaoLightbox, {})}` })}`;
+      })}`)}</div></section><section class="block"><div class="denuncias-audios"><div><div class="sec-head" data-reveal><h2>Denúncias</h2><a class="more" href="/cat/denuncias/">Ver editoria →</a></div>${denuncias2.map((p, i2) => renderTemplate`<article class="denuncia" data-reveal${addAttribute(`--d:${i2 * 0.06}s`, "style")}><span class="num">${String(i2 + 1).padStart(2, "0")}</span><div><div class="meta"><span class="cat">${p.category}</span><span>${fmtDate(p.date)}</span></div><h3><a${addAttribute(`/${p.slug}/`, "href")}>${p.title}</a></h3>${p.excerpt && renderTemplate`<p>${p.excerpt}</p>`}</div></article>`)}<div class="denuncia-callout" data-reveal><h3>Tem uma denúncia?</h3><p>Envie fotos, documentos e áudios pelo WhatsApp do portal. Fiscalização cidadã se faz com prova.</p><a href="https://wa.me/5566996772204?text=Ol%C3%A1%2C%20estou%20vindo%20do%20site%20SOS%20Alto%20Araguaia" target="_blank" rel="noopener">Enviar pelo WhatsApp · (66) 99677-2204</a></div></div><div><div class="sec-head" data-reveal><h2>Áudios</h2><a class="more" href="/cat/audios/">Ver editoria →</a></div><div class="audios-grid">${audios2.map((p, i2) => renderTemplate`<article class="card audio-card" data-reveal${addAttribute(`--d:${i2 * 0.06}s; margin-bottom:1rem`, "style")}><div class="body"><div class="meta"><span class="cat">${p.category}</span><span>${fmtDate(p.date)}</span></div><h3><a${addAttribute(`/${p.slug}/`, "href")}>${p.title}</a></h3><p>${p.excerpt}</p><audio controls preload="none"${addAttribute(p.audio, "src")}></audio></div></article>`)}</div></div></div></section><section class="block"><div class="sec-head" data-reveal><h2>Vídeos</h2><span class="count">19 publicações no acervo</span><a class="more" href="/cat/videos/">Ver editoria →</a></div><div class="grid">${videos2.map((p, i2) => renderTemplate`<article class="card video-card" data-reveal${addAttribute(`--d:${i2 * 0.06}s`, "style")}><a class="thumb"${addAttribute(`/${p.slug}/`, "href")}><img${addAttribute(p.image ?? `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`, "src")}${addAttribute(p.title, "alt")} loading="lazy"><span class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"></path></svg></span></span></a><div class="body"><div class="meta"><span class="cat">${p.category}</span><span>${fmtDate(p.date)}</span></div><h3>${p.title}</h3>${p.excerpt && renderTemplate`<p>${p.excerpt}</p>`}</div></article>`)}</div></section><section class="block"><div class="sec-head" data-reveal><h2>Informações e fiscalização</h2><span class="count">os links da capa original, todos mantidos</span></div><nav class="info-links" aria-label="Informações e fiscalização">${infoLinks.map((l, i2) => renderTemplate`<a${addAttribute(l.href, "href")} data-reveal${addAttribute(`--d:${i2 * 0.04}s`, "style")}><span>${l.label}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>`)}</nav></section><section class="block"><div class="sec-head" data-reveal><h2>Campanhas da capa</h2><span class="count">completas, sem corte, como no portal atual</span></div><div class="campaign-stack">${(campMain.length ? campMain : [{
+        key: "nao-reeleja",
+        title: "N\xE3o reeleja ningu\xE9m",
+        image_url: "/images/banner-nao-reeleja.jpg",
+        link_url: "/cat/materias/"
+      }, {
+        key: "imoveis",
+        title: "Alto Araguaia Im\xF3veis",
+        image_url: "/images/banner-imoveis.png",
+        link_url: "https://www.altoaraguaiaimoveis.com.br"
+      }]).map((b) => renderTemplate`<a${addAttribute(`campaign-card ${b.key === "nao-reeleja" ? "reeleja" : "wide"}`, "class")}${addAttribute(b.link_url || "#", "href")}${addAttribute(b.link_url?.startsWith("http") ? "_blank" : void 0, "target")} rel="noopener" data-reveal><img${addAttribute(b.image_url, "src")}${addAttribute(b.title, "alt")} loading="lazy"></a>`)}<div class="campaign-card wide ultima-pedra" data-reveal><a class="up-main"${addAttribute(up?.link_url || "http://www.viciotemcura.com", "href")} target="_blank" rel="noopener"${addAttribute(up?.title || "A \xDAltima Pedra", "aria-label")}><img${addAttribute(up?.image_url || "/images/banner-ultima-pedra-fundo.jpg", "src")}${addAttribute(up?.title || "A \xDAltima Pedra \u2014 v\xEDcios t\xEAm cura", "alt")} loading="lazy"></a><a class="up-youtube"${addAttribute(upYt?.link_url || "https://www.youtube.com/channel/UCD8ighA1eepLv0Ye7p_NPEg", "href")} target="_blank" rel="noopener" aria-label="Canal no YouTube"><img${addAttribute(upYt?.image_url || "/images/banner-youtube.gif", "src")} alt="YouTube" loading="lazy"></a><a class="up-cura"${addAttribute(upCura?.link_url || "http://www.viciotemcura.com", "href")} target="_blank" rel="noopener" aria-label="Vício tem cura"><img${addAttribute(upCura?.image_url || "/images/banner-viciotemcura.png", "src")} alt="Vício tem cura" loading="lazy"></a></div></div></section><section class="block" style="padding-bottom:1rem"><div class="sec-head" data-reveal><h2>Órgãos e movimentos</h2><span class="count">links institucionais da capa, todos mantidos</span></div><div class="banners">${bannerList.map((b, i2) => renderTemplate`<a class="banner"${addAttribute(b.href, "href")} target="_blank" rel="noopener" data-reveal${addAttribute(`--d:${i2 * 0.04}s`, "style")}><img${addAttribute(b.img, "src")}${addAttribute(b.name, "alt")} loading="lazy"><span>${b.name}</span></a>`)}</div><a class="nao-erreis"${addAttribute(rodape?.link_url || "/cat/materias/", "href")} data-reveal><img${addAttribute(rodape?.image_url || "/images/banner-nao-erreis.png", "src")} alt="Não erreis: Deus não se deixa escarnecer; porque tudo que o homem semear, isso também ceifará — Gálatas 6:7" loading="lazy"></a><div class="preview-note" data-reveal><strong>Portal em migração:</strong> acervo real de 332 matérias, 22 páginas e ~1.495 arquivos (2014–2019). A importação completa entra com o banco e os uploads do WordPress; o painel de publicação já está ativo em /admin/.</div></section></div>${renderComponent($$result2, "GestaoLightbox", $$GestaoLightbox, {})}` })}`;
     }, "/src/pages/index.astro", void 0);
-    $$file14 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/index.astro";
-    page18 = () => pages_exports;
+    $$file15 = "/home/hatch/workspace/sosaltoaraguaia/site/src/pages/index.astro";
+    page19 = () => pages_exports;
   }
 });
 
@@ -7149,44 +7278,46 @@ function deserializeRouteData(rawRouteData) {
 }
 var renderers = [];
 var _page0 = () => Promise.resolve().then(() => (init_image_passthrough_endpoint_DT_VruCw(), image_passthrough_endpoint_DT_VruCw_exports));
-var _page1 = () => Promise.resolve().then(() => (init_index_BfZrQV6R(), index_BfZrQV6R_exports));
-var _page2 = () => Promise.resolve().then(() => (init_categorias_DTzKBxxp(), categorias_DTzKBxxp_exports));
-var _page3 = () => Promise.resolve().then(() => (init_login_COQkYe7Q(), login_COQkYe7Q_exports));
-var _page4 = () => Promise.resolve().then(() => (init_logout_BXWDmZiz(), logout_BXWDmZiz_exports));
-var _page5 = () => Promise.resolve().then(() => (init_index_CM2_mWSX(), index_CM2_mWSX_exports));
-var _page6 = () => Promise.resolve().then(() => (init_new_YlHVdvuK(), new_YlHVdvuK_exports));
-var _page7 = () => Promise.resolve().then(() => (init_id_DfcdyIa5(), id_DfcdyIa5_exports));
-var _page8 = () => Promise.resolve().then(() => (init_setup_CKM7aLKh(), setup_CKM7aLKh_exports));
-var _page9 = () => Promise.resolve().then(() => (init_index_BS3xB1iG(), index_BS3xB1iG_exports));
-var _page10 = () => Promise.resolve().then(() => (init_index_COkjeD8P(), index_COkjeD8P_exports));
-var _page11 = () => Promise.resolve().then(() => (init_index_DFTy4vUU(), index_DFTy4vUU_exports));
-var _page12 = () => Promise.resolve().then(() => (init_search_CLrNKOMm(), search_CLrNKOMm_exports));
-var _page13 = () => Promise.resolve().then(() => (init_slug_CfEwZKZD(), slug_CfEwZKZD_exports));
-var _page14 = () => Promise.resolve().then(() => (init_CX4hpxCo(), CX4hpxCo_exports));
-var _page15 = () => Promise.resolve().then(() => (init_filename_D2w6afxO(), filename_D2w6afxO_exports));
-var _page16 = () => Promise.resolve().then(() => (init_slug_p9edrl(), slug_p9edrl_exports));
-var _page17 = () => Promise.resolve().then(() => (init_index_Da27yoxp(), index_Da27yoxp_exports));
+var _page1 = () => Promise.resolve().then(() => (init_index_DX8nXsRk(), index_DX8nXsRk_exports));
+var _page2 = () => Promise.resolve().then(() => (init_index_BrtkPIJQ(), index_BrtkPIJQ_exports));
+var _page3 = () => Promise.resolve().then(() => (init_categorias_CB_BU28L(), categorias_CB_BU28L_exports));
+var _page4 = () => Promise.resolve().then(() => (init_login_DSdDDbQV(), login_DSdDDbQV_exports));
+var _page5 = () => Promise.resolve().then(() => (init_logout_bUitbr0Z(), logout_bUitbr0Z_exports));
+var _page6 = () => Promise.resolve().then(() => (init_index_Cv1bQIuH(), index_Cv1bQIuH_exports));
+var _page7 = () => Promise.resolve().then(() => (init_new_8gYv7O2a(), new_8gYv7O2a_exports));
+var _page8 = () => Promise.resolve().then(() => (init_id_CZI8xjMN(), id_CZI8xjMN_exports));
+var _page9 = () => Promise.resolve().then(() => (init_setup_DUcKL_hg(), setup_DUcKL_hg_exports));
+var _page10 = () => Promise.resolve().then(() => (init_index_C7_kOXsX(), index_C7_kOXsX_exports));
+var _page11 = () => Promise.resolve().then(() => (init_index_Dgc8EYxU(), index_Dgc8EYxU_exports));
+var _page12 = () => Promise.resolve().then(() => (init_index_DXi0Re2U(), index_DXi0Re2U_exports));
+var _page13 = () => Promise.resolve().then(() => (init_search_CLrNKOMm(), search_CLrNKOMm_exports));
+var _page14 = () => Promise.resolve().then(() => (init_slug_CfEwZKZD(), slug_CfEwZKZD_exports));
+var _page15 = () => Promise.resolve().then(() => (init_CX4hpxCo(), CX4hpxCo_exports));
+var _page16 = () => Promise.resolve().then(() => (init_filename_D2w6afxO(), filename_D2w6afxO_exports));
+var _page17 = () => Promise.resolve().then(() => (init_slug_p9edrl(), slug_p9edrl_exports));
+var _page18 = () => Promise.resolve().then(() => (init_index_CNPMcbmV(), index_CNPMcbmV_exports));
 var pageMap = /* @__PURE__ */ new Map([
   ["node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint.js", _page0],
   ["src/pages/admin/arquivos/index.astro", _page1],
-  ["src/pages/admin/categorias.astro", _page2],
-  ["src/pages/admin/login.astro", _page3],
-  ["src/pages/admin/logout.astro", _page4],
-  ["src/pages/admin/paginas/index.astro", _page5],
-  ["src/pages/admin/posts/new.astro", _page6],
-  ["src/pages/admin/posts/[id].astro", _page7],
-  ["src/pages/admin/setup.astro", _page8],
-  ["src/pages/admin/trocar-senha/index.astro", _page9],
-  ["src/pages/admin/usuarios/index.astro", _page10],
-  ["src/pages/admin/index.astro", _page11],
-  ["src/pages/api/search.ts", _page12],
-  ["src/pages/cat/[slug].astro", _page13],
-  ["src/pages/media/r2/[...key].ts", _page14],
-  ["src/pages/media/[id]/[filename].ts", _page15],
-  ["src/pages/[slug].astro", _page16],
-  ["src/pages/index.astro", _page17]
+  ["src/pages/admin/banners/index.astro", _page2],
+  ["src/pages/admin/categorias.astro", _page3],
+  ["src/pages/admin/login.astro", _page4],
+  ["src/pages/admin/logout.astro", _page5],
+  ["src/pages/admin/paginas/index.astro", _page6],
+  ["src/pages/admin/posts/new.astro", _page7],
+  ["src/pages/admin/posts/[id].astro", _page8],
+  ["src/pages/admin/setup.astro", _page9],
+  ["src/pages/admin/trocar-senha/index.astro", _page10],
+  ["src/pages/admin/usuarios/index.astro", _page11],
+  ["src/pages/admin/index.astro", _page12],
+  ["src/pages/api/search.ts", _page13],
+  ["src/pages/cat/[slug].astro", _page14],
+  ["src/pages/media/r2/[...key].ts", _page15],
+  ["src/pages/media/[id]/[filename].ts", _page16],
+  ["src/pages/[slug].astro", _page17],
+  ["src/pages/index.astro", _page18]
 ]);
-var _manifest = deserializeManifest({ "rootDir": "../../", "cacheDir": "../../node_modules/.astro/", "outDir": "../", "srcDir": "../../src/", "publicDir": "../../public/", "buildClientDir": "../client/", "buildServerDir": "./", "adapterName": "@astrojs/cloudflare", "assetsDir": "_astro", "routes": [{ "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "type": "page", "component": "_server-islands.astro", "params": ["name"], "segments": [[{ "content": "_server-islands", "dynamic": false, "spread": false }], [{ "content": "name", "dynamic": true, "spread": false }]], "pattern": "^\\/_server-islands\\/([^/]+?)\\/$", "prerender": false, "isIndex": false, "fallbackRoutes": [], "route": "/_server-islands/[name]", "origin": "internal", "distURL": [], "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/_image", "component": "node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint.js", "params": [], "pathname": "/_image", "pattern": "^\\/_image\\/$", "segments": [[{ "content": "_image", "dynamic": false, "spread": false }]], "type": "endpoint", "prerender": false, "fallbackRoutes": [], "distURL": [], "isIndex": false, "origin": "internal", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/arquivos", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/arquivos\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "arquivos", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/arquivos/index.astro", "pathname": "/admin/arquivos", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/categorias", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/categorias\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "categorias", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/categorias.astro", "pathname": "/admin/categorias", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/login", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/login\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "login", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/login.astro", "pathname": "/admin/login", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/admin/logout", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/logout\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "logout", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/logout.astro", "pathname": "/admin/logout", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/paginas", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/paginas\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "paginas", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/paginas/index.astro", "pathname": "/admin/paginas", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/posts/new", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/posts\\/new\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "posts", "dynamic": false, "spread": false }], [{ "content": "new", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/posts/new.astro", "pathname": "/admin/posts/new", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/posts/[id]", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/posts\\/([^/]+?)\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "posts", "dynamic": false, "spread": false }], [{ "content": "id", "dynamic": true, "spread": false }]], "params": ["id"], "component": "src/pages/admin/posts/[id].astro", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/setup", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/setup\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "setup", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/setup.astro", "pathname": "/admin/setup", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/trocar-senha", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/trocar-senha\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "trocar-senha", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/trocar-senha/index.astro", "pathname": "/admin/trocar-senha", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/usuarios", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/usuarios\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "usuarios", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/usuarios/index.astro", "pathname": "/admin/usuarios", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/index.astro", "pathname": "/admin", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/api/search", "isIndex": false, "type": "endpoint", "pattern": "^\\/api\\/search\\/$", "segments": [[{ "content": "api", "dynamic": false, "spread": false }], [{ "content": "search", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/api/search.ts", "pathname": "/api/search", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "_astro/PostCard.B5fMh4CC.css" }], "routeData": { "route": "/cat/[slug]", "isIndex": false, "type": "page", "pattern": "^\\/cat\\/([^/]+?)\\/$", "segments": [[{ "content": "cat", "dynamic": false, "spread": false }], [{ "content": "slug", "dynamic": true, "spread": false }]], "params": ["slug"], "component": "src/pages/cat/[slug].astro", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/media/r2/[...key]", "isIndex": false, "type": "endpoint", "pattern": "^\\/media\\/r2(?:\\/(.*?))?\\/$", "segments": [[{ "content": "media", "dynamic": false, "spread": false }], [{ "content": "r2", "dynamic": false, "spread": false }], [{ "content": "...key", "dynamic": true, "spread": true }]], "params": ["...key"], "component": "src/pages/media/r2/[...key].ts", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/media/[id]/[filename]", "isIndex": false, "type": "endpoint", "pattern": "^\\/media\\/([^/]+?)\\/([^/]+?)\\/$", "segments": [[{ "content": "media", "dynamic": false, "spread": false }], [{ "content": "id", "dynamic": true, "spread": false }], [{ "content": "filename", "dynamic": true, "spread": false }]], "params": ["id", "filename"], "component": "src/pages/media/[id]/[filename].ts", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "_astro/PostCard.B5fMh4CC.css" }], "routeData": { "route": "/[slug]", "isIndex": false, "type": "page", "pattern": "^\\/([^/]+?)\\/$", "segments": [[{ "content": "slug", "dynamic": true, "spread": false }]], "params": ["slug"], "component": "src/pages/[slug].astro", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "_astro/PostCard.B5fMh4CC.css" }, { "type": "external", "src": "_astro/index.Doj5EWbM.css" }], "routeData": { "route": "/", "isIndex": true, "type": "page", "pattern": "^\\/$", "segments": [], "params": [], "component": "src/pages/index.astro", "pathname": "/", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }], "serverLike": true, "middlewareMode": "classic", "site": "https://sosaltoaraguaia.com.br", "base": "/", "serverIslandRoutePrefix": "/_server-islands/", "trailingSlash": "always", "compressHTML": "jsx", "componentMetadata": [["/src/pages/admin/arquivos/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/categorias.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/login.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/paginas/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/posts/[id].astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/posts/new.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/setup.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/trocar-senha/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/usuarios/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/[slug].astro", { "propagation": "none", "containsHead": true }], ["/src/pages/cat/[slug].astro", { "propagation": "none", "containsHead": true }], ["/src/pages/index.astro", { "propagation": "none", "containsHead": true }]], "renderers": [], "clientDirectives": [["idle", "(function(){let e=(e,t)=>{let n=async()=>{await(await e())()},r=typeof t.value==`object`?t.value:void 0,i={timeout:r==null?void 0:r.timeout};`requestIdleCallback`in window?window.requestIdleCallback(n,i):setTimeout(n,i.timeout||200)};(self.Astro||(self.Astro={})).idle=e,window.dispatchEvent(new Event(`astro:idle`))})();"], ["load", "(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).load=e,window.dispatchEvent(new Event(`astro:load`))})();"], ["media", "(function(){let e=(e,t)=>{let n=async()=>{await(await e())()};if(t.value){let e=matchMedia(t.value);e.matches?n():e.addEventListener(`change`,n,{once:!0})}};(self.Astro||(self.Astro={})).media=e,window.dispatchEvent(new Event(`astro:media`))})();"], ["only", "(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).only=e,window.dispatchEvent(new Event(`astro:only`))})();"], ["visible", "(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();"]], "entryModules": { "\0noop-middleware": "virtual_astro_middleware.mjs", "\0virtual:astro:server-island-manifest": "chunks/_virtual_astro_server-island-manifest_CddHi3Kr.mjs", "\0virtual:astro:session-driver": "chunks/_virtual_astro_session-driver_CPZhEqd2.mjs", "\0virtual:astro:actions/noop-entrypoint": "chunks/noop-entrypoint_Cx5UkKLo.mjs", "virtual:cloudflare/worker-entry": "entry.mjs", "\0virtual:astro:page:src/pages/media/r2/[...key]@_@ts": "chunks/_.._CX4hpxCo.mjs", "\0virtual:astro:page:src/pages/media/[id]/[filename]@_@ts": "chunks/_filename__D2w6afxO.mjs", "\0virtual:astro:page:src/pages/admin/posts/[id]@_@astro": "chunks/_id__DfcdyIa5.mjs", "\0virtual:astro:page:src/pages/[slug]@_@astro": "chunks/_slug__-_p9edrl.mjs", "\0virtual:astro:page:src/pages/cat/[slug]@_@astro": "chunks/_slug__CfEwZKZD.mjs", "\0virtual:astro:page:src/pages/admin/categorias@_@astro": "chunks/categorias_DTzKBxxp.mjs", "\0virtual:astro:page:node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint@_@js": "chunks/image-passthrough-endpoint_DT-VruCw.mjs", "\0virtual:astro:page:src/pages/admin/trocar-senha/index@_@astro": "chunks/index_BS3xB1iG.mjs", "\0virtual:astro:page:src/pages/admin/arquivos/index@_@astro": "chunks/index_BfZrQV6R.mjs", "\0virtual:astro:page:src/pages/admin/paginas/index@_@astro": "chunks/index_CM2-mWSX.mjs", "\0virtual:astro:page:src/pages/admin/usuarios/index@_@astro": "chunks/index_COkjeD8P.mjs", "\0virtual:astro:page:src/pages/admin/index@_@astro": "chunks/index_DFTy4vUU.mjs", "\0virtual:astro:page:src/pages/index@_@astro": "chunks/index_Da27yoxp.mjs", "\0virtual:astro:page:src/pages/admin/login@_@astro": "chunks/login_COQkYe7Q.mjs", "\0virtual:astro:page:src/pages/admin/logout@_@astro": "chunks/logout_BXWDmZiz.mjs", "\0virtual:astro:page:src/pages/admin/posts/new@_@astro": "chunks/new_YlHVdvuK.mjs", "\0virtual:astro:page:src/pages/api/search@_@ts": "chunks/search_CLrNKOMm.mjs", "\0virtual:astro:page:src/pages/admin/setup@_@astro": "chunks/setup_CKM7aLKh.mjs", "/src/components/GestaoLightbox.astro?astro&type=script&index=0&lang.ts": "_astro/GestaoLightbox.astro_astro_type_script_index_0_lang.CwlBbvJd.js", "/src/components/Header.astro?astro&type=script&index=0&lang.ts": "_astro/Header.astro_astro_type_script_index_0_lang.CX9HSn7T.js", "/src/components/HeroSlider.astro?astro&type=script&index=0&lang.ts": "_astro/HeroSlider.astro_astro_type_script_index_0_lang.Dmo-uVWa.js", "/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts": "_astro/Layout.astro_astro_type_script_index_0_lang.CCUvIR7C.js", "/src/components/PostForm.astro?astro&type=script&index=0&lang.ts": "_astro/PostForm.astro_astro_type_script_index_0_lang.CybAKSco.js", "/src/components/SearchBox.astro?astro&type=script&index=0&lang.ts": "_astro/SearchBox.astro_astro_type_script_index_0_lang.0Q4hSdo0.js", "/src/pages/admin/arquivos/index.astro?astro&type=script&index=0&lang.ts": "_astro/index.astro_astro_type_script_index_0_lang.CwwTsHRe.js", "astro:scripts/before-hydration.js": "" }, "inlinedScripts": [["/src/components/GestaoLightbox.astro?astro&type=script&index=0&lang.ts", 'var e=document.querySelector(`[data-lightbox-root]`);if(e){let t=e.querySelector(`[data-lb-img]`),n=e.querySelector(`[data-lb-caption]`),r=e.querySelector(`[data-lb-counter]`),i=e.querySelector(`[data-lb-close]`),a=[],o=0,s=null;function c(e){o=(e+a.length)%a.length,t.src=a[o].src,t.alt=a[o].caption,n.textContent=a[o].caption,r.textContent=`${o+1} / ${a.length}`,[o-1,o+1].forEach(e=>{let t=new Image;t.src=a[(e+a.length)%a.length].src})}function l(){e.hidden=!0,document.body.style.overflow=``,s?.focus()}document.querySelectorAll(`[data-lightbox]`).forEach(t=>{t.addEventListener(`click`,n=>{n.preventDefault(),function(t,n,r){a=Array.from(document.querySelectorAll(`[data-lightbox][data-group="${t}"]`)).sort((e,t)=>Number(e.dataset.index)-Number(t.dataset.index)).map(e=>({src:e.getAttribute(`href`),caption:e.dataset.caption||``})),a.length&&(s=r,e.hidden=!1,document.body.style.overflow=`hidden`,c(n),i.focus())}(t.dataset.group,Number(t.dataset.index||0),t)})}),i.addEventListener(`click`,l),e.querySelector(`[data-lb-prev]`)?.addEventListener(`click`,()=>c(o-1)),e.querySelector(`[data-lb-next]`)?.addEventListener(`click`,()=>c(o+1)),e.addEventListener(`click`,t=>{t.target===e&&l()}),document.addEventListener(`keydown`,t=>{e.hidden||(t.key===`Escape`&&l(),t.key===`ArrowLeft`&&c(o-1),t.key===`ArrowRight`&&c(o+1))});let u=null;e.addEventListener(`pointerdown`,e=>{u=e.clientX}),e.addEventListener(`pointerup`,e=>{u!==null&&Math.abs(e.clientX-u)>48&&c(o+(e.clientX<u?1:-1)),u=null})}'], ["/src/components/Header.astro?astro&type=script&index=0&lang.ts", "document.querySelectorAll(`.has-sub`).forEach(e=>{let t=e.querySelector(`[data-sub-btn]`);t.addEventListener(`click`,()=>{let n=e.classList.toggle(`open`);t.setAttribute(`aria-expanded`,String(n)),document.querySelectorAll(`.has-sub.open`).forEach(t=>{t!==e&&t.classList.remove(`open`)})})}),document.addEventListener(`click`,e=>{e.target.closest(`.has-sub`)||document.querySelectorAll(`.has-sub.open`).forEach(e=>e.classList.remove(`open`))});"], ["/src/components/HeroSlider.astro?astro&type=script&index=0&lang.ts", "document.querySelectorAll(`[data-hero-slider]`).forEach(e=>{let t=Array.from(e.querySelectorAll(`[data-slide]`)),n=Array.from(e.querySelectorAll(`[data-dot]`)),r=e.querySelector(`[data-counter]`),i=e.querySelector(`[data-progress]`),a=window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,o=0,s,c=!1;function l(){i&&!a&&(i.classList.remove(`run`,`paused`),i.offsetWidth,i.classList.add(`run`),c&&i.classList.add(`paused`))}function u(){window.clearTimeout(s),a||c||t.length<2||(s=window.setTimeout(()=>d(o+1),6e3))}function d(e){o=(e+t.length)%t.length,t.forEach((e,t)=>{let n=t===o;e.classList.toggle(`active`,n),e.setAttribute(`aria-hidden`,String(!n)),e.tabIndex=n?0:-1}),n.forEach((e,t)=>{e.classList.toggle(`active`,t===o),e.setAttribute(`aria-current`,String(t===o))}),r&&(r.textContent=`${o+1} / ${t.length}`),l(),u()}function f(e){c!==e&&(c=e,i?.classList.toggle(`paused`,c),c?window.clearTimeout(s):u())}e.querySelector(`[data-prev]`)?.addEventListener(`click`,()=>d(o-1)),e.querySelector(`[data-next]`)?.addEventListener(`click`,()=>d(o+1)),n.forEach((e,t)=>e.addEventListener(`click`,()=>d(t))),e.addEventListener(`mouseenter`,()=>f(!0)),e.addEventListener(`mouseleave`,()=>f(!1)),e.addEventListener(`focusin`,()=>f(!0)),e.addEventListener(`focusout`,()=>f(!1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowLeft`&&(e.preventDefault(),d(o-1)),e.key===`ArrowRight`&&(e.preventDefault(),d(o+1))});let p=null;e.addEventListener(`pointerdown`,e=>{p=e.clientX,f(!0)}),e.addEventListener(`pointerup`,e=>{if(p!==null){let t=e.clientX-p;Math.abs(t)>48&&d(o+(t<0?1:-1))}p=null,f(!1)}),e.addEventListener(`pointercancel`,()=>{p=null,f(!1)}),document.addEventListener(`visibilitychange`,()=>f(document.hidden)),l(),u()});"], ["/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts", "var e=new IntersectionObserver(t=>t.forEach(t=>{t.isIntersecting&&(t.target.classList.add(`in`),e.unobserve(t.target))}),{threshold:.08});document.querySelectorAll(`[data-reveal]`).forEach(t=>e.observe(t));"], ["/src/components/PostForm.astro?astro&type=script&index=0&lang.ts", 'var e=document.querySelector(`[name=body_html]`);document.querySelectorAll(`[data-insert]`).forEach(t=>t.addEventListener(`click`,()=>{let n=t.dataset.insert,r=``;if(n===`youtube`){let e=prompt(`Cole o link do YouTube:`);if(!e)return;r=`\n${e}\n`}else{let e=prompt(`URL da imagem (do File Manager ou externa):`);if(!e)return;let t=prompt(`Legenda (opcional):`)||``;r=`\n<figure class="align-${n}"><img src="${e}" alt="">${t?`<figcaption>${t}</figcaption>`:``}</figure>\n`}e.setRangeText(r,e.selectionStart,e.selectionEnd,`end`),e.focus()}));'], ["/src/components/SearchBox.astro?astro&type=script&index=0&lang.ts", 'document.querySelectorAll(`[data-search]`).forEach(e=>{let t=e.querySelector(`[data-search-input]`),n=e.querySelector(`[data-search-results]`),r=e.querySelector(`[data-search-data]`),i=JSON.parse(r.textContent||`[]`),a,o=e=>e.normalize(`NFD`).replace(/[\\u0300-\\u036f]/g,``).toLowerCase(),s=-1,c=[];function l(){n.hidden=!0,t.setAttribute(`aria-expanded`,`false`),s=-1}function u(e){let t=o(e.trim());t.length<2?l():(c=i.filter(e=>o(`${e.title} ${e.category} ${e.excerpt}`).includes(t)).slice(0,8),clearTimeout(a),a=setTimeout(async()=>{try{let t=await fetch(`/api/search/?q=`+encodeURIComponent(e.trim()));if(t.ok){let e=await t.json();Array.isArray(e)&&e.length&&(c=e,d())}}catch{}},220),d())}function d(){s=c.length?0:-1,n.innerHTML=c.length?c.map((e,t)=>`\n          <a href="/${e.slug}/" role="option" data-i="${t}" class="${t===s?`sel`:``}">\n            ${e.thumb?`<img src="${e.thumb}" alt="" loading="lazy">`:`<img alt="">`}\n            <span><span class="t">${e.title}</span><br>\n            <span class="m"><b>${e.category}</b> \xB7 ${e.dateLabel}</span></span>\n          </a>`).join(``):`<div class="empty">Nenhuma mat\xE9ria encontrada na pr\xE9via. Na vers\xE3o completa a busca varre as 332 mat\xE9rias do acervo.</div>`,n.hidden=!1,t.setAttribute(`aria-expanded`,`true`)}function f(e){c.length&&(s=(s+e+c.length)%c.length,n.querySelectorAll(`a`).forEach((e,t)=>e.classList.toggle(`sel`,t===s)))}t.addEventListener(`input`,()=>u(t.value)),t.addEventListener(`focus`,()=>u(t.value)),t.addEventListener(`keydown`,e=>{e.key===`ArrowDown`?(e.preventDefault(),f(1)):e.key===`ArrowUp`?(e.preventDefault(),f(-1)):e.key===`Enter`&&s>=0&&c[s]?location.href=`/${c[s].slug}/`:e.key===`Escape`&&l()}),document.addEventListener(`click`,t=>{e.contains(t.target)||l()})});'], ["/src/pages/admin/arquivos/index.astro?astro&type=script&index=0&lang.ts", "var e=document.querySelector(`input[name=files]`);e.addEventListener(`change`,async()=>{let t=Number(document.getElementById(`maxw`).value)||1600,n=[];for(let r of Array.from(e.files||[])){if(!r.type.startsWith(`image/`)||r.type===`image/gif`){n.push(r);continue}let e=await createImageBitmap(r).catch(()=>null);if(!e||e.width<=t){n.push(r);continue}let i=document.createElement(`canvas`);i.width=t,i.height=Math.round(e.height*t/e.width),i.getContext(`2d`).drawImage(e,0,0,i.width,i.height);let a=await new Promise(e=>i.toBlob(e,`image/jpeg`,.85));n.push(a?new File([a],r.name.replace(/\\.\\w+$/,`.jpg`),{type:`image/jpeg`}):r)}let r=new DataTransfer;n.forEach(e=>r.items.add(e)),e.files=r.files});"]], "assets": ["/_astro/PostCard.B5fMh4CC.css", "/_astro/index.Doj5EWbM.css", "/brand/logo.png", "/brand/slogan.png", "/images/banner-amarribo.gif", "/images/banner-avaaz.gif", "/images/banner-cnj.jpg", "/images/banner-ibv.jpg", "/images/banner-imoveis.png", "/images/banner-mcce.gif", "/images/banner-mnbd-rj.gif", "/images/banner-mnbd.jpg", "/images/banner-mpf.jpg", "/images/banner-mpmt.jpg", "/images/banner-nao-erreis.png", "/images/banner-nao-reeleja.jpg", "/images/banner-transparencia.jpg", "/images/banner-ultima-pedra-fundo.jpg", "/images/banner-viciotemcura.png", "/images/banner-youtube.gif", "/images/cover-sos.jpg", "/images/dest-bombeiros.jpg", "/images/dest-dinheiro.jpg", "/images/dest-feira.jpg", "/images/dest-lixo.jpg", "/images/dest-predio.jpg", "/images/dest-usina.jpg", "/images/gestao2013-1.png", "/images/gestao2013-2.png", "/images/gestao2013-prefeito.png", "/images/gestao2017-1.png", "/images/gestao2017-2.png", "/images/gestao2017-prefeito.png", "/images/post-cultura.jpg", "/images/post-historia.png", "/images/post-mt.jpeg", "/images/post-mt100.jpg", "/images/post-parque.png", "/images/post-votos.jpg", "/images/post-zombam.jpg", "/images/whatsapp.png"], "buildFormat": "directory", "checkOrigin": true, "actionBodySizeLimit": 1048576, "serverIslandBodySizeLimit": 1048576, "allowedDomains": [], "key": "Eg2WsPPxf+MW6spQPONC/CDfm/0yt+TuPlqVgQGCc04=", "image": {}, "devToolbar": { "enabled": false, "debugInfoOutput": "" }, "logLevel": "info", "shouldInjectCspMetaTags": false, "absoluteServerDir": "file:///home/hatch/workspace/sosaltoaraguaia/site/dist/server/" }, void 0, import.meta.url);
+var _manifest = deserializeManifest({ "rootDir": "../../", "cacheDir": "../../node_modules/.astro/", "outDir": "../", "srcDir": "../../src/", "publicDir": "../../public/", "buildClientDir": "../client/", "buildServerDir": "./", "adapterName": "@astrojs/cloudflare", "assetsDir": "_astro", "routes": [{ "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "type": "page", "component": "_server-islands.astro", "params": ["name"], "segments": [[{ "content": "_server-islands", "dynamic": false, "spread": false }], [{ "content": "name", "dynamic": true, "spread": false }]], "pattern": "^\\/_server-islands\\/([^/]+?)\\/$", "prerender": false, "isIndex": false, "fallbackRoutes": [], "route": "/_server-islands/[name]", "origin": "internal", "distURL": [], "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/_image", "component": "node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint.js", "params": [], "pathname": "/_image", "pattern": "^\\/_image\\/$", "segments": [[{ "content": "_image", "dynamic": false, "spread": false }]], "type": "endpoint", "prerender": false, "fallbackRoutes": [], "distURL": [], "isIndex": false, "origin": "internal", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/arquivos", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/arquivos\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "arquivos", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/arquivos/index.astro", "pathname": "/admin/arquivos", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/banners", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/banners\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "banners", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/banners/index.astro", "pathname": "/admin/banners", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/categorias", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/categorias\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "categorias", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/categorias.astro", "pathname": "/admin/categorias", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/login", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/login\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "login", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/login.astro", "pathname": "/admin/login", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/admin/logout", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/logout\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "logout", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/logout.astro", "pathname": "/admin/logout", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/paginas", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/paginas\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "paginas", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/paginas/index.astro", "pathname": "/admin/paginas", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/posts/new", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/posts\\/new\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "posts", "dynamic": false, "spread": false }], [{ "content": "new", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/posts/new.astro", "pathname": "/admin/posts/new", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/posts/[id]", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/posts\\/([^/]+?)\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "posts", "dynamic": false, "spread": false }], [{ "content": "id", "dynamic": true, "spread": false }]], "params": ["id"], "component": "src/pages/admin/posts/[id].astro", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/setup", "isIndex": false, "type": "page", "pattern": "^\\/admin\\/setup\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "setup", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/setup.astro", "pathname": "/admin/setup", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/trocar-senha", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/trocar-senha\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "trocar-senha", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/trocar-senha/index.astro", "pathname": "/admin/trocar-senha", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin/usuarios", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/usuarios\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }], [{ "content": "usuarios", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/usuarios/index.astro", "pathname": "/admin/usuarios", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "inline", "content": "*{box-sizing:border-box}body{color:#1c1a16;background:#f4f1ea;margin:0;font-family:Inter,system-ui,sans-serif}a{color:#b3001b}.top{color:#fff;background:#141210;flex-wrap:wrap;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;display:flex}.top b{font-size:1.05rem}.top nav{flex-wrap:wrap;gap:1rem;display:flex}.top a{color:#fff;font-size:.92rem;font-weight:600;text-decoration:none}.top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}.card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;margin-bottom:1rem;padding:1.2rem}label{margin:.9rem 0 .3rem;font-size:.88rem;font-weight:700;display:block}input,select,textarea{width:100%;font:inherit;background:#fff;border:1.5px solid #d8d0bf;border-radius:9px;padding:.65rem .8rem}textarea{min-height:120px}.rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}.btn{color:#fff;cursor:pointer;background:#d90429;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;text-decoration:none;display:inline-block}.btn.ghost{color:#1c1a16;background:#fff;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #eee5d4;padding:.55rem .5rem;font-size:.92rem}.row{grid-template-columns:1fr 1fr;gap:1rem;display:grid}@media (width<=720px){.row{grid-template-columns:1fr}}.hint{color:#6b665c;font-size:.85rem}.err{background:#ffe3e3;border:1px solid #f0a3a3;border-radius:10px;padding:.8rem 1rem}.ok{background:#e2f4e4;border:1px solid #9fd3a8;border-radius:10px;padding:.8rem 1rem}.thumb{object-fit:contain;background:#ece7dc;border-radius:8px;width:90px;height:56px}.actions{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}\n" }], "routeData": { "route": "/admin", "isIndex": true, "type": "page", "pattern": "^\\/admin\\/$", "segments": [[{ "content": "admin", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/admin/index.astro", "pathname": "/admin", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/api/search", "isIndex": false, "type": "endpoint", "pattern": "^\\/api\\/search\\/$", "segments": [[{ "content": "api", "dynamic": false, "spread": false }], [{ "content": "search", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/api/search.ts", "pathname": "/api/search", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "_astro/PostCard.B5fMh4CC.css" }], "routeData": { "route": "/cat/[slug]", "isIndex": false, "type": "page", "pattern": "^\\/cat\\/([^/]+?)\\/$", "segments": [[{ "content": "cat", "dynamic": false, "spread": false }], [{ "content": "slug", "dynamic": true, "spread": false }]], "params": ["slug"], "component": "src/pages/cat/[slug].astro", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/media/r2/[...key]", "isIndex": false, "type": "endpoint", "pattern": "^\\/media\\/r2(?:\\/(.*?))?\\/$", "segments": [[{ "content": "media", "dynamic": false, "spread": false }], [{ "content": "r2", "dynamic": false, "spread": false }], [{ "content": "...key", "dynamic": true, "spread": true }]], "params": ["...key"], "component": "src/pages/media/r2/[...key].ts", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/media/[id]/[filename]", "isIndex": false, "type": "endpoint", "pattern": "^\\/media\\/([^/]+?)\\/([^/]+?)\\/$", "segments": [[{ "content": "media", "dynamic": false, "spread": false }], [{ "content": "id", "dynamic": true, "spread": false }], [{ "content": "filename", "dynamic": true, "spread": false }]], "params": ["id", "filename"], "component": "src/pages/media/[id]/[filename].ts", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "_astro/PostCard.B5fMh4CC.css" }], "routeData": { "route": "/[slug]", "isIndex": false, "type": "page", "pattern": "^\\/([^/]+?)\\/$", "segments": [[{ "content": "slug", "dynamic": true, "spread": false }]], "params": ["slug"], "component": "src/pages/[slug].astro", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "_astro/PostCard.B5fMh4CC.css" }, { "type": "external", "src": "_astro/index.Doj5EWbM.css" }], "routeData": { "route": "/", "isIndex": true, "type": "page", "pattern": "^\\/$", "segments": [], "params": [], "component": "src/pages/index.astro", "pathname": "/", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "always" } } }], "serverLike": true, "middlewareMode": "classic", "site": "https://sosaltoaraguaia.com.br", "base": "/", "serverIslandRoutePrefix": "/_server-islands/", "trailingSlash": "always", "compressHTML": "jsx", "componentMetadata": [["/src/pages/admin/arquivos/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/banners/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/categorias.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/login.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/paginas/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/posts/[id].astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/posts/new.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/setup.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/trocar-senha/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/admin/usuarios/index.astro", { "propagation": "none", "containsHead": true }], ["/src/pages/[slug].astro", { "propagation": "none", "containsHead": true }], ["/src/pages/cat/[slug].astro", { "propagation": "none", "containsHead": true }], ["/src/pages/index.astro", { "propagation": "none", "containsHead": true }]], "renderers": [], "clientDirectives": [["idle", "(function(){let e=(e,t)=>{let n=async()=>{await(await e())()},r=typeof t.value==`object`?t.value:void 0,i={timeout:r==null?void 0:r.timeout};`requestIdleCallback`in window?window.requestIdleCallback(n,i):setTimeout(n,i.timeout||200)};(self.Astro||(self.Astro={})).idle=e,window.dispatchEvent(new Event(`astro:idle`))})();"], ["load", "(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).load=e,window.dispatchEvent(new Event(`astro:load`))})();"], ["media", "(function(){let e=(e,t)=>{let n=async()=>{await(await e())()};if(t.value){let e=matchMedia(t.value);e.matches?n():e.addEventListener(`change`,n,{once:!0})}};(self.Astro||(self.Astro={})).media=e,window.dispatchEvent(new Event(`astro:media`))})();"], ["only", "(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).only=e,window.dispatchEvent(new Event(`astro:only`))})();"], ["visible", "(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();"]], "entryModules": { "\0noop-middleware": "virtual_astro_middleware.mjs", "\0virtual:astro:server-island-manifest": "chunks/_virtual_astro_server-island-manifest_CddHi3Kr.mjs", "\0virtual:astro:session-driver": "chunks/_virtual_astro_session-driver_CPZhEqd2.mjs", "\0virtual:astro:actions/noop-entrypoint": "chunks/noop-entrypoint_Cx5UkKLo.mjs", "virtual:cloudflare/worker-entry": "entry.mjs", "\0virtual:astro:page:src/pages/media/r2/[...key]@_@ts": "chunks/_.._CX4hpxCo.mjs", "\0virtual:astro:page:src/pages/media/[id]/[filename]@_@ts": "chunks/_filename__D2w6afxO.mjs", "\0virtual:astro:page:src/pages/admin/posts/[id]@_@astro": "chunks/_id__CZI8xjMN.mjs", "\0virtual:astro:page:src/pages/[slug]@_@astro": "chunks/_slug__-_p9edrl.mjs", "\0virtual:astro:page:src/pages/cat/[slug]@_@astro": "chunks/_slug__CfEwZKZD.mjs", "\0virtual:astro:page:src/pages/admin/categorias@_@astro": "chunks/categorias_CB-BU28L.mjs", "\0virtual:astro:page:node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint@_@js": "chunks/image-passthrough-endpoint_DT-VruCw.mjs", "\0virtual:astro:page:src/pages/admin/banners/index@_@astro": "chunks/index_BrtkPIJQ.mjs", "\0virtual:astro:page:src/pages/admin/trocar-senha/index@_@astro": "chunks/index_C7_kOXsX.mjs", "\0virtual:astro:page:src/pages/index@_@astro": "chunks/index_CNPMcbmV.mjs", "\0virtual:astro:page:src/pages/admin/paginas/index@_@astro": "chunks/index_Cv1bQIuH.mjs", "\0virtual:astro:page:src/pages/admin/arquivos/index@_@astro": "chunks/index_DX8nXsRk.mjs", "\0virtual:astro:page:src/pages/admin/index@_@astro": "chunks/index_DXi0Re2U.mjs", "\0virtual:astro:page:src/pages/admin/usuarios/index@_@astro": "chunks/index_Dgc8EYxU.mjs", "\0virtual:astro:page:src/pages/admin/login@_@astro": "chunks/login_DSdDDbQV.mjs", "\0virtual:astro:page:src/pages/admin/logout@_@astro": "chunks/logout_bUitbr0Z.mjs", "\0virtual:astro:page:src/pages/admin/posts/new@_@astro": "chunks/new_8gYv7O2a.mjs", "\0virtual:astro:page:src/pages/api/search@_@ts": "chunks/search_CLrNKOMm.mjs", "\0virtual:astro:page:src/pages/admin/setup@_@astro": "chunks/setup_DUcKL-hg.mjs", "/src/components/GestaoLightbox.astro?astro&type=script&index=0&lang.ts": "_astro/GestaoLightbox.astro_astro_type_script_index_0_lang.CwlBbvJd.js", "/src/components/Header.astro?astro&type=script&index=0&lang.ts": "_astro/Header.astro_astro_type_script_index_0_lang.CX9HSn7T.js", "/src/components/HeroSlider.astro?astro&type=script&index=0&lang.ts": "_astro/HeroSlider.astro_astro_type_script_index_0_lang.Dmo-uVWa.js", "/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts": "_astro/Layout.astro_astro_type_script_index_0_lang.CCUvIR7C.js", "/src/components/PostForm.astro?astro&type=script&index=0&lang.ts": "_astro/PostForm.astro_astro_type_script_index_0_lang.CybAKSco.js", "/src/components/SearchBox.astro?astro&type=script&index=0&lang.ts": "_astro/SearchBox.astro_astro_type_script_index_0_lang.0Q4hSdo0.js", "/src/pages/admin/arquivos/index.astro?astro&type=script&index=0&lang.ts": "_astro/index.astro_astro_type_script_index_0_lang.CwwTsHRe.js", "astro:scripts/before-hydration.js": "" }, "inlinedScripts": [["/src/components/GestaoLightbox.astro?astro&type=script&index=0&lang.ts", 'var e=document.querySelector(`[data-lightbox-root]`);if(e){let t=e.querySelector(`[data-lb-img]`),n=e.querySelector(`[data-lb-caption]`),r=e.querySelector(`[data-lb-counter]`),i=e.querySelector(`[data-lb-close]`),a=[],o=0,s=null;function c(e){o=(e+a.length)%a.length,t.src=a[o].src,t.alt=a[o].caption,n.textContent=a[o].caption,r.textContent=`${o+1} / ${a.length}`,[o-1,o+1].forEach(e=>{let t=new Image;t.src=a[(e+a.length)%a.length].src})}function l(){e.hidden=!0,document.body.style.overflow=``,s?.focus()}document.querySelectorAll(`[data-lightbox]`).forEach(t=>{t.addEventListener(`click`,n=>{n.preventDefault(),function(t,n,r){a=Array.from(document.querySelectorAll(`[data-lightbox][data-group="${t}"]`)).sort((e,t)=>Number(e.dataset.index)-Number(t.dataset.index)).map(e=>({src:e.getAttribute(`href`),caption:e.dataset.caption||``})),a.length&&(s=r,e.hidden=!1,document.body.style.overflow=`hidden`,c(n),i.focus())}(t.dataset.group,Number(t.dataset.index||0),t)})}),i.addEventListener(`click`,l),e.querySelector(`[data-lb-prev]`)?.addEventListener(`click`,()=>c(o-1)),e.querySelector(`[data-lb-next]`)?.addEventListener(`click`,()=>c(o+1)),e.addEventListener(`click`,t=>{t.target===e&&l()}),document.addEventListener(`keydown`,t=>{e.hidden||(t.key===`Escape`&&l(),t.key===`ArrowLeft`&&c(o-1),t.key===`ArrowRight`&&c(o+1))});let u=null;e.addEventListener(`pointerdown`,e=>{u=e.clientX}),e.addEventListener(`pointerup`,e=>{u!==null&&Math.abs(e.clientX-u)>48&&c(o+(e.clientX<u?1:-1)),u=null})}'], ["/src/components/Header.astro?astro&type=script&index=0&lang.ts", "document.querySelectorAll(`.has-sub`).forEach(e=>{let t=e.querySelector(`[data-sub-btn]`);t.addEventListener(`click`,()=>{let n=e.classList.toggle(`open`);t.setAttribute(`aria-expanded`,String(n)),document.querySelectorAll(`.has-sub.open`).forEach(t=>{t!==e&&t.classList.remove(`open`)})})}),document.addEventListener(`click`,e=>{e.target.closest(`.has-sub`)||document.querySelectorAll(`.has-sub.open`).forEach(e=>e.classList.remove(`open`))});"], ["/src/components/HeroSlider.astro?astro&type=script&index=0&lang.ts", "document.querySelectorAll(`[data-hero-slider]`).forEach(e=>{let t=Array.from(e.querySelectorAll(`[data-slide]`)),n=Array.from(e.querySelectorAll(`[data-dot]`)),r=e.querySelector(`[data-counter]`),i=e.querySelector(`[data-progress]`),a=window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,o=0,s,c=!1;function l(){i&&!a&&(i.classList.remove(`run`,`paused`),i.offsetWidth,i.classList.add(`run`),c&&i.classList.add(`paused`))}function u(){window.clearTimeout(s),a||c||t.length<2||(s=window.setTimeout(()=>d(o+1),6e3))}function d(e){o=(e+t.length)%t.length,t.forEach((e,t)=>{let n=t===o;e.classList.toggle(`active`,n),e.setAttribute(`aria-hidden`,String(!n)),e.tabIndex=n?0:-1}),n.forEach((e,t)=>{e.classList.toggle(`active`,t===o),e.setAttribute(`aria-current`,String(t===o))}),r&&(r.textContent=`${o+1} / ${t.length}`),l(),u()}function f(e){c!==e&&(c=e,i?.classList.toggle(`paused`,c),c?window.clearTimeout(s):u())}e.querySelector(`[data-prev]`)?.addEventListener(`click`,()=>d(o-1)),e.querySelector(`[data-next]`)?.addEventListener(`click`,()=>d(o+1)),n.forEach((e,t)=>e.addEventListener(`click`,()=>d(t))),e.addEventListener(`mouseenter`,()=>f(!0)),e.addEventListener(`mouseleave`,()=>f(!1)),e.addEventListener(`focusin`,()=>f(!0)),e.addEventListener(`focusout`,()=>f(!1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowLeft`&&(e.preventDefault(),d(o-1)),e.key===`ArrowRight`&&(e.preventDefault(),d(o+1))});let p=null;e.addEventListener(`pointerdown`,e=>{p=e.clientX,f(!0)}),e.addEventListener(`pointerup`,e=>{if(p!==null){let t=e.clientX-p;Math.abs(t)>48&&d(o+(t<0?1:-1))}p=null,f(!1)}),e.addEventListener(`pointercancel`,()=>{p=null,f(!1)}),document.addEventListener(`visibilitychange`,()=>f(document.hidden)),l(),u()});"], ["/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts", "var e=new IntersectionObserver(t=>t.forEach(t=>{t.isIntersecting&&(t.target.classList.add(`in`),e.unobserve(t.target))}),{threshold:.08});document.querySelectorAll(`[data-reveal]`).forEach(t=>e.observe(t));"], ["/src/components/PostForm.astro?astro&type=script&index=0&lang.ts", 'var e=document.querySelector(`[name=body_html]`);document.querySelectorAll(`[data-insert]`).forEach(t=>t.addEventListener(`click`,()=>{let n=t.dataset.insert,r=``;if(n===`youtube`){let e=prompt(`Cole o link do YouTube:`);if(!e)return;r=`\n${e}\n`}else{let e=prompt(`URL da imagem (do File Manager ou externa):`);if(!e)return;let t=prompt(`Legenda (opcional):`)||``;r=`\n<figure class="align-${n}"><img src="${e}" alt="">${t?`<figcaption>${t}</figcaption>`:``}</figure>\n`}e.setRangeText(r,e.selectionStart,e.selectionEnd,`end`),e.focus()}));'], ["/src/components/SearchBox.astro?astro&type=script&index=0&lang.ts", 'document.querySelectorAll(`[data-search]`).forEach(e=>{let t=e.querySelector(`[data-search-input]`),n=e.querySelector(`[data-search-results]`),r=e.querySelector(`[data-search-data]`),i=JSON.parse(r.textContent||`[]`),a,o=e=>e.normalize(`NFD`).replace(/[\\u0300-\\u036f]/g,``).toLowerCase(),s=-1,c=[];function l(){n.hidden=!0,t.setAttribute(`aria-expanded`,`false`),s=-1}function u(e){let t=o(e.trim());t.length<2?l():(c=i.filter(e=>o(`${e.title} ${e.category} ${e.excerpt}`).includes(t)).slice(0,8),clearTimeout(a),a=setTimeout(async()=>{try{let t=await fetch(`/api/search/?q=`+encodeURIComponent(e.trim()));if(t.ok){let e=await t.json();Array.isArray(e)&&e.length&&(c=e,d())}}catch{}},220),d())}function d(){s=c.length?0:-1,n.innerHTML=c.length?c.map((e,t)=>`\n          <a href="/${e.slug}/" role="option" data-i="${t}" class="${t===s?`sel`:``}">\n            ${e.thumb?`<img src="${e.thumb}" alt="" loading="lazy">`:`<img alt="">`}\n            <span><span class="t">${e.title}</span><br>\n            <span class="m"><b>${e.category}</b> \xB7 ${e.dateLabel}</span></span>\n          </a>`).join(``):`<div class="empty">Nenhuma mat\xE9ria encontrada na pr\xE9via. Na vers\xE3o completa a busca varre as 332 mat\xE9rias do acervo.</div>`,n.hidden=!1,t.setAttribute(`aria-expanded`,`true`)}function f(e){c.length&&(s=(s+e+c.length)%c.length,n.querySelectorAll(`a`).forEach((e,t)=>e.classList.toggle(`sel`,t===s)))}t.addEventListener(`input`,()=>u(t.value)),t.addEventListener(`focus`,()=>u(t.value)),t.addEventListener(`keydown`,e=>{e.key===`ArrowDown`?(e.preventDefault(),f(1)):e.key===`ArrowUp`?(e.preventDefault(),f(-1)):e.key===`Enter`&&s>=0&&c[s]?location.href=`/${c[s].slug}/`:e.key===`Escape`&&l()}),document.addEventListener(`click`,t=>{e.contains(t.target)||l()})});'], ["/src/pages/admin/arquivos/index.astro?astro&type=script&index=0&lang.ts", "var e=document.querySelector(`input[name=files]`);e.addEventListener(`change`,async()=>{let t=Number(document.getElementById(`maxw`).value)||1600,n=[];for(let r of Array.from(e.files||[])){if(!r.type.startsWith(`image/`)||r.type===`image/gif`){n.push(r);continue}let e=await createImageBitmap(r).catch(()=>null);if(!e||e.width<=t){n.push(r);continue}let i=document.createElement(`canvas`);i.width=t,i.height=Math.round(e.height*t/e.width),i.getContext(`2d`).drawImage(e,0,0,i.width,i.height);let a=await new Promise(e=>i.toBlob(e,`image/jpeg`,.85));n.push(a?new File([a],r.name.replace(/\\.\\w+$/,`.jpg`),{type:`image/jpeg`}):r)}let r=new DataTransfer;n.forEach(e=>r.items.add(e)),e.files=r.files});"]], "assets": ["/_astro/PostCard.B5fMh4CC.css", "/_astro/index.Doj5EWbM.css", "/brand/logo.png", "/brand/slogan.png", "/images/banner-amarribo.gif", "/images/banner-avaaz.gif", "/images/banner-cnj.jpg", "/images/banner-ibv.jpg", "/images/banner-imoveis.png", "/images/banner-mcce.gif", "/images/banner-mnbd-rj.gif", "/images/banner-mnbd.jpg", "/images/banner-mpf.jpg", "/images/banner-mpmt.jpg", "/images/banner-nao-erreis.png", "/images/banner-nao-reeleja.jpg", "/images/banner-transparencia.jpg", "/images/banner-ultima-pedra-fundo.jpg", "/images/banner-viciotemcura.png", "/images/banner-youtube.gif", "/images/cover-sos.jpg", "/images/dest-bombeiros.jpg", "/images/dest-dinheiro.jpg", "/images/dest-feira.jpg", "/images/dest-lixo.jpg", "/images/dest-predio.jpg", "/images/dest-usina.jpg", "/images/gestao2013-1.png", "/images/gestao2013-2.png", "/images/gestao2013-prefeito.png", "/images/gestao2017-1.png", "/images/gestao2017-2.png", "/images/gestao2017-prefeito.png", "/images/post-cultura.jpg", "/images/post-historia.png", "/images/post-mt.jpeg", "/images/post-mt100.jpg", "/images/post-parque.png", "/images/post-votos.jpg", "/images/post-zombam.jpg", "/images/whatsapp.png"], "buildFormat": "directory", "checkOrigin": true, "actionBodySizeLimit": 1048576, "serverIslandBodySizeLimit": 1048576, "allowedDomains": [], "key": "4RBuHiUYDiSFDvc8T2Ab1dMWrJWL5tym1v2c6v+mTaI=", "image": {}, "devToolbar": { "enabled": false, "debugInfoOutput": "" }, "logLevel": "info", "shouldInjectCspMetaTags": false, "absoluteServerDir": "file:///home/hatch/workspace/sosaltoaraguaia/site/dist/server/" }, void 0, import.meta.url);
 var manifestRoutes = _manifest.routes;
 var manifest = Object.assign(_manifest, {
   renderers,
@@ -8716,7 +8847,7 @@ async function getRequestData(request, bodySizeLimit = DEFAULT_BODY_SIZE_LIMIT) 
   }
 }
 function createEndpoint(manifest2) {
-  const page19 = async (result) => {
+  const page20 = async (result) => {
     const params = result.params;
     if (!params.name) return new Response(null, {
       status: 400,
@@ -8769,9 +8900,9 @@ function createEndpoint(manifest2) {
     const renderPropagatedHead = () => markHTMLString(result._metadata.extraHead.join(""));
     return renderTemplate`${renderPropagatedHead}${renderComponent(result, "Component", Component, props, slots)}`;
   };
-  page19.isAstroComponentFactory = true;
+  page20.isAstroComponentFactory = true;
   return {
-    default: page19,
+    default: page20,
     partial: true
   };
 }
@@ -9660,7 +9791,7 @@ var I18nRouter = class {
   * Check if i18n processing should be skipped for this request
   */
   shouldSkipProcessing(pathname, context2) {
-    for (const page19 of STATUS_CODE_PAGES) if (pathname.includes(page19)) return true;
+    for (const page20 of STATUS_CODE_PAGES) if (pathname.includes(page20)) return true;
     if (pathname.startsWith(this.#serverIslandRoutePrefix)) return true;
     if (context2.isReroute) return true;
     if (context2.routeType && context2.routeType !== "page" && context2.routeType !== "fallback") return true;

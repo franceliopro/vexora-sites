@@ -28,7 +28,7 @@ const { title, user } = Astro.props;
 {user && <><nav>
   <a href="/admin/">Matérias</a><a href="/admin/posts/new/">Nova matéria</a>
   <a href="/admin/categorias/">Editorias</a><a href="/admin/paginas/">Páginas</a>
-  <a href="/admin/arquivos/">File Manager</a><a href="/admin/usuarios/">Usuários e acessos</a>
+  <a href="/admin/arquivos/">File Manager</a><a href="/admin/banners/">Banners</a><a href="/admin/usuarios/">Usuários e acessos</a>
   <a href="/" target="_blank" rel="noopener">Ver o portal ↗</a>
 </nav>
 <form method="post" action="/admin/logout/"><input type="hidden" name="_csrf" value={user.csrf_token} />

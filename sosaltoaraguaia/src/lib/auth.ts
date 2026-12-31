@@ -75,6 +75,7 @@ export const MODULES = [
   { key: 'categories', label: 'Editorias' },
   { key: 'pages', label: 'Páginas' },
   { key: 'files', label: 'File Manager' },
+  { key: 'banners', label: 'Banners da capa' },
   { key: 'users', label: 'Usuários e acessos' },
 ] as const;
 export function isSuper(user: any) { return user?.role === 'super_admin'; }
