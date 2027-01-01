@@ -11,7 +11,7 @@ export const portal = {
   // Number read from the original portal's whatsApp.png artwork.
   whatsappDisplay: '(66) 99677-2204',
   whatsappUrl: 'https://wa.me/5566996772204?text=' + encodeURIComponent('Olá, estou vindo do site SOS Alto Araguaia'),
-  archiveNote: 'Acervo 2014–2019 · 332 matérias · 11 editorias',
+  archiveNote: 'Fiscalização cidadã de Alto Araguaia — MT',
 };
 
 export interface Category { name: string; slug: string; count: number }

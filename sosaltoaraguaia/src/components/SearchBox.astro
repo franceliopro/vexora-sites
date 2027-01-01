@@ -67,7 +67,7 @@ import { searchIndex } from '../data/site';
             <span><span class="t">${p.title}</span><br>
             <span class="m"><b>${p.category}</b> · ${p.dateLabel}</span></span>
           </a>`).join('')
-        : '<div class="empty">Nenhuma matéria encontrada na prévia. Na versão completa a busca varre as 332 matérias do acervo.</div>';
+        : '<div class="empty">Nenhuma matéria encontrada. Tente outra palavra.</div>';
       panel.hidden = false;
       input.setAttribute('aria-expanded', 'true');
     }

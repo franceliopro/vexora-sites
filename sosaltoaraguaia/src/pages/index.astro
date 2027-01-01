@@ -78,7 +78,7 @@ const upCura = camp.find(b => b.key === 'viciotemcura');
     </section>
 
     <section class="block">
-      <div class="sec-head" data-reveal><h2>Matérias</h2><span class="count">230 publicações no acervo</span><a class="more" href="/cat/materias/">Ver editoria →</a></div>
+      <div class="sec-head" data-reveal><h2>Matérias</h2><a class="more" href="/cat/materias/">Ver editoria →</a></div>
       <div class="grid">{latest.slice(0, 3).map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
     </section>
 
@@ -121,7 +121,7 @@ const upCura = camp.find(b => b.key === 'viciotemcura');
     </section>
 
     <section class="block">
-      <div class="sec-head" data-reveal><h2>Vídeos</h2><span class="count">19 publicações no acervo</span><a class="more" href="/cat/videos/">Ver editoria →</a></div>
+      <div class="sec-head" data-reveal><h2>Vídeos</h2><a class="more" href="/cat/videos/">Ver editoria →</a></div>
       <div class="grid">
         {videos.map((p, i) => (
           <article class="card video-card" data-reveal style={`--d:${i * 0.06}s`}>
@@ -177,7 +177,7 @@ const upCura = camp.find(b => b.key === 'viciotemcura');
     </section>
 
     <section class="block" style="padding-bottom:1rem">
-      <div class="sec-head" data-reveal><h2>Órgãos e movimentos</h2><span class="count">links institucionais da capa, todos mantidos</span></div>
+      <div class="sec-head" data-reveal><h2>Órgãos e movimentos</h2></div>
       <div class="banners">
         {bannerList.map((b, i) => (
           <a class="banner" href={b.href} target="_blank" rel="noopener" data-reveal style={`--d:${i * 0.04}s`}>
@@ -188,10 +188,6 @@ const upCura = camp.find(b => b.key === 'viciotemcura');
       <a class="nao-erreis" href={rodape?.link_url || "/cat/materias/"} data-reveal>
         <img src={rodape?.image_url || "/images/banner-nao-erreis.png"} alt="Não erreis: Deus não se deixa escarnecer; porque tudo que o homem semear, isso também ceifará — Gálatas 6:7" loading="lazy" />
       </a>
-      <div class="preview-note" data-reveal>
-        <strong>Portal em migração:</strong> acervo real de 332 matérias, 22 páginas e ~1.495 arquivos (2014–2019).
-        A importação completa entra com o banco e os uploads do WordPress; o painel de publicação já está ativo em /admin/.
-      </div>
     </section>
   </div>
   <GestaoLightbox />

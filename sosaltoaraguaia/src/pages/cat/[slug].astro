@@ -16,10 +16,10 @@ const pages = Math.max(1, Math.ceil(total / perPage));
   <div class="wrap"><section class="block">
     <p class="eyebrow" data-reveal>Editoria</p>
     <div class="sec-head" data-reveal><h2 style="font-size:2.4rem">{category.name}</h2>
-      <span class="count">{category.count} publicações no acervo · /cat/{slug}/</span></div>
+      </div>
     {posts.length > 0
       ? <div class="grid">{posts.map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
-      : <div class="preview-note" data-reveal>As matérias desta editoria entram na importação completa do WordPress.</div>}
+      : <div class="preview-note" data-reveal>Nenhuma matéria publicada nesta editoria ainda.</div>}
     {pages > 1 && <nav class="actions" style="margin-top:1.5rem;display:flex;gap:.6rem">
       {page > 1 && <a href={`/cat/${slug}/?pagina=${page - 1}`}>← Anterior</a>}
       <span>Página {page} de {pages}</span>
