@@ -36,7 +36,7 @@ export async function GET({ params, request }: any) {
     'Accept-Ranges': 'bytes',
   };
   if (obj.httpEtag) headers['ETag'] = obj.httpEtag;
-  if (obj.range && (obj.range.offset !== undefined || obj.range.suffix !== undefined)) {
+  if (range && obj.range && (obj.range.offset !== undefined || obj.range.suffix !== undefined)) {
     const offset = obj.range.offset ?? Math.max(0, obj.size - (obj.range.suffix ?? 0));
     const length = obj.range.length ?? (obj.size - offset);
     headers['Content-Range'] = `bytes ${offset}-${offset + length - 1}/${obj.size}`;
