@@ -8,5 +8,7 @@ export default defineConfig({
   output: 'server',
   adapter: cloudflare({ imageService: 'passthrough', prerenderEnvironment: 'node' }),
   session: false,
-  trailingSlash: 'always',
+  // 'ignore': legacy /wp-content/uploads/.../*.jpg URLs have no trailing
+  // slash and must match the R2 route; site links keep their slashes.
+  trailingSlash: 'ignore',
 });
