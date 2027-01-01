@@ -32,7 +32,7 @@ const bodyHtml = post?.bodyHtml ? renderBody(post.bodyHtml) : (page ? renderBody
           style="width:100%;height:100%;border:0"></iframe></div></figure>
     )}
     {post.audio && <figure data-reveal><audio controls preload="none" src={post.audio} style="width:100%"></audio></figure>}
-    <div class="prose" data-reveal set:html={bodyHtml || `<p>${post.excerpt || 'Matéria do acervo do SOS Alto Araguaia.'}</p>`} />
+    <div class="prose" data-reveal set:html={bodyHtml || `<p>${post.excerpt || 'Matéria do SOS Alto Araguaia.'}</p>`} />
     {post.source && <p class="hint">Fonte: {post.source}</p>}
     {post.tags && <p class="hint">Palavras-chave: {post.tags}</p>}
     <div class="sec-head"><h2>Continue lendo</h2></div>
