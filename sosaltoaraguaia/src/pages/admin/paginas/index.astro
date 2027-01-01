@@ -1,0 +1,46 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb, slugify } from '../../../lib/db';
+import { requireUser, checkCsrf, can, guardPasswordChange } from '../../../lib/auth';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user,'pages','view')) return new Response('Sem permissão para este módulo.',{status:403});
+const db = await getDb(); let error = '';
+if (Astro.request.method === 'POST') {
+  if (!can(user,'pages','edit')) return new Response('Sem permissão para editar.',{status:403});
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada.';
+  else try {
+    if (form.get('_action') === 'delete') await db.prepare('DELETE FROM pages WHERE id=?').bind(Number(form.get('id'))).run();
+    else if (form.get('id')) await db.prepare(`UPDATE pages SET title=?,slug=?,body_html=?,seo_title=?,seo_description=?,status=?,updated_at=datetime('now') WHERE id=?`)
+      .bind(form.get('title'), slugify(String(form.get('slug') || form.get('title'))), form.get('body_html') || '', form.get('seo_title') || '', form.get('seo_description') || '', form.get('status'), Number(form.get('id'))).run();
+    else await db.prepare('INSERT INTO pages(title,slug,body_html,seo_title,seo_description,status) VALUES(?,?,?,?,?,?)')
+      .bind(form.get('title'), slugify(String(form.get('slug') || form.get('title'))), form.get('body_html') || '', form.get('seo_title') || '', form.get('seo_description') || '', form.get('status')).run();
+    return Astro.redirect('/admin/paginas/?ok=1');
+  } catch (e: any) { error = e.message; }
+}
+const editId = Number(Astro.url.searchParams.get('edit')) || 0;
+const editing: any = editId && db ? await db.prepare('SELECT * FROM pages WHERE id=?').bind(editId).first() : null;
+const { results: pages } = db ? await db.prepare('SELECT * FROM pages ORDER BY title').all() : { results: [] };
+---
+<AdminLayout title="Páginas" user={user}><h1>Páginas</h1>
+{error && <p class="err">{error}</p>}
+<div class="card"><h3>{editing ? 'Editar página' : 'Nova página'}</h3>
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} />
+{editing && <input type="hidden" name="id" value={editing.id} />}
+<div class="row"><label>Título<input name="title" required value={editing?.title ?? ''} /></label>
+<label>Slug<input name="slug" value={editing?.slug ?? ''} /></label></div>
+<label>Texto (rich text)<textarea class="rich" name="body_html">{editing?.body_html ?? ''}</textarea></label>
+<div class="row"><label>SEO título<input name="seo_title" value={editing?.seo_title ?? ''} /></label>
+<label>Status<select name="status"><option value="published" selected={editing?.status !== 'draft'}>Publicada</option><option value="draft" selected={editing?.status === 'draft'}>Rascunho</option></select></label></div>
+<label>SEO descrição<input name="seo_description" value={editing?.seo_description ?? ''} /></label>
+<p><button class="btn">Salvar página</button></p></form></div>
+<div class="card"><table><tr><th>Título</th><th>Endereço</th><th>Status</th><th></th></tr>
+{pages.map((p: any) => <tr><td>{p.title}</td><td>/{p.slug}/</td><td>{p.status}</td>
+<td><a href={`/admin/paginas/?edit=${p.id}`}>Editar</a>
+<form method="post" style="display:inline" onsubmit="return confirm('Excluir página?')">
+<input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={p.id} />
+<button class="btn dark" name="_action" value="delete">Excluir</button></form></td></tr>)}
+</table></div></AdminLayout>

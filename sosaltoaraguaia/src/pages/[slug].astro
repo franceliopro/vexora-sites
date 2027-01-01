@@ -1,68 +1,47 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
-import { latest, destaques, denuncias, videos, audios, fmtDate, type Post } from '../data/site';
-
-export function getStaticPaths() {
-  const all = [...latest, ...destaques, ...denuncias, ...videos, ...audios];
-  const seen = new Set<string>();
-  return all.filter(p => !seen.has(p.slug) && seen.add(p.slug))
-    .map(p => ({ params: { slug: p.slug }, props: { post: p } }));
-}
-const { post } = Astro.props as { post: Post };
-const related = [...latest, ...destaques].filter(p => p.slug !== post.slug).slice(0, 3);
-const isParque = post.slug === 'acoes-conscientes-e-aqui-vem-pro-parque-disfarcado-de-nautico';
+import { fmtDate } from '../data/site';
+import { getPost, getPage, listPosts, renderBody, coverOf } from '../lib/db';
+export const prerender = false;
+const slug = Astro.params.slug!;
+const post = await getPost(slug);
+const page = post ? null : await getPage(slug);
+if (!post && !page) return new Response('Não encontrado', { status: 404 });
+const related = post ? (await listPosts({ limit: 12 })).posts.filter(p => p.slug !== slug).slice(0, 3) : [];
+const cover = post ? coverOf(post) : undefined;
+const bodyHtml = post?.bodyHtml ? renderBody(post.bodyHtml) : (page ? renderBody(page.body_html) : '');
 ---
-<Layout title={`${post.title} | SOS Alto Araguaia`} active="materias">
+{post ? (
+<Layout title={post.seoTitle || `${post.title} | SOS Alto Araguaia`} description={post.seoDescription || post.excerpt} active="materias">
   <article class="article">
-    <div class="meta" data-reveal><span class="cat">{post.category}</span><span>{fmtDate(post.date)}</span><span>Alto Araguaia — MT</span></div>
+    <div class="meta" data-reveal><span class="cat">{post.category}</span>{post.date && <span>{fmtDate(post.date)}</span>}<span>Alto Araguaia — MT</span>{post.author && <span>Por {post.author}</span>}</div>
     <h1 data-reveal>{post.title}</h1>
     {post.excerpt && <p class="lead" data-reveal>{post.excerpt}</p>}
     <div class="share" data-reveal>
       <a class="wa" href={`https://wa.me/?text=${encodeURIComponent(post.title + ' — SOS Alto Araguaia')}`} target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
       <a href="/">Voltar para a capa</a>
     </div>
-    {post.image && <figure data-reveal><img src={post.image} alt={post.title} /></figure>}
-    {post.youtube && (
-      <figure data-reveal>
-        <div style="aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(20,16,8,.15)">
-          <iframe src={`https://www.youtube-nocookie.com/embed/${post.youtube}`} title={post.title} loading="lazy" allowfullscreen
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            style="width:100%;height:100%;border:0"></iframe>
-        </div>
-        <figcaption style="font-size:.85rem;color:#6b665c;margin-top:.5rem">
-          Vídeo incorporado automaticamente: no painel, basta colar o link do YouTube no texto — ele vira o player na matéria, sem código manual.
-        </figcaption>
-      </figure>
+    {cover && <figure data-reveal><img src={cover} alt={post.title} />
+      {(post.coverCaption || post.coverCredit) && <figcaption style="font-size:.85rem;color:#6b665c;margin-top:.5rem">{post.coverCaption}{post.coverCredit && ` · Foto: ${post.coverCredit}`}</figcaption>}
+    </figure>}
+    {post.youtube && !bodyHtml.includes('youtube-nocookie') && (
+      <figure data-reveal><div style="aspect-ratio:16/9;border-radius:14px;overflow:hidden">
+        <iframe src={`https://www.youtube-nocookie.com/embed/${post.youtube}`} title={post.title} loading="lazy" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          style="width:100%;height:100%;border:0"></iframe></div></figure>
     )}
-    {post.audio && (
-      <figure data-reveal>
-        <audio controls preload="none" src={post.audio} style="width:100%"></audio>
-        <figcaption style="font-size:.85rem;color:#6b665c;margin-top:.5rem">Áudio original da matéria, com player direto na página.</figcaption>
-      </figure>
-    )}
-    <div class="prose" data-reveal>
-      {isParque ? (
-        <>
-          <p><strong>O Poder Público assistindo tudo como se tivesse tudo certo</strong>, e mais, tal omissão leva a degradação das famílias nas drogas licitas e ilícitas, e causaram um prejuízo bilionários aos cofres públicos.</p>
-          <p><strong>Aqui, o governo do NOVO CAMINHO comete os mesmo erros grosseiros dos governos passados</strong> e muda apenas o nome do evento de <strong>“FESTIVAL NÁUTICO”</strong> para <strong>“VEM PRO PARQUE”</strong>.</p>
-          <figure class="align-right"><img src="/images/gestao2017-1.png" alt="Gestão 2017/2020" loading="lazy" /><figcaption>Imagem alinhada à direita, texto contornando (editor do painel).</figcaption></figure>
-          <p>No passado governos municipais maquiados, e hoje não é diferente, <strong>muda apenas o nome da FESTA</strong> e o Poder Público dormindo.</p>
-          <figure class="align-left"><img src="/images/gestao2013-1.png" alt="Gestão 2013/2016" loading="lazy" /><figcaption>Imagem alinhada à esquerda, texto contornando.</figcaption></figure>
-          <p>É o mesmo comportamento do editor antigo: inserir foto ou vídeo dentro do texto, na posição que quiser, escolhendo esquerda, direita ou centro.</p>
-          <figure class="align-center"><img src="/images/banner-nao-reeleja.jpg" alt="Não reeleja ninguém" loading="lazy" /><figcaption>Imagem centralizada em largura total, com legenda.</figcaption></figure>
-          <p>Sinceramente, não tem como não <strong>OLHAR PELO RETROVISOR,</strong> só assim podemos fazer uma ultrapassagem segura e <strong>eleger um PREFEITO CONSCIENTE.</strong></p>
-        </>
-      ) : (
-        <p>{post.excerpt || 'Matéria do acervo do SOS Alto Araguaia.'}</p>
-      )}
-    </div>
-    <div class="preview-note">
-      <strong>Modelo da página da matéria:</strong> mesmo endereço de sempre (<code>/{post.slug}/</code>), foto de capa,
-      texto rico com fotos no meio, vídeo do YouTube incorporado só colando o link, player de áudio e compartilhamento no WhatsApp.
-      Texto completo desta matéria entra na importação total do acervo; no portal final, publicar pelo painel faz aparecer na hora, sem deploy.
-    </div>
+    {post.audio && <figure data-reveal><audio controls preload="none" src={post.audio} style="width:100%"></audio></figure>}
+    <div class="prose" data-reveal set:html={bodyHtml || `<p>${post.excerpt || 'Matéria do acervo do SOS Alto Araguaia.'}</p>`} />
+    {post.source && <p class="hint">Fonte: {post.source}</p>}
+    {post.tags && <p class="hint">Palavras-chave: {post.tags}</p>}
     <div class="sec-head"><h2>Continue lendo</h2></div>
     <div class="grid">{related.map((p, i) => <PostCard post={p} delay={i * 0.06} />)}</div>
   </article>
 </Layout>
+) : (
+<Layout title={page.seo_title || `${page.title} | SOS Alto Araguaia`} description={page.seo_description}>
+  <article class="article"><h1 data-reveal>{page.title}</h1>
+  <div class="prose" data-reveal set:html={bodyHtml} /></article>
+</Layout>
+)}

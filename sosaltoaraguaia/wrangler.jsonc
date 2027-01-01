@@ -1,0 +1,24 @@
+{
+  // SOS Alto Araguaia — definitive portal, owner Cloudflare account
+  // (Sitesosaltoaraguaia@gmail.com's Account). Domain/DNS untouched until
+  // validation + Francélio approval.
+  "name": "sos-alto-araguaia",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sos-alto-araguaia",
+      "database_id": "223c07f9-e6da-407d-bf7a-1d6f10ce23be",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // R2 not enabled yet in the owner account (API 403/10042). After enabling
+  // R2 in the dashboard, create bucket `sos-alto-araguaia-media` and add:
+  // "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sos-alto-araguaia-media" }]
+  // Until then uploads <=1.8MB fall back to D1 (media.data) and external
+  // URLs keep working; no code change needed to switch.
+  // First-admin secret (never commit the value):
+  //   wrangler pages secret put ADMIN_SETUP_TOKEN --project-name sos-alto-araguaia
+}

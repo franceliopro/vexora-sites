@@ -1,0 +1,36 @@
+CREATE TABLE IF NOT EXISTS banners (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL DEFAULT '',
+  subtitle TEXT NOT NULL DEFAULT '',
+  position TEXT NOT NULL DEFAULT 'institucional', -- campanha|institucional|rodape|gestao
+  image_url TEXT NOT NULL DEFAULT '',
+  link_url TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+INSERT OR IGNORE INTO banners(key,title,position,image_url,link_url,sort_order) VALUES
+('nao-reeleja','Não reeleja ninguém','campanha','/images/banner-nao-reeleja.jpg','/cat/materias/',1),
+('imoveis','Alto Araguaia Imóveis','campanha','/images/banner-imoveis.png','https://www.altoaraguaiaimoveis.com.br',2),
+('ultima-pedra','A Última Pedra','campanha','/images/banner-ultima-pedra-fundo.jpg','http://www.viciotemcura.com',3),
+('ultima-pedra-youtube','YouTube — A Última Pedra','campanha','/images/banner-youtube.gif','https://www.youtube.com/channel/UCD8ighA1eepLv0Ye7p_NPEg',4),
+('viciotemcura','Vício tem cura','campanha','/images/banner-viciotemcura.png','http://www.viciotemcura.com',5),
+('mpmt','Ministério Público de Mato Grosso','institucional','/images/banner-mpmt.jpg','https://www.mp.mt.gov.br',1),
+('cnj','Conselho Nacional de Justiça','institucional','/images/banner-cnj.jpg','https://www.cnj.jus.br',2),
+('mpf','Ministério Público Federal','institucional','/images/banner-mpf.jpg','https://www.mpf.mp.br',3),
+('transparencia','Transparência Brasil','institucional','/images/banner-transparencia.jpg','https://www.transparenciabrasil.com.br',4),
+('amarribo','Amarribo Brasil','institucional','/images/banner-amarribo.gif','https://www.amarribo.org.br',5),
+('mcce','MCCE — Movimento de Combate à Corrupção Eleitoral','institucional','/images/banner-mcce.gif','https://www.mcce.org.br',6),
+('avaaz','Avaaz','institucional','/images/banner-avaaz.gif','https://www.avaaz.org',7),
+('mnbd','MNBD — Movimento Nacional Brasil sem Corrupção','institucional','/images/banner-mnbd.jpg','https://www.mnbd.org',8),
+('mnbd-rj','MNBD Rio de Janeiro','institucional','/images/banner-mnbd-rj.gif','https://mnbdrj.ning.com',9),
+('ibv','Instituto Brasil Verdade','institucional','/images/banner-ibv.jpg','https://www.institutobrasilverdade.org.br',10),
+('nao-erreis','Não erreis: Deus não se deixa escarnecer','rodape','/images/banner-nao-erreis.png','/cat/materias/',1),
+('gestao2017-prefeito','Gestão 2017/2020 — Prefeito','gestao','/images/gestao2017-prefeito.png','',1),
+('gestao2017-1','Gestão 2017/2020 — Vereadores 1','gestao','/images/gestao2017-1.png','',2),
+('gestao2017-2','Gestão 2017/2020 — Vereadores 2','gestao','/images/gestao2017-2.png','',3),
+('gestao2013-prefeito','Gestão 2013/2016 — Prefeito','gestao','/images/gestao2013-prefeito.png','',4),
+('gestao2013-1','Gestão 2013/2016 — Vereadores 1','gestao','/images/gestao2013-1.png','',5),
+('gestao2013-2','Gestão 2013/2016 — Vereadores 2','gestao','/images/gestao2013-2.png','',6);

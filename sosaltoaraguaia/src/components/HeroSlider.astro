@@ -2,6 +2,7 @@
 import type { Post } from '../data/site';
 interface Props { slides: Post[] }
 const { slides } = Astro.props;
+const cover = (p:any)=>p.cover ?? p.image ?? (p.youtube?`https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`:'');
 ---
 <section class="hero-slider" data-hero-slider aria-roledescription="carrossel" aria-label="Matérias principais da capa" tabindex="0">
   <div class="slides">
@@ -15,8 +16,8 @@ const { slides } = Astro.props;
         aria-label={`${i + 1} de ${slides.length}: ${p.title}`}
       >
         <div class="photo">
-          <img class="backdrop" src={p.cover ?? p.image} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
-          <img class="fg" src={p.cover ?? p.image} alt={p.title} loading={i === 0 ? 'eager' : 'lazy'} />
+          <img class="backdrop" src={cover(p)} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
+          <img class="fg" src={cover(p)} alt={p.title} loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
         {!p.hideText && <div class="txt">
           <h1>{p.title}</h1>
@@ -37,7 +38,7 @@ const { slides } = Astro.props;
     {slides.map((p, i) => (
       <button type="button" class:list={['thumb-btn', { active: i === 0 }]} data-dot={i}
         aria-label={`Ir para: ${p.title}`} aria-current={i === 0 ? 'true' : 'false'}>
-        <img src={p.cover ?? p.image} alt="" loading="lazy" />
+        <img src={cover(p)} alt="" loading="lazy" />
         <span>{p.title}</span>
       </button>
     ))}

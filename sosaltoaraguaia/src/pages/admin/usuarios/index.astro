@@ -1,0 +1,108 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb } from '../../../lib/db';
+import { requireUser, checkCsrf, hashPassword, isSuper, MODULES, guardPasswordChange, randomToken } from '../../../lib/auth';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!isSuper(user)) return new Response('Só o super administrador gerencia acessos e permissões.', { status: 403 });
+const db = await getDb(); let error = ''; let summary = '';
+function readPerms(form: FormData) {
+  const perms: any = {};
+  for (const m of MODULES) perms[m.key] = {
+    view: !!form.get(`perm_${m.key}_view`), edit: !!form.get(`perm_${m.key}_edit`), delete: !!form.get(`perm_${m.key}_delete`),
+  };
+  return JSON.stringify(perms);
+}
+function makeSummary(name: string, email: string, pw: string) {
+  return `Olá, ${name}! Seu acesso ao painel do SOS Alto Araguaia:\nPainel: ${Astro.url.origin}/admin/\nLogin: ${email}\nSenha inicial: ${pw}\nNo primeiro acesso o sistema pede para você criar sua própria senha.`;
+}
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada.';
+  else try {
+    const action = form.get('_action'); const id = Number(form.get('id'));
+    const target: any = id ? await db.prepare('SELECT * FROM users WHERE id=?').bind(id).first() : null;
+    if (action === 'delete') {
+      if (id === user.id) throw new Error('Ninguém exclui a si mesmo.');
+      const supers: any = await db.prepare(`SELECT COUNT(*) n FROM users WHERE role='super_admin' AND active=1`).first();
+      if (target?.role === 'super_admin' && supers.n <= 1) throw new Error('Não é possível excluir o último super administrador.');
+      await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(id).run();
+      await db.prepare('DELETE FROM users WHERE id=?').bind(id).run();
+    } else if (action === 'reset') {
+      const pw = String(form.get('password') || '') || randomToken(9);
+      if (pw.length < 8) throw new Error('Senha inicial com pelo menos 8 caracteres.');
+      await db.prepare('UPDATE users SET password_hash=?,must_change_password=1 WHERE id=?').bind(await hashPassword(pw), id).run();
+      await db.prepare('DELETE FROM sessions WHERE user_id=? AND user_id IS NOT ?').bind(id, user.id).run();
+      summary = makeSummary(target.name, target.email, pw);
+    } else if (action === 'update') {
+      const role = String(form.get('role') || 'editor');
+      const supers: any = await db.prepare(`SELECT COUNT(*) n FROM users WHERE role='super_admin' AND active=1`).first();
+      if (target?.role === 'super_admin' && role !== 'super_admin' && supers.n <= 1)
+        throw new Error('Não é possível rebaixar o último super administrador.');
+      await db.prepare('UPDATE users SET name=?,email=?,role=?,active=?,permissions=? WHERE id=?')
+        .bind(form.get('name'), String(form.get('email')).toLowerCase(), role, form.get('active') ? 1 : 0, readPerms(form), id).run();
+      if (!form.get('active')) await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(id).run();
+    } else {
+      const pw = String(form.get('password') || '') || randomToken(9);
+      if (pw.length < 8) throw new Error('Senha inicial com pelo menos 8 caracteres.');
+      const email = String(form.get('email')).toLowerCase();
+      await db.prepare('INSERT INTO users(name,email,password_hash,role,permissions,must_change_password) VALUES(?,?,?,?,?,1)')
+        .bind(form.get('name'), email, await hashPassword(pw), form.get('role') || 'editor', readPerms(form)).run();
+      summary = makeSummary(String(form.get('name')), email, pw);
+    }
+    if (!summary) return Astro.redirect('/admin/usuarios/?ok=1');
+  } catch (e: any) { error = e.message; }
+}
+const { results: users } = db ? await db.prepare('SELECT id,name,email,role,active,permissions,must_change_password,last_login_at FROM users ORDER BY id').all() : { results: [] };
+const permOf = (u: any, mod: string, act: string) => {
+  if (u?.role === 'super_admin') return true;
+  try { const p = JSON.parse(u?.permissions || '{}'); if (p[mod]) return !!p[mod][act]; } catch {}
+  return u?.role === 'admin' ? true : act !== 'delete';
+};
+---
+<AdminLayout title="Usuários e acessos" user={user}><h1>Usuários, papéis e permissões</h1>
+<p class="hint">Você é o <b>super administrador geral</b>: decide o que cada um vê, edita e exclui, por módulo.
+Só super admin concede módulos/papéis e mexe em outro super admin. Ninguém exclui a si mesmo nem o último super admin.</p>
+{error && <p class="err">{error}</p>}
+{summary && <div class="card"><h3>Resumo pronto para copiar e enviar (WhatsApp)</h3>
+<textarea id="summary" readonly style="min-height:130px">{summary}</textarea>
+<p><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('summary').value)">Copiar resumo</button></p>
+<p class="hint">Mostrado uma vez. A senha inicial força troca no primeiro acesso.</p></div>}
+<div class="card"><h3>Novo usuário</h3>
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} />
+<div class="row"><label>Nome<input name="name" required /></label><label>E-mail (login)<input name="email" type="email" required /></label></div>
+<div class="row"><label>Senha inicial/temporária (vazio = gerar)<input name="password" type="text" minlength="8" /></label>
+<label>Papel<select name="role"><option value="editor">Editor</option><option value="admin">Administrador</option><option value="super_admin">Super administrador</option></select></label></div>
+<h4>Permissões por módulo</h4>
+<table><tr><th>Módulo</th><th>Ver</th><th>Editar</th><th>Excluir</th></tr>
+{MODULES.map(m => <tr><td>{m.label}</td>
+<td><input type="checkbox" name={`perm_${m.key}_view`} checked style="width:auto" /></td>
+<td><input type="checkbox" name={`perm_${m.key}_edit`} checked style="width:auto" /></td>
+<td><input type="checkbox" name={`perm_${m.key}_delete`} style="width:auto" /></td></tr>)}
+</table>
+<p><button class="btn">Criar usuário</button></p></form></div>
+{users.map((u: any) => <div class="card">
+<form method="post"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={u.id} />
+<div class="row"><label>Nome<input name="name" value={u.name} /></label><label>E-mail (login)<input name="email" value={u.email} /></label></div>
+<div class="row"><label>Papel<select name="role">
+<option value="editor" selected={u.role === 'editor'}>Editor</option>
+<option value="admin" selected={u.role === 'admin'}>Administrador</option>
+<option value="super_admin" selected={u.role === 'super_admin'}>Super administrador</option></select></label>
+<label><input type="checkbox" name="active" checked={!!u.active} style="width:auto" /> Acesso ativo
+{u.must_change_password ? ' · aguardando primeiro acesso/troca de senha' : ''} · último login: {u.last_login_at || 'nunca'}</label></div>
+<table><tr><th>Módulo</th><th>Ver</th><th>Editar</th><th>Excluir</th></tr>
+{MODULES.map(m => <tr><td>{m.label}</td>
+<td><input type="checkbox" name={`perm_${m.key}_view`} checked={permOf(u, m.key, 'view')} style="width:auto" /></td>
+<td><input type="checkbox" name={`perm_${m.key}_edit`} checked={permOf(u, m.key, 'edit')} style="width:auto" /></td>
+<td><input type="checkbox" name={`perm_${m.key}_delete`} checked={permOf(u, m.key, 'delete')} style="width:auto" /></td></tr>)}
+</table>
+<div class="actions"><button class="btn" name="_action" value="update">Salvar</button>
+<button class="btn dark" name="_action" value="delete" onclick="return confirm('Excluir este usuário definitivamente?')">Excluir usuário</button></div>
+</form>
+<form method="post" style="margin-top:1rem"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={u.id} />
+<label>Resetar senha inicial (vazio = gerar)<input name="password" type="text" minlength="8" /></label>
+<button class="btn ghost" name="_action" value="reset">Resetar senha e gerar resumo</button></form>
+</div>)}
+</AdminLayout>

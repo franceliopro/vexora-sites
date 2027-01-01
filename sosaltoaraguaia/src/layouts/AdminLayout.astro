@@ -1,0 +1,38 @@
+---
+interface Props { title: string; user?: any }
+const { title, user } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title} | Painel SOS Alto Araguaia</title>
+<style is:global>
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f4f1ea;color:#1c1a16}
+  a{color:#b3001b} .top{background:#141210;color:#fff;padding:.8rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+  .top b{font-size:1.05rem}.top nav{display:flex;gap:1rem;flex-wrap:wrap}.top a{color:#fff;text-decoration:none;font-weight:600;font-size:.92rem}
+  .top form{margin-left:auto}.wrap{max-width:1080px;margin:0 auto;padding:1.4rem 1rem 3rem}
+  .card{background:#fff;border:1px solid #e3ddd0;border-radius:14px;padding:1.2rem;margin-bottom:1rem}
+  label{display:block;font-weight:700;font-size:.88rem;margin:.9rem 0 .3rem}
+  input,select,textarea{width:100%;padding:.65rem .8rem;border:1.5px solid #d8d0bf;border-radius:9px;font:inherit;background:#fff}
+  textarea{min-height:120px} .rich{min-height:320px;font-family:ui-monospace,monospace;font-size:.92rem}
+  .btn{display:inline-block;background:#d90429;color:#fff;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:#fff;color:#1c1a16;border:1.5px solid #d8d0bf}.btn.dark{background:#141210}
+  table{width:100%;border-collapse:collapse}th,td{padding:.55rem .5rem;border-bottom:1px solid #eee5d4;text-align:left;font-size:.92rem;vertical-align:top}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:720px){.row{grid-template-columns:1fr}}
+  .hint{font-size:.85rem;color:#6b665c}.err{background:#ffe3e3;border:1px solid #f0a3a3;padding:.8rem 1rem;border-radius:10px}
+  .ok{background:#e2f4e4;border:1px solid #9fd3a8;padding:.8rem 1rem;border-radius:10px}
+  .thumb{width:90px;height:56px;object-fit:contain;background:#ece7dc;border-radius:8px}
+  .actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header class="top"><b>SOS Alto Araguaia — Painel</b>
+{user && <><nav>
+  <a href="/admin/">Matérias</a><a href="/admin/posts/new/">Nova matéria</a>
+  <a href="/admin/categorias/">Editorias</a><a href="/admin/paginas/">Páginas</a>
+  <a href="/admin/arquivos/">File Manager</a><a href="/admin/banners/">Banners</a><a href="/admin/usuarios/">Usuários e acessos</a>
+  <a href="/" target="_blank" rel="noopener">Ver o portal ↗</a>
+</nav>
+<form method="post" action="/admin/logout/"><input type="hidden" name="_csrf" value={user.csrf_token} />
+<button class="btn ghost" type="submit">Sair ({user.name})</button></form></>}
+</header>
+<main class="wrap"><slot /></main>
+</body></html>

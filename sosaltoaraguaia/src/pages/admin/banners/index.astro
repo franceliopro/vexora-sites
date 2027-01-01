@@ -1,0 +1,76 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb, slugify } from '../../../lib/db';
+import { requireUser, checkCsrf, can, guardPasswordChange } from '../../../lib/auth';
+import { storeFile } from '../../../lib/storage';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user, 'banners', 'view')) return new Response('Sem permissão para banners.', { status: 403 });
+const db = await getDb(); let error = '';
+if (Astro.request.method === 'POST') {
+  if (!can(user, 'banners', 'edit')) return new Response('Sem permissão para editar banners.', { status: 403 });
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada.';
+  else try {
+    const action = form.get('_action'); const id = Number(form.get('id'));
+    if (action === 'delete') {
+      if (!can(user, 'banners', 'delete')) throw new Error('Sem permissão para excluir banners.');
+      await db.prepare('DELETE FROM banners WHERE id=?').bind(id).run();
+    } else {
+      let image = String(form.get('image_url') || '');
+      const file = form.get('image_file') as File;
+      if (file && file.size > 0) image = (await storeFile(file, { caption: String(form.get('title') || '') })).url;
+      const vals = [form.get('title'), form.get('subtitle') || '', form.get('position'), image,
+        form.get('link_url') || '', Number(form.get('sort_order') || 0), form.get('active') ? 1 : 0];
+      if (action === 'update') {
+        await db.prepare(`UPDATE banners SET title=?,subtitle=?,position=?,image_url=?,link_url=?,sort_order=?,active=?,updated_at=datetime('now') WHERE id=?`)
+          .bind(...vals, id).run();
+      } else {
+        const key = slugify(String(form.get('title') || 'banner')) + '-' + Date.now().toString(36);
+        await db.prepare('INSERT INTO banners(key,title,subtitle,position,image_url,link_url,sort_order,active) VALUES(?,?,?,?,?,?,?,?)')
+          .bind(key, ...vals).run();
+      }
+    }
+    return Astro.redirect('/admin/banners/?ok=1');
+  } catch (e: any) { error = e.message; }
+}
+const { results: banners } = db
+  ? await db.prepare('SELECT * FROM banners ORDER BY position,sort_order,id').all()
+  : { results: [] };
+const positions = [['campanha', 'Campanhas da capa'], ['institucional', 'Órgãos e movimentos'], ['rodape', 'Rodapé (Não erreis)'], ['gestao', 'Gestões (prefeito/vereadores)']];
+---
+<AdminLayout title="Banners da capa" user={user}>
+<h1>Banners e blocos da capa</h1>
+<p class="hint">Troque imagem, link de destino, ordem/posição e ative/desative sem código.
+Imagens exibidas completas, sem corte nem distorção. Posições: campanhas (Não reeleja, Imóveis,
+Última Pedra), institucionais, rodapé e fotos das gestões.</p>
+{error && <p class="err">{error}</p>}
+<div class="card"><h3>Novo banner</h3>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value={user.csrf_token} />
+<div class="row"><label>Título<input name="title" required /></label>
+<label>Posição<select name="position">{positions.map(([v, l]) => <option value={v}>{l}</option>)}</select></label></div>
+<div class="row"><label>Imagem (upload)<input name="image_file" type="file" accept="image/*" /></label>
+<label>ou URL da imagem<input name="image_url" placeholder="/images/..." /></label></div>
+<div class="row"><label>Link de destino<input name="link_url" placeholder="https://..." /></label>
+<label>Ordem<input name="sort_order" type="number" value="99" /></label></div>
+<label><input type="checkbox" name="active" checked style="width:auto" /> Ativo na capa</label>
+<p><button class="btn">Adicionar banner</button></p></form></div>
+{banners.map((b: any) => <div class="card">
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value={user.csrf_token} /><input type="hidden" name="id" value={b.id} />
+<div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
+{b.image_url && <img src={b.image_url} alt={b.title} style="max-width:260px;max-height:120px;object-fit:contain;background:#fff;border:1px solid #ddd" />}
+<div style="flex:1;min-width:280px">
+<div class="row"><label>Título<input name="title" value={b.title} /></label>
+<label>Posição<select name="position">{positions.map(([v, l]) => <option value={v} selected={b.position === v}>{l}</option>)}</select></label></div>
+<div class="row"><label>Trocar imagem (upload)<input name="image_file" type="file" accept="image/*" /></label>
+<label>URL da imagem<input name="image_url" value={b.image_url} /></label></div>
+<div class="row"><label>Link de destino<input name="link_url" value={b.link_url} /></label>
+<label>Ordem<input name="sort_order" type="number" value={b.sort_order} /></label></div>
+<label><input type="checkbox" name="active" checked={!!b.active} style="width:auto" /> Ativo na capa</label>
+<input type="hidden" name="subtitle" value={b.subtitle} />
+<div class="actions"><button class="btn" name="_action" value="update">Salvar</button>
+<button class="btn dark" name="_action" value="delete" onclick="return confirm('Excluir este banner da capa?')">Excluir</button></div>
+</div></div></form></div>)}
+</AdminLayout>

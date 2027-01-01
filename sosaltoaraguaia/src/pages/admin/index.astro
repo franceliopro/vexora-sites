@@ -1,0 +1,30 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getDb } from '../../lib/db';
+import { requireUser, can, guardPasswordChange } from '../../lib/auth';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user,'posts','view')) return new Response('Sem permissão para este módulo.',{status:403});
+const db = await getDb();
+const q = Astro.url.searchParams.get('q') || '';
+const { results: posts } = db ? await db.prepare(
+  `SELECT p.*,c.name cat FROM posts p LEFT JOIN categories c ON c.id=p.category_id
+   WHERE (?='' OR p.title LIKE ?) ORDER BY p.published_at DESC,p.id DESC LIMIT 100`)
+  .bind(q, `%${q}%`).all() : { results: [] };
+---
+<AdminLayout title="Matérias" user={user}>
+  <h1>Matérias</h1>
+  <div class="actions"><a class="btn" href="/admin/posts/new/">Nova matéria</a>
+  <form method="get" style="display:flex;gap:.5rem"><input name="q" value={q} placeholder="Buscar…" /><button class="btn ghost">Buscar</button></form></div>
+  <div class="card" style="margin-top:1rem"><table>
+    <tr><th>Capa</th><th>Título</th><th>Editoria</th><th>Status</th><th>Destaque</th><th>Data</th><th></th></tr>
+    {posts.map((p: any) => <tr>
+      <td>{(p.cover_url || p.youtube_id) && <img class="thumb" src={p.cover_url || `https://i.ytimg.com/vi/${p.youtube_id}/hqdefault.jpg`} alt="" />}</td>
+      <td><b>{p.title}</b><br /><span class="hint">/{p.slug}/</span></td>
+      <td>{p.cat}</td><td>{p.status}</td><td>{p.destaque ? `Sim (${p.destaque_order})` : 'Não'}</td>
+      <td>{String(p.published_at || '').slice(0, 10)}</td>
+      <td><a href={`/admin/posts/${p.id}/`}>Editar</a></td></tr>)}
+  </table>{posts.length === 0 && <p class="hint">Nenhuma matéria no banco ainda.</p>}</div>
+</AdminLayout>

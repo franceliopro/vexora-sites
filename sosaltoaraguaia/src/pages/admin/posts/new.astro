@@ -1,0 +1,23 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostForm from '../../../components/PostForm.astro';
+import { getDb } from '../../../lib/db';
+import { requireUser, checkCsrf, can, guardPasswordChange } from '../../../lib/auth';
+import { savePost } from '../../../lib/postSave';
+export const prerender = false;
+const user = await requireUser(Astro.request);
+if (!user) return Astro.redirect('/admin/login/');
+if (guardPasswordChange(user, Astro.url.pathname)) return Astro.redirect('/admin/trocar-senha/');
+if (!can(user,'posts','edit')) return new Response('Sem permissão para este módulo.',{status:403});
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (!checkCsrf(Astro.request, form, user)) error = 'Sessão expirada, recarregue.';
+  else { try { const id = await savePost(form, user); return Astro.redirect(`/admin/posts/${id}/?ok=1`); }
+    catch (e: any) { error = e.message; } }
+}
+const db = await getDb();
+const { results: categories } = db ? await db.prepare('SELECT * FROM categories ORDER BY sort_order,name').all() : { results: [] };
+---
+<AdminLayout title="Nova matéria" user={user}><h1>Nova matéria</h1>
+<PostForm categories={categories} csrf={user.csrf_token} error={error} /></AdminLayout>

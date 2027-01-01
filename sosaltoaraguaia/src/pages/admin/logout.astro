@@ -1,0 +1,15 @@
+---
+import { getDb } from '../../lib/db';
+import { requireUser, checkCsrf } from '../../lib/auth';
+export const prerender = false;
+if (Astro.request.method === 'POST') {
+  const user = await requireUser(Astro.request);
+  const form = await Astro.request.formData();
+  if (user && checkCsrf(Astro.request, form, user)) {
+    const db = await getDb();
+    const id = (Astro.request.headers.get('cookie') || '').match(/sos_session=([^;]+)/)?.[1];
+    if (db && id) await db.prepare('DELETE FROM sessions WHERE id=?').bind(id).run();
+  }
+}
+return new Response(null, { status: 303, headers: { Location: '/admin/login/', 'Set-Cookie': 'sos_session=; Path=/; HttpOnly; Max-Age=0' } });
+---
